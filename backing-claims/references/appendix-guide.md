@@ -306,10 +306,69 @@ reports.
 
 Every query is run without a limit (`-l 0`), so a cell of the query table
 is the number of records the database holds for the query, not "at least
-40". If the user then decides to screen or read only part of what came
-back, the method says so in three numbers per question: retrieved,
-screened, read in full. A search that was run with a limit is redone
-without one (see "Redo, don't narrate").
+40". A search that was run with a limit is redone without one (see "Redo,
+don't narrate"). Searching costs requests, not reading; what is read is
+decided next.
+
+### Screening in tiers
+
+Not everything a search returns is screened. The author's rule (decided
+2026-11-23): screen a first tier, count the rest, and say so.
+
+**Tier 1, always screened** (one session per claim, so a work returned by
+several queries is screened once):
+
+1. the first 100 results of each query from the sources that return by
+   relevance: OpenAlex with `--in title-abstract`, arXiv, IEEE. Until
+   scholar stores each record's rank, get them by running the same query
+   with `-l 100 -p openalex -p arxiv -p ieee` into a companion session
+   `<claim>-top`;
+2. every record that three or more databases returned (the `provider`
+   column of `sessions export -f csv`);
+3. what the check by meaning returns (`scholar sessions check`), and the
+   named studies that the queries must return;
+4. for **counter-queries**, also everything Scopus and Web of Science
+   returned: scholar gets their lists newest first, so their first 100 are
+   the newest 100, not the most relevant, and an older review against the
+   claim sits at the end.
+
+**Tier 2, the rest:** counted per query and database, not screened, unless
+the claim needs it. It does when the text makes a negative statement that
+must hold for the whole result ("the search found none"), as for the
+central claim of a review; it does not for a background claim. Going on
+is the author's decision; an agent reports the tier-2 counts and stops.
+
+**What the method then says**, per question: retrieved, distinct, in tier
+1, screened, bearing, read in full, and the number left unscreened. A
+negative result is worded to match: "none among the 1,551 screened of
+19,607 returned", never "none found".
+
+**Why** (the author's own two cases, measured 2026-11-23 on the stored
+sessions and exports; one report and one chapter, so a ground for a
+default, not a general result):
+
+- A review whose queries were run with a limit of 40 per query and
+  database and then without one: 6,394 further records, 2.2 % of them
+  bearing against 7 to 12 % of the first ones; four cited sources that the
+  limit had hidden; no result overturned. One of the four was the only
+  review against a hypothesis, returned by a counter-query (the
+  bibliography's record names Scopus, the session's export OpenAlex).
+  A counter-query's tail is where such a work sits, hence point 4.
+- A chapter whose 36,808 records were all screened: the screen added no
+  cited work to the 16 that a keyword pass and the repair queries after
+  the check by meaning had found; 14 of the 16 stood within the first 40
+  of some list, 15 within the first 100, the last at place 512. Over a
+  third of the screening was of a work already screened in another
+  session of the same claim (one session per query had been used).
+- Share of bearing records by place in the list (1–40 against beyond 500):
+  OpenAlex 42 % against 11 %, arXiv 38 % against 3 %, IEEE 23 % against
+  2 %; Scopus and Web of Science about the same throughout (their lists
+  were by date). A work one database returned was bearing in 4 % of
+  cases, one that four returned in 19 %.
+
+What changed the two texts came from elsewhere: other wordings, the check
+by meaning with its repair queries, and reading the cited works in full.
+Spend the effort there.
 
 ### Exclusion criteria
 
@@ -700,7 +759,7 @@ in part gets its lower bound and the same kind of explanation.
       sessions, one question per concept; what it returned that the records
       lack is screened or named in the limitations; a repair after a missed
       study is reported as a deviation, fitted queries marked
-- [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; any cap on screening or reading decided by the user and stated
+- [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened and the unscreened rest counted per query and database in the method; negative results worded "none among the N screened of M returned"
 - [ ] Method states the search dates, which S2 search answered, the
       deduplication (PRISMA-S item 16; `sessions reconcile`) and who
       screened: decisions by source, a seeded sample of the machine's

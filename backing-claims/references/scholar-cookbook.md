@@ -268,11 +268,21 @@ What to expect, and what to do with it:
   reproduces: re-run them with `--in title-abstract -n <session>`.
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch.
-- **Ask before capping what follows.** When the counts are known, give the
-  user the query × provider matrix and ask how much to screen and how many
-  to read in full. Screening everything a full-text search returns may not
-  be worth its cost; that is the user's call, and the answer goes into the
-  method (what was retrieved, what was screened, what was read).
+- **Screen in tiers.** The search has no limit; the screening has a first
+  tier (`appendix-guide.md`, "Screening in tiers"): the first 100 per
+  query from the sources that return by relevance, what three or more
+  databases returned, the check by meaning, and for counter-queries all of
+  Scopus and Web of Science. The rest is counted and stated, and screened
+  only when the author says so.
+
+  ```bash
+  # tier 0: everything, for the totals and the record (one session per claim)
+  scholar search "<query>" -n <claim> -l 0 -p openalex -p wos -p scopus -p ieee -p arxiv --in title-abstract
+  # tier 1, part 1: the first 100 by relevance, in a companion session
+  scholar search "<query>" -n <claim>-top -l 100 -p openalex -p arxiv -p ieee --in title-abstract
+  # tier 1, part 2: records that three or more databases returned
+  scholar sessions export <claim> -f csv -o <base>    # column `provider`
+  ```
 
 ## Known items
 

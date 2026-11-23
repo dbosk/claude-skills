@@ -184,8 +184,8 @@ Six rules that reviews added (details: `references/appendix-guide.md`):
 - **Check by meaning.** The record shows what was found, not what was missed: per concept,
   `scholar sessions check <sessions> -s "<question>"`; a relevant work in no session is a gap.
   A ranked list has no honest stopping point: it informs and checks, never counts or says "none found".
-- **Never cap a search; ask before capping what follows.** Always `-l 0`; when
-  the counts are known, **ask** the user what to screen and what to read in full.
+- **Search without a limit; screen in tiers; say what was not screened.** Always `-l 0`,
+  one session per claim. Tier 1 is screened, the rest counted (appendix guide, "Screening in tiers").
 
 **No `scholar` in the environment?** Run the same two-sided searches with
 WebSearch and verify existence and content directly (`api.crossref.org/works/<doi>`,
@@ -402,8 +402,8 @@ record the live providers (dblp fails: record it). Run EVERY search
 under one named session:
   scholar search "<topic query>" -n <claim-slug> -l 0 -p dblp -p wos
     -p ieee -p openalex -p scopus -f bibtex+prov
-Never lower the limit (-l 0 = all results) and never cap screening or
-reading yourself: report the counts, the orchestrator asks the user.
+Never lower the limit (-l 0 = all results). Screen tier 1 only (appendix
+guide, "Screening in tiers"); report the counts of what is left unscreened.
 Run every query -- support AND counter -- on the SAME full set of live
 providers (translate the same keywords into WoS TS=(...) / Scopus
 TITLE-ABS-KEY(...) where needed; never different keyword sets per
@@ -497,5 +497,5 @@ the user as todos (`nytid-todo`), load-bearing first.
 - [ ] Picked with a written rationale among alternatives; source actually read (abstract or full text), not just the title
 - [ ] Verbatim supporting quote captured, entails the claim; provenance block written above the entry; `check_provenance.py --quotes` passes
 - [ ] Citation emitted in the project's markup style (writing-crypto / latex-writing)
-- [ ] Every query run on every live provider, **without a limit**; counter vocabulary mirrors support (matrix recorded, failed cells marked failed, never 0); the user asked before any cap on screening or reading; every concept in several wordings; a search by meaning held against the sessions
+- [ ] Every query run on every live provider, **without a limit**; counter vocabulary mirrors support (matrix recorded, failed cells marked failed, never 0); tier 1 screened, the unscreened rest counted and stated; every concept in several wordings; a search by meaning held against the sessions
 - [ ] Appendix self-contained: claim cited at first mention, corroborations cited, classified hit-list table included, no export paths/URLs in the compiled text (`references/appendix-guide.md` checklist)
