@@ -269,8 +269,9 @@ What to expect, and what to do with it:
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch.
 - **Screen in tiers.** The search has no limit; the screening has a first
-  tier (`appendix-guide.md`, "Screening in tiers"): the first 100 per
-  query from the sources that return by relevance, what three or more
+  tier (`appendix-guide.md`, "Screening in tiers"): the first 100 of each
+  query in each source that returns by relevance (per list, united in the
+  question's session), what three or more
   databases returned, the check by meaning, and for counter-queries all of
   Scopus and Web of Science. The rest is counted and stated, and screened
   only when the author says so.

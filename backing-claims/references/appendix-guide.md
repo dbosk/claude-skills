@@ -318,11 +318,17 @@ Not everything a search returns is screened. The author's rule (decided
 **Tier 1, always screened** (one session per claim, so a work returned by
 several queries is screened once):
 
-1. the first 100 results of each query from the sources that return by
-   relevance: OpenAlex with `--in title-abstract`, arXiv, IEEE. Until
-   scholar stores each record's rank, get them by running the same query
-   with `-l 100 -p openalex -p arxiv -p ieee` into a companion session
-   `<claim>-top`;
+1. the first 100 results of **each query in each source** that returns
+   by relevance: OpenAlex with `--in title-abstract`, arXiv, IEEE. The
+   count is per list, not per question, because a place exists only
+   within one source's answer to one query; the lists of a question are
+   then united in its session, where a work that several of them hold
+   counts once. The tier therefore grows with the number of queries: in
+   the chapter measured below, two questions with 12 queries (33 such
+   lists) gave 1,991 distinct works at 100 per list and 897 at 40. Until
+   scholar stores each record's place, get the lists by running each
+   query again with `-l 100 -p openalex -p arxiv -p ieee` into a
+   companion session `<claim>-top`;
 2. every record that three or more databases returned (the `provider`
    column of `sessions export -f csv`);
 3. what the check by meaning returns (`scholar sessions check`), and the
@@ -357,7 +363,11 @@ default, not a general result):
 - A chapter whose 36,808 records were all screened: the screen added no
   cited work to the 16 that a keyword pass and the repair queries after
   the check by meaning had found; 14 of the 16 stood within the first 40
-  of some list, 15 within the first 100, the last at place 512. Over a
+  of some list, 15 within the first 100, the last at place 512. A fixed
+  number per question instead, taken in order of each work's best place,
+  is the same selection at another depth: 100 per question reached only
+  place 10 of each list and held 4 of the 16; 500 per question held 14,
+  as 40 per list did. Over a
   third of the screening was of a work already screened in another
   session of the same claim (one session per query had been used).
 - Share of bearing records by place in the list (1–40 against beyond 500):
