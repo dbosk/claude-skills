@@ -388,10 +388,10 @@ found".
 
 **Limits to state.** The evidence on abbreviated searches is mostly from
 health research, where conclusions usually but not always held
-[Ewald2020, doi:10.1016/j.jclinepi.2020.08.002] and broad public-health
-questions lost far more [Affengruber2020,
-doi:10.1186/s13643-020-01413-7]; a broad or interdisciplinary claim
-deserves a larger sample of tier 2. In education the discipline's own
+[Ewald2020, doi:10.1016/j.jclinepi.2020.08.002] and, in one
+public-health case, the rapid reviews found under half of the included
+studies [Affengruber2020, doi:10.1186/s13643-020-01413-7]; a broad or
+interdisciplinary claim deserves a larger sample of tier 2. In education the discipline's own
 databases outperformed the multidisciplinary ones [Heck2024,
 doi:10.1007/s00799-023-00364-3], and scholar searches none of them: say
 so when the claim is about education. One screener, human or machine,
@@ -422,9 +422,12 @@ literature search, so grounds for a default, not a general result):
 - The literature search itself (four questions, 35 queries, six
   databases, 68,976 distinct records): tier 1 was 2,788 records, 254 of
   them bearing (9.1 %); seeded samples of 60 per question from the
-  66,045 unscreened held 3 bearing records in 240 (1.25 %, 95 % interval
-  0.3 to 3.6 %; by question 3 of 60, then 0 of 60 three times, each 0 to
-  6 %). None of the three changed a conclusion. All three were returned
+  66,045 unscreened held, by question, 3 bearing records of 60 (95 %
+  interval 1.4 to 13.7 %) and then 0 of 60 three times (each 0 to
+  6 %). The four samples are not pooled into one rate: they are equal in
+  size, the rests they were drawn from differ a hundredfold, and an
+  interval over the 240 would describe no share of the unscreened
+  records. None of the three changed a conclusion. All three were returned
   only by Scopus or Web of Science, whose answers were then not ordered
   by relevance and so not in the tier.
 - Share of bearing records by place in the list, in the chapter (places
