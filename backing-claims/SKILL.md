@@ -184,8 +184,8 @@ Six rules that reviews added (details: `references/appendix-guide.md`):
 - **Check by meaning.** The record shows what was found, not what was missed: per concept,
   `scholar sessions check <sessions> -s "<question>"`; a relevant work in no session is a gap.
   A ranked list has no honest stopping point: it informs and checks, never counts or says "none found".
-- **Search without a limit; screen in tiers; say what was not screened.** Always `-l 0`,
-  one session per claim. Tier 1 is screened, the rest counted (appendix guide, "Screening in tiers").
+- **Search without a limit; screen in tiers; sample the rest; say what was not screened.** Always `-l 0`,
+  one session per claim. Tier 1 is screened, the rest counted and sampled (appendix guide, "Screening in tiers").
 
 **No `scholar` in the environment?** Run the same two-sided searches with
 WebSearch and verify existence and content directly (`api.crossref.org/works/<doi>`,
@@ -402,8 +402,8 @@ record the live providers (dblp fails: record it). Run EVERY search
 under one named session:
   scholar search "<topic query>" -n <claim-slug> -l 0 -p dblp -p wos
     -p ieee -p openalex -p scopus -f bibtex+prov
-Never lower the limit (-l 0 = all results). Screen tier 1 only (appendix
-guide, "Screening in tiers"); report the counts of what is left unscreened.
+Never lower the limit (-l 0 = all results). Screen tier 1 and a seeded sample
+of the rest (appendix guide, "Screening in tiers"); report both and the counts.
 Run every query -- support AND counter -- on the SAME full set of live
 providers (translate the same keywords into WoS TS=(...) / Scopus
 TITLE-ABS-KEY(...) where needed; never different keyword sets per
@@ -481,7 +481,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text vs `--in title-abstract`, search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `reconcile`, `title-abstract`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
 | `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `fetch_pdf.py`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy) and a place for future ideas | `shipped`, `PR`, `gh issue`, `future ideas` |
-| `references/appendix-guide.md` | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, known studies, the check by meaning, what to do about a missed study; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `must return`, `search by meaning`, `missed`, `Query table`, `session_table` |
+| `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, known studies, the check by meaning, what to do about a missed study; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `must return`, `search by meaning`, `missed`, `Query table`, `session_table` |
 | `references/agent-screening.md` + `scripts/validate_screen.py` | AI agents screening a session through `sessions decide --source agent --reasons-file`: enrich first, batches of ≤100, the brief (no defaults, no shared reasons), one writer, rule 3 for records without an abstract, look-ups, blind second screen, adjudication, spot check, borderline band, who-read-what in the Method; the validator every batch must pass before it is written (ids, vocabulary, duplicate reasons, flat confidence, runs, placeholders, quote check) | `--source agent`, `--reasons-file`, `defaulted`, `shared reason`, `blind`, `borderline`, `validate_screen` |
 | `scripts/session_table.py` | Fallback for `scholar sessions export -f table`: classified session CSV → the same auditable `longtable` (`--bearing-only`, `--lang sv|en`, `--theme`) | `--csv`, `--label`, `--theme` |
 
@@ -497,5 +497,5 @@ the user as todos (`nytid-todo`), load-bearing first.
 - [ ] Picked with a written rationale among alternatives; source actually read (abstract or full text), not just the title
 - [ ] Verbatim supporting quote captured, entails the claim; provenance block written above the entry; `check_provenance.py --quotes` passes
 - [ ] Citation emitted in the project's markup style (writing-crypto / latex-writing)
-- [ ] Every query run on every live provider, **without a limit**; counter vocabulary mirrors support (matrix recorded, failed cells marked failed, never 0); tier 1 screened, the unscreened rest counted and stated; every concept in several wordings; a search by meaning held against the sessions
+- [ ] Every query run on every live provider, **without a limit**; counter vocabulary mirrors support (matrix recorded, failed cells marked failed, never 0); tier 1 screened, the unscreened rest counted, sampled and stated; every concept in several wordings; a search by meaning held against the sessions
 - [ ] Appendix self-contained: claim cited at first mention, corroborations cited, classified hit-list table included, no export paths/URLs in the compiled text (`references/appendix-guide.md` checklist)

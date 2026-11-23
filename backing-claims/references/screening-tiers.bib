@@ -1,0 +1,2102 @@
+% === provenance: Page2021 ===
+% CLAIM: PRISMA 2020 item 8 asks how many reviewers screened each record and, if
+%   applicable, details of automation tools; its flow diagram asks how many
+%   records automation tools excluded.
+% FOUND-VIA: known item (guideline the brief names), retrieved by curl
+%   https://api.openalex.org/works?search=PRISMA 2020 statement updated
+%   guideline for reporting systematic reviews&per_page=4 (2026-11-23), then
+%   opened in full
+% PICKED: The guideline itself (BMJ version), not a summary of it.
+% QUOTE (Table 1, item 8): "Specify the methods used to decide whether a study met the inclusion
+%   criteria of the review, including how many reviewers screened each record
+%   and each report retrieved, whether they worked independently, and if
+%   applicable, details of automation tools used in the process."
+% VERIFIED: full-text, BMJ PDF in scholar's cache; the flow diagram footnote asks to
+%   indicate how many records were excluded by a human and how many by
+%   automation tools.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1y] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping criterion" OR "stopping method" OR "when to stop"
+%   OR "early stopping" OR "active learning" OR "technology-assisted review"
+%   OR "screening prioritisation" OR "screening prioritization") AND (missed
+%   OR miss OR fail OR failed OR unreliable OR overestimate OR "below target"
+%   OR "not reached" OR variability) AND (recall) AND ("systematic review" OR
+%   "systematic reviews" OR "citation screening"); [q2z] ("rapid review" OR
+%   "rapid reviews" OR "abbreviated search" OR abbreviated OR "single
+%   screening" OR "single reviewer" OR "fewer databases") AND ("systematic
+%   review" OR "systematic reviews" OR "meta-analysis") AND ("different
+%   conclusions" OR "changed conclusions" OR "conclusions changed" OR
+%   discordant OR "missed studies" OR "missing studies" OR "would have
+%   missed") -- no work contradicting what the guideline says; Callaghan2024
+%   (from the same screen) notes PRISMA 2020 asks no rationale for stopping
+%   decisions, cited beside it
+% DATE: 2026-11-23
+@article{Page2021,
+  author = {Page, Matthew J and McKenzie, Joanne E and Bossuyt, Patrick M and Boutron, Isabelle and Hoffmann, Tammy C and Mulrow, Cynthia D and Shamseer, Larissa and Tetzlaff, Jennifer M and Akl, Elie A and Brennan, Sue E and Chou, Roger and Glanville, Julie and Grimshaw, Jeremy M and Hróbjartsson, Asbjørn and Lalu, Manoj M and Li, Tianjing and Loder, Elizabeth W and Mayo-Wilson, Evan and McDonald, Steve and McGuinness, Luke A and Stewart, Lesley A and Thomas, James and Tricco, Andrea C and Welch, Vivian A and Whiting, Penny and Moher, David},
+  title = {{The PRISMA 2020 statement: an updated guideline for reporting systematic reviews}},
+  journal = {BMJ},
+  year = {2021},
+  pages = {n71},
+  doi = {10.1136/bmj.n71}
+}
+
+% === provenance: Rethlefsen2021 ===
+% CLAIM: PRISMA-S asks that any limit on the number of results screened from a
+%   source be stated with its rationale, and that limits applied to a search
+%   be described and justified (item 9).
+% FOUND-VIA: known item (guideline the brief names), retrieved by curl
+%   https://api.openalex.org/works?search=PRISMA-S extension for reporting
+%   literature searches&per_page=4 (2026-11-23), then opened in full
+% PICKED: The search-reporting extension itself (JMLA copy, open access), the
+%   guideline closest to a partial screen.
+% QUOTE (p.180): "If review teams choose to review a limited set of results, it should be
+%   noted in the text, along with the rationale."
+% VERIFIED: full-text, JMLA PDF in scholar's cache; item 9 (Table 1): Specify that no
+%   limits were used, or describe any limits or restrictions applied to a
+%   search ... and provide justification for their use.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1y] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping criterion" OR "stopping method" OR "when to stop"
+%   OR "early stopping" OR "active learning" OR "technology-assisted review"
+%   OR "screening prioritisation" OR "screening prioritization") AND (missed
+%   OR miss OR fail OR failed OR unreliable OR overestimate OR "below target"
+%   OR "not reached" OR variability) AND (recall) AND ("systematic review" OR
+%   "systematic reviews" OR "citation screening"); [q2z] ("rapid review" OR
+%   "rapid reviews" OR "abbreviated search" OR abbreviated OR "single
+%   screening" OR "single reviewer" OR "fewer databases") AND ("systematic
+%   review" OR "systematic reviews" OR "meta-analysis") AND ("different
+%   conclusions" OR "changed conclusions" OR "conclusions changed" OR
+%   discordant OR "missed studies" OR "missing studies" OR "would have
+%   missed") -- no work contradicting what the guideline says; Callaghan2024
+%   (from the same screen) notes PRISMA 2020 asks no rationale for stopping
+%   decisions, cited beside it
+% DATE: 2026-11-23
+@article{Rethlefsen2021,
+  author = {Rethlefsen, Melissa L. and Kirtley, Shona and Waffenschmidt, Siw and Ayala, Ana Patricia and Moher, David and Page, Matthew J. and Koffel, Jonathan B. and Group, PRISMA-S},
+  title = {{PRISMA-S: an extension to the PRISMA statement for reporting literature searches in systematic reviews}},
+  journal = {Journal of the Medical Library Association},
+  year = {2021},
+  volume = {109},
+  number = {2},
+  doi = {10.5195/jmla.2021.962}
+}
+
+% === provenance: Garritty2024 ===
+% CLAIM: The Cochrane rapid review guidance recommends at least two bibliographic
+%   databases and dual screening of a proportion (e.g. 20%) of records before
+%   single screening, and does not recommend single screening alone for
+%   Cochrane rapid reviews.
+% FOUND-VIA: known item (guideline the brief names), retrieved by curl
+%   https://api.openalex.org/works?search=updated recommendations Cochrane
+%   rapid review methods guidance&per_page=4 (2026-11-23), then opened in full
+% PICKED: Current Cochrane guidance for rapid reviews (2024 update), the main rapid-
+%   review methods guideline.
+% QUOTE (p.7, recommendation 9): "Teams can proceed with single screening if agreement is high (eg, κ is
+%   ≥0.8)."
+% VERIFIED: full-text, BMJ PDF in scholar's cache; p.7 also: the 20% suggestion 'is
+%   based on our experience and is therefore not evidence based', and single
+%   screening is not recommended for Cochrane rapid reviews.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1y] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping criterion" OR "stopping method" OR "when to stop"
+%   OR "early stopping" OR "active learning" OR "technology-assisted review"
+%   OR "screening prioritisation" OR "screening prioritization") AND (missed
+%   OR miss OR fail OR failed OR unreliable OR overestimate OR "below target"
+%   OR "not reached" OR variability) AND (recall) AND ("systematic review" OR
+%   "systematic reviews" OR "citation screening"); [q2z] ("rapid review" OR
+%   "rapid reviews" OR "abbreviated search" OR abbreviated OR "single
+%   screening" OR "single reviewer" OR "fewer databases") AND ("systematic
+%   review" OR "systematic reviews" OR "meta-analysis") AND ("different
+%   conclusions" OR "changed conclusions" OR "conclusions changed" OR
+%   discordant OR "missed studies" OR "missing studies" OR "would have
+%   missed") -- no work contradicting what the guideline says; Callaghan2024
+%   (from the same screen) notes PRISMA 2020 asks no rationale for stopping
+%   decisions, cited beside it
+% DATE: 2026-11-23
+@article{Garritty2024,
+  author = {Garritty, Chantelle and Hamel, Candyce and Trivella, Marialena and Gartlehner, Gerald and Nussbaumer-Streit, Barbara and Devane, Declan and Kamel, Chris and Griebler, Ursula and King, Valerie J},
+  title = {{Updated recommendations for the Cochrane rapid review methods guidance for rapid reviews of effectiveness}},
+  journal = {BMJ},
+  year = {2024},
+  volume = {384},
+  pages = {e076335},
+  doi = {10.1136/bmj-2023-076335}
+}
+
+% === provenance: Stevens2024 ===
+% CLAIM: The interim reporting guidance for rapid reviews asks authors to describe
+%   explicitly which steps of conduct differ from a systematic review.
+% FOUND-VIA: known item (guideline the brief names), retrieved by curl
+%   https://api.openalex.org/works?search=Cochrane Rapid Reviews Methods Group
+%   interim guidance rapid reviews&per_page=4 (2026-11-23), then opened in
+%   full
+% PICKED: The rapid-review reporting guidance of the Cochrane Rapid Reviews Methods
+%   Group.
+% QUOTE (Table, item 'Distinguishing the RR from an SR'): "Explicitly describe why the product is an RR, noting the specific steps
+%   of conduct or methods that characterise the distinction from an SR."
+% VERIFIED: full-text, BMJ EBM PDF in scholar's cache.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1y] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping criterion" OR "stopping method" OR "when to stop"
+%   OR "early stopping" OR "active learning" OR "technology-assisted review"
+%   OR "screening prioritisation" OR "screening prioritization") AND (missed
+%   OR miss OR fail OR failed OR unreliable OR overestimate OR "below target"
+%   OR "not reached" OR variability) AND (recall) AND ("systematic review" OR
+%   "systematic reviews" OR "citation screening"); [q2z] ("rapid review" OR
+%   "rapid reviews" OR "abbreviated search" OR abbreviated OR "single
+%   screening" OR "single reviewer" OR "fewer databases") AND ("systematic
+%   review" OR "systematic reviews" OR "meta-analysis") AND ("different
+%   conclusions" OR "changed conclusions" OR "conclusions changed" OR
+%   discordant OR "missed studies" OR "missing studies" OR "would have
+%   missed") -- no work contradicting what the guideline says; Callaghan2024
+%   (from the same screen) notes PRISMA 2020 asks no rationale for stopping
+%   decisions, cited beside it
+% DATE: 2026-11-23
+@article{Stevens2024,
+  author = {Stevens, Adrienne and Hersi, Mona and Garritty, Chantelle and Hartling, Lisa and Shea, Beverley J and Stewart, Lesley A and Welch, Vivian Andrea and Tricco, Andrea C},
+  title = {{Rapid review method series: interim guidance for the reporting of rapid reviews}},
+  journal = {BMJ Evidence-Based Medicine},
+  year = {2024},
+  volume = {30},
+  number = {2},
+  pages = {118-123},
+  doi = {10.1136/bmjebm-2024-112899}
+}
+
+% === provenance: Repke2026 ===
+% CLAIM: In a simulation over 81 real-world review datasets, almost all of 15
+%   stopping methods for prioritised screening either missed relevant records
+%   or forfeited most of the work saved; only one reliably met its recall
+%   target, and it stopped conservatively.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: Largest and most recent comparative evaluation of stopping methods (15
+%   methods, 81 datasets), in a Cochrane methods journal; preferred to single-
+%   method papers that test their own rule.
+% QUOTE (abstract, Results): "Our evaluation shows that almost all existing stopping methods either
+%   fail to reliably stop without missing relevant records or fail to utilize
+%   the full potential work‐savings. Only one method reliably meets the set
+%   recall target, but stops conservatively."
+% VERIFIED: full-text, read via Europe PMC full-text XML (PMC12825451; Wiley PDF
+%   behind a 403); applies because it measures missed records at each method's
+%   stopping point across many reviews.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Repke2026,
+  author = {Repke, Tim and Tinsdeall, Francesca and Danilenko, Diana and Graziosi, Sergio and Müller‐Hansen, Finn and Schmidt, Lena and Thomas, James and van Valkenhoef, Gert},
+  title = {{Don't Stop Me Now, `Cause I'm Having a Good Time Screening: Evaluation of Stopping Methods for Safe Use of Priority Screening in Systematic Reviews}},
+  journal = {Cochrane Evidence Synthesis and Methods},
+  year = {2026},
+  volume = {4},
+  number = {1},
+  pages = {e70068},
+  doi = {10.1002/cesm.70068}
+}
+
+% === provenance: Callaghan2020 ===
+% CLAIM: A statistical stopping criterion (a hypergeometric test of having missed
+%   the recall target) reached a reliable recall at about 17% average work
+%   saved, while earlier heuristic and sampling criteria gave inconsistent
+%   recall.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: Methods paper that introduced the statistical criterion and compared it
+%   with the heuristic ones on the standard test collections; the reference
+%   point in later evaluations.
+% QUOTE (abstract): "The stopping criteria are shown on test datasets to achieve a reliable
+%   level of recall, while still providing work reductions of on average 17%.
+%   Other methods proposed previously are shown to provide inconsistent recall
+%   and work reductions across datasets."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; p.11 also
+%   gives the heuristic IH50 rule missing its 95% target in 39% of cases.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Callaghan2020,
+  author = {Callaghan, Max W and Müller-Hansen, Finn},
+  title = {{Statistical stopping criteria for automated screening in systematic reviews}},
+  journal = {Systematic Reviews},
+  year = {2020},
+  volume = {9},
+  number = {1},
+  pages = {273},
+  doi = {10.1186/s13643-020-01521-4}
+}
+
+% === provenance: Kempny2026 ===
+% CLAIM: In 35,000 simulated ASReview screenings of five datasets, none of three
+%   proposed stop criteria consistently found all relevant studies; the share
+%   of a dataset needed to find all of them ranged from 2.9% to 76.9%.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: Independent validation of the stop criteria users of a widely used open
+%   tool apply; complements Repke2026 with a tool-specific test.
+% QUOTE (abstract, Results): "None of the tested stop criteria could consistently identify all relevant
+%   studies across all datasets. Stop criterion 1 was reliable in only 2% of
+%   simulations."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; applies
+%   because it counts studies missed under each stop criterion.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Kempny2026,
+  author = {Kempny, C. and Annac, K. and Wahidie, D. and Yilmaz-Aslan, Y. and Brzoska, P.},
+  title = {{When to stop reviewing: validation of stop criteria in ASReview}},
+  journal = {BMC Medical Research Methodology},
+  year = {2026},
+  volume = {26},
+  number = {1},
+  pages = {109},
+  doi = {10.1186/s12874-026-02866-5}
+}
+
+% === provenance: Campos2024 ===
+% CLAIM: In 27 education and educational-psychology reviews, heuristic stopping
+%   rules retrieved 95% of relevant abstracts, but their performance depended
+%   on the algorithm, the collection's length and the share of relevant
+%   papers.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: The one evaluation in education, the field closest to the user's reviews;
+%   simulation over 27 real reviews.
+% QUOTE (abstract): "However, the performance of the heuristic stopping criteria depended on
+%   the learning algorithm used and the length and proportion of relevant
+%   papers in an abstract collection."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; abstract
+%   and Table 4-5 sections read.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Campos2024,
+  author = {Campos, Diego G. and Fütterer, Tim and Gfrörer, Thomas and Lavelle-Hill, Rosa and Murayama, Kou and König, Lars and Hecht, Martin and Zitzmann, Steffen and Scherer, Ronny},
+  title = {{Screening Smarter, Not Harder: A Comparative Analysis of Machine Learning Screening Algorithms and Heuristic Stopping Criteria for Systematic Reviews in Educational Research}},
+  journal = {Educational Psychology Review},
+  year = {2024},
+  volume = {36},
+  number = {1},
+  pages = {19},
+  doi = {10.1007/s10648-024-09862-5}
+}
+
+% === provenance: Koenig2024 ===
+% CLAIM: In psychology meta-analyses, three stopping rules (knee method, a data-
+%   driven heuristic, prevalence estimation) performed differently, and their
+%   performance varied with the prevalence of relevant abstracts.
+% FOUND-VIA: scholar search 'TITLE-ABS-KEY(("stopping rule" OR "stopping rules" OR
+%   "stopping criterion" OR "stopping criteria" OR "stopping method") AND
+%   (screening) AND ("systematic review" OR "technology-assisted review" OR
+%   "citation screening"))' -p scopus --limit 0 (session "screenlit-q1")
+% PICKED: Psychology-domain evaluation of stopping rules; corroborates Campos2024
+%   outside health.
+% QUOTE (abstract): "Our findings revealed performance differences between stopping rules
+%   regarding all performance measures and variations in the performance of
+%   stopping rules across different prevalence ratios."
+% VERIFIED: abstract only (Wiley PDF refused with 403; not in Europe PMC full text);
+%   corroboration.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Koenig2024,
+  author = {König, Lars and Zitzmann, Steffen and Fütterer, Tim and Campos, Diego G. and Scherer, Ronny and Hecht, Martin},
+  title = {{An evaluation of the performance of stopping rules in <scp>AI</scp>‐aided screening for psychological meta‐analytical research}},
+  journal = {Research Synthesis Methods},
+  year = {2024},
+  volume = {15},
+  number = {6},
+  pages = {1120-1146},
+  doi = {10.1002/jrsm.1762}
+}
+
+% === provenance: Boetje2024 ===
+% CLAIM: The SAFE procedure combines several conservative stopping heuristics; its
+%   authors state that when to stop remains a trade-off between labelling cost
+%   and the risk of missing records, specific to dataset and context.
+% FOUND-VIA: scholar search '("technology assisted review" OR "technology-assisted
+%   review" OR "machine learning" OR "active learning" OR "prioritised
+%   screening" OR "prioritized screening" OR "screening prioritisation" OR
+%   "screening prioritization") AND (stopping OR stop OR "target recall" OR
+%   "recall target" OR "high recall" OR "total recall") AND ("systematic
+%   review" OR "systematic reviews" OR "citation screening" OR "abstract
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: Most cited practical stopping heuristic for active-learning screening
+%   (ASReview); shows what a conservative heuristic promises and does not.
+% QUOTE (abstract): "Ultimately, the decision to stop the active learning process depends on
+%   careful consideration of the trade-off between the costs of additional
+%   record labeling against the potential errors of the current model for the
+%   specific dataset and context."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Boetje2024,
+  author = {Boetje, Josien and van de Schoot, Rens},
+  title = {{The SAFE procedure: a practical stopping heuristic for active learning-based screening in systematic reviews and meta-analyses}},
+  journal = {Systematic Reviews},
+  year = {2024},
+  volume = {13},
+  number = {1},
+  pages = {81},
+  doi = {10.1186/s13643-024-02502-7}
+}
+
+% === provenance: Hamel2020 ===
+% CLAIM: Stopping DistillerSR-prioritised screening at a true recall of 95% cut the
+%   screening burden by a median of 47% in 10 reviews, and in 100 simulations
+%   none of the remaining 5% was a finally included study.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 0 (session "screenlit-q2")
+% PICKED: Clearest supporting evidence for stopping at a recall target, with a check
+%   on final inclusion; note that the 95% point was known in retrospect, not
+%   estimated.
+% QUOTE (abstract, Results): "Among the 100 simulations (10 simulations per review), none of these 5%
+%   of records were a final included study in the systematic review."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; the
+%   stopping point is the true (retrospective) recall, which the conclusion
+%   itself says needs testing with estimated recall.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Hamel2020,
+  author = {Hamel, C. and Kelly, S. E. and Thavorn, K. and Rice, D. B. and Wells, G. A. and Hutton, B.},
+  title = {{An evaluation of DistillerSR’s machine learning-based prioritization tool for title/abstract screening – impact on reviewer-relevant outcomes}},
+  journal = {BMC Medical Research Methodology},
+  year = {2020},
+  volume = {20},
+  number = {1},
+  pages = {256},
+  doi = {10.1186/s12874-020-01129-1}
+}
+
+% === provenance: Gates2020 ===
+% CLAIM: Using a machine-learning tool's relevance predictions in place of a
+%   reviewer missed a median 1% (0-14%) of relevant records in 11 systematic
+%   reviews with the semi-automated dual approach and 6% (0-22%) in six rapid
+%   reviews; cited-reference searches found 59% of the missed records.
+% FOUND-VIA: scholar search '("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening)' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q2-top")
+% PICKED: Retrospective evaluation on 17 real reviews with missed-record counts and
+%   a check of whether reference lists recover them.
+% QUOTE (abstract, Results): "The median (range) proportion missed records for both approaches was 6
+%   (0–22)%."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Gates2020,
+  author = {Gates, Allison and Gates, Michelle and Sebastianski, Meghan and Guitard, Samantha and Elliott, Sarah A. and Hartling, Lisa},
+  title = {{The semi-automation of title and abstract screening: a retrospective exploration of ways to leverage Abstrackr’s relevance predictions in systematic and rapid reviews}},
+  journal = {BMC Medical Research Methodology},
+  year = {2020},
+  volume = {20},
+  number = {1},
+  pages = {139},
+  doi = {10.1186/s12874-020-01031-w}
+}
+
+% === provenance: Callaghan2024 ===
+% CLAIM: Without knowing the number of relevant records, any early stop risks
+%   missing studies; PRISMA 2020 asks only for details of automation tools,
+%   not a rationale for a stopping decision.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: Commentary by the authors of the statistical criterion with Cochrane and
+%   Campbell methodologists; states the reporting gap directly.
+% QUOTE (p.2): "it only stipulates reporting the “details of automation tools used in the
+%   process”, without requiring a rationale for stopping decisions."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; p.2 also:
+%   any approach to stopping early risks missing relevant studies.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Callaghan2024,
+  author = {Callaghan, Max and Müller-Hansen, Finn and Bond, Melissa and Hamel, Candyce and Devane, Declan and Kusa, Wojciech and O’Mara-Eves, Alison and Spijker, Rene and Stevenson, Mark and Stansfield, Claire and Thomas, James and Minx, Jan C.},
+  title = {{Computer-assisted screening in systematic evidence synthesis requires robust and well-evaluated stopping criteria}},
+  journal = {Systematic Reviews},
+  year = {2024},
+  volume = {13},
+  number = {1},
+  pages = {284},
+  doi = {10.1186/s13643-024-02699-7}
+}
+
+% === provenance: Slade2026 ===
+% CLAIM: In a mental-health review, neither recall-estimation approach for stopping
+%   machine-learning-assisted screening surfaced all relevant records; the
+%   authors conclude that stopping rules risk missing studies.
+% FOUND-VIA: scholar search '("stopping rule" OR "stopping rules" OR "stopping
+%   criterion" OR "stopping criteria" OR "stopping method") AND (screening)
+%   AND ("systematic review" OR "technology-assisted review" OR "citation
+%   screening")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q1-top")
+% PICKED: A prospective-style comparison in a live review, as opposed to
+%   retrospective simulations; a preprint, so corroboration only.
+% QUOTE (abstract): "Double screening all records remains essential as stopping rules risk
+%   missing relevant studies, compromising the comprehensiveness and rigor of
+%   systematic reviews and meta-analyses."
+% VERIFIED: abstract only (JMIR preprint, not peer reviewed); corroboration.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@misc{Slade2026,
+  author = {Slade, Aimy and Steele, Kayla and Tang, Samantha and Ravindra, Smrithi and Newby, Jill},
+  title = {{Machine learning-assisted versus conventional title and abstract screening for a mental health systematic review (Preprint)}},
+  howpublished = {JMIR Publications Inc.},
+  year = {2026},
+  doi = {10.2196/preprints.104335}
+}
+
+% === provenance: Briscoe2023 ===
+% CLAIM: Screening only the first 100 Google Search results would have missed
+%   relevant studies in two health reviews: the lowest-ranked relevant studies
+%   were at positions 227 and 215.
+% FOUND-VIA: scholar search 'TITLE-ABS-KEY(("relevance ranking" OR "relevance-ranked"
+%   OR "first 100" OR "first 200" OR "first 300" OR "top results" OR "first
+%   pages") AND ("Google Scholar" OR "search engine" OR "web search" OR
+%   "academic search engine") AND ("systematic review" OR "literature search"
+%   OR "grey literature"))' -p scopus --limit 0 (session "screenlit-q3")
+% PICKED: Only study in the screen that tests a fixed-N stopping rule on a
+%   relevance-ranked web source against exhaustive screening.
+% QUOTE (abstract): "However, the lowest ranking relevant studies were ranked 227th and 215th
+%   for the two systematic reviews."
+% VERIFIED: abstract only (Wiley PDF refused with 403).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q1x] ("stopping rule" OR "stopping rules" OR "stopping
+%   criteria" OR "stopping method") AND (unreliable OR fail OR missed OR
+%   premature OR undershoot OR unstable) AND (screening) AND (review); [q1y]
+%   ("stopping rule" OR "stopping rules" OR "stopping criteria" OR "stopping
+%   criterion" OR "stopping method" OR "when to stop" OR "early stopping" OR
+%   "active learning" OR "technology-assisted review" OR "screening
+%   prioritisation" OR "screening prioritization") AND (missed OR miss OR fail
+%   OR failed OR unreliable OR overestimate OR "below target" OR "not reached"
+%   OR variability) AND (recall) AND ("systematic review" OR "systematic
+%   reviews" OR "citation screening") -- returned Repke2026, Kempny2026,
+%   Slade2026 and Callaghan2020's comparison, all showing stopping rules that
+%   miss the recall target; the claim is narrowed to: statistical criteria can
+%   hold a recall target, heuristics often do not
+% DATE: 2026-11-23
+@article{Briscoe2023,
+  author = {Briscoe, Simon and Abbott, Rebeca and Lawal, Hassanat and Shaw, Liz and Coon, Jo Thompson},
+  title = {{Feasibility and desirability of screening search results from Google Search exhaustively for systematic reviews: A cross‐case analysis}},
+  journal = {Research Synthesis Methods},
+  year = {2023},
+  volume = {14},
+  number = {3},
+  pages = {427-437},
+  doi = {10.1002/jrsm.1622}
+}
+
+% === provenance: Marshall2019 ===
+% CLAIM: Simulating rapid-review shortcuts on 2,512 Cochrane reviews: searching
+%   only PubMed changed the pooled odds ratio by 20% or more in 10% of meta-
+%   analyses; across shortcuts, statistical significance changed in 6.5-38.6%,
+%   with no systematic bias.
+% FOUND-VIA: scholar search '("methodological shortcuts" OR shortcuts OR "rapid review"
+%   OR "rapid reviews" OR expedite OR expedited OR "second reviewer") AND
+%   ("systematic review" OR "systematic reviews") AND ("meta-epidemiological"
+%   OR "different results" OR "case studies" OR "value of" OR "same
+%   conclusions" OR "results and conclusions")' -p openalex --in title-
+%   abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Largest meta-epidemiological simulation of abbreviated methods (2,512
+%   reviews), the main quantitative source on how often conclusions move.
+% QUOTE (abstract): "Searching PubMed only might be considered where a ∼10% risk of the
+%   primary outcome OR changing by >20% could be tolerated."
+% VERIFIED: abstract only, corroboration of Ewald2020 (full text behind a Cloudflare
+%   check at jclinepi.com, not in Europe PMC full text; listed as wanted).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Marshall2019,
+  author = {Marshall, Iain J. and Marshall, Rachel and Wallace, Byron C. and Brassey, Jon and Thomas, James},
+  title = {{Rapid reviews may produce different results to systematic reviews: a meta-epidemiological study}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2019},
+  volume = {109},
+  pages = {30-41},
+  doi = {10.1016/j.jclinepi.2018.12.015}
+}
+
+% === provenance: Ewald2020 ===
+% CLAIM: Abbreviating 47 Cochrane searches (658 new searches) gave identical effect
+%   estimates in 34-79% of meta-analyses and opposite or non-estimable effects
+%   in 6-13%.
+% FOUND-VIA: scholar search '("abbreviated search" OR "abbreviated searches" OR
+%   "restricted search" OR "search restrictions" OR "limited search" OR "fewer
+%   databases" OR "number of databases" OR "single database") AND ("systematic
+%   review" OR "systematic reviews" OR "meta-analysis" OR "meta-analyses") AND
+%   (conclusions OR "effect estimate" OR "effect estimates" OR "pooled
+%   estimate" OR "results changed" OR "change the results")' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Meta-epidemiological non-inferiority study designed for exactly this
+%   comparison (abbreviated vs comprehensive searches, same reviews).
+% QUOTE (abstract): "Abbreviated literature searches often led to identical or very similar
+%   effect estimates as comprehensive searches with slightly increased
+%   confidence intervals. Relevant deviations may occur."
+% VERIFIED: full-text, accepted manuscript from the University of Basel repository
+%   (edoc.unibas.ch bitstream 1f7420f5-a615-4f2c-9c5d-a64f48766733); applies
+%   because the same reviews were meta-analysed with abbreviated and full
+%   searches.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Ewald2020,
+  author = {Ewald, Hannah and Klerings, Irma and Wagner, Gernot and Heise, Thomas L. and Dobrescu, Andreea Iulia and Armijo-Olivo, Susan and Stratil, Jan M. and Lhachimi, Stefan K. and Mittermayr, Tarquin and Gartlehner, Gerald and Nussbaumer-Streit, Barbara and Hemkens, Lars G.},
+  title = {{Abbreviated and comprehensive literature searches led to identical or very similar effect estimates: a meta-epidemiological study}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2020},
+  volume = {128},
+  pages = {1-12},
+  doi = {10.1016/j.jclinepi.2020.08.002}
+}
+
+% === provenance: Hartling2016 ===
+% CLAIM: In 129 Cochrane reviews, restricting meta-analyses to studies in two
+%   databases rarely changed statistical significance, but point estimates
+%   changed in a minority of meta-analyses, mostly by under 20%.
+% FOUND-VIA: scholar search '("additional databases" OR "other databases" OR "single
+%   database" OR "one database") AND (changed OR altered OR missed OR "would
+%   have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q2-top")
+% PICKED: Cross-sectional study of the same reviews across three Cochrane groups,
+%   including a psychosocial and learning-problems group (closest to
+%   education).
+% QUOTE (abstract): "Results of meta-analyses based on the majority of studies did not differ
+%   in most cases. There were very few cases of changes in statistical
+%   significance."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Hartling2016,
+  author = {Hartling, Lisa and Featherstone, Robin and Nuspl, Megan and Shave, Kassi and Dryden, Donna M. and Vandermeer, Ben},
+  title = {{The contribution of databases to the results of systematic reviews: a cross-sectional study}},
+  journal = {BMC Medical Research Methodology},
+  year = {2016},
+  volume = {16},
+  number = {1},
+  pages = {127},
+  doi = {10.1186/s12874-016-0232-1}
+}
+
+% === provenance: Halladay2015 ===
+% CLAIM: In 50 Cochrane reviews, meta-analysis of only PubMed-indexed studies led
+%   to a different conclusion in a single case.
+% FOUND-VIA: scholar search 'TITLE-ABS-KEY(("rapid review" OR "rapid reviews" OR
+%   "abbreviated search" OR abbreviated OR "single screening" OR "single
+%   reviewer" OR "fewer databases") AND ("systematic review" OR "systematic
+%   reviews" OR "meta-analysis") AND ("different conclusions" OR "changed
+%   conclusions" OR "conclusions changed" OR discordant OR "missed studies" OR
+%   "missing studies" OR "would have missed"))' -p scopus --limit 0 (session
+%   "screenlit-q2")
+% PICKED: Classic meta-epidemiological study of the gain from sources beyond PubMed;
+%   named as a known study before searching.
+% QUOTE (abstract): "Meta-analysis using only PubMed-indexed vs. all available studies led to
+%   a different conclusion in a single case (on the basis of conventional
+%   criteria for statistical significance)."
+% VERIFIED: abstract only (Elsevier).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Halladay2015,
+  author = {Halladay, Christopher W. and Trikalinos, Thomas A. and Schmid, Ian T. and Schmid, Christopher H. and Dahabreh, Issa J.},
+  title = {{Using data sources beyond PubMed has a modest impact on the results of systematic reviews of therapeutic interventions}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2015},
+  volume = {68},
+  number = {9},
+  pages = {1076-1084},
+  doi = {10.1016/j.jclinepi.2014.12.017}
+}
+
+% === provenance: vanEnst2014 ===
+% CLAIM: In ten diagnostic accuracy reviews, restricting to MEDLINE-indexed studies
+%   did not change summary estimates, though the impact on an individual
+%   review cannot be predicted.
+% FOUND-VIA: scholar search '("fewer databases" OR "reduced number of databases" OR
+%   "MEDLINE only" OR "restricting databases" OR "limited search" OR "single
+%   database") AND (search) AND ("meta-analysis" OR "systematic review") AND
+%   (conclusions OR "effect estimates" OR "pooled estimates" OR "included
+%   studies")' -p openalex --in title-abstract --limit 0 (session
+%   "screenlit-q2")
+% PICKED: The diagnostic-accuracy counterpart of Halladay2015; named before
+%   searching.
+% QUOTE (abstract): "Restricting to studies indexed on MEDLINE did not influence the summary
+%   estimates of the meta-analyses in our sample."
+% VERIFIED: abstract only (Elsevier).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{vanEnst2014,
+  author = {van Enst, Wynanda A. and Scholten, Rob J.P.M. and Whiting, Penny and Zwinderman, Aeilko H. and Hooft, Lotty},
+  title = {{Meta-epidemiologic analysis indicates that MEDLINE searches are sufficient for diagnostic test accuracy systematic reviews}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2014},
+  volume = {67},
+  number = {11},
+  pages = {1192-1199},
+  doi = {10.1016/j.jclinepi.2014.05.008}
+}
+
+% === provenance: Affengruber2020 ===
+% CLAIM: Abbreviated searches plus single-reviewer screening reproduced the
+%   conclusions of two oncology Cochrane reviews but not of a public-health
+%   review, where the rapid reviews found 38-48% of the included studies.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Direct test of the combined shortcut on the same reviews, with conclusions
+%   judged by the original authors.
+% QUOTE (abstract): "For complex public health topics, sensitivity seems to be insufficient."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Affengruber2020,
+  author = {Affengruber, Lisa and Wagner, Gernot and Waffenschmidt, Siw and Lhachimi, Stefan K. and Nussbaumer-Streit, Barbara and Thaler, Kylie and Griebler, Ursula and Klerings, Irma and Gartlehner, Gerald},
+  title = {{Combining abbreviated literature searches with single-reviewer screening: three case studies of rapid reviews}},
+  journal = {Systematic Reviews},
+  year = {2020},
+  volume = {9},
+  number = {1},
+  pages = {162},
+  doi = {10.1186/s13643-020-01413-7}
+}
+
+% === provenance: Pham2016 ===
+% CLAIM: Applying rapid-review shortcuts to three agri-food public-health reviews
+%   usually omitted at least one relevant study and affected 39 of 143
+%   possible meta-analyses.
+% FOUND-VIA: scholar search '("methodological shortcuts" OR shortcuts OR "rapid review"
+%   OR "rapid reviews" OR expedite OR expedited OR "second reviewer") AND
+%   ("systematic review" OR "systematic reviews") AND ("meta-epidemiological"
+%   OR "different results" OR "case studies" OR "value of" OR "same
+%   conclusions" OR "results and conclusions")' -p openalex --in title-
+%   abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Case studies outside clinical medicine, with effects on summary estimates;
+%   found by the repair query after the check by meaning.
+% QUOTE (abstract): "The omission of studies affected 39 of 143 possible meta-analyses, of
+%   which 14 were no longer possible because of insufficient studies"
+% VERIFIED: abstract only (Wiley PDF refused).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Pham2016,
+  author = {Pham, Mai T. and Waddell, Lisa and Rajić, Andrijana and Sargeant, Jan M. and Papadopoulos, Andrew and McEwen, Scott A.},
+  title = {{Implications of applying methodological shortcuts to expedite systematic reviews: three case studies using systematic reviews from agri‐food public health}},
+  journal = {Research Synthesis Methods},
+  year = {2016},
+  volume = {7},
+  number = {4},
+  pages = {433-446},
+  doi = {10.1002/jrsm.1215}
+}
+
+% === provenance: Smela2024 ===
+% CLAIM: Three expedited reviews against their Cochrane reviews: one missed 3 of 19
+%   studies and changed four meta-analyses; one missed 3 of 27 without
+%   changing results; one matched completely.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Recent head-to-head test of rapid against systematic versions of the same
+%   reviews, with effects on meta-analyses.
+% QUOTE (abstract): "Studies missed in RR 1 were included in Cochrane's meta-analyses for 23
+%   separate outcomes, and their lack impacted significantly the final
+%   results, or the possibility to run meta-analyses, in four cases."
+% VERIFIED: abstract only (Elsevier).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Smela2024,
+  author = {Smela, Beata and Toumi, Mondher and Świerk, Karolina and Mazurkiewicz, Aleksandra and Klimończyk, Klaudia and Clay, Emilie and Boyer, Laurent},
+  title = {{Assessing the validity of a rapid review against a systematic literature review. A comparison of systematic literature reviews done by Cochrane with rapid reviews and the impact on meta-analyses results}},
+  journal = {Journal of Epidemiology and Population Health},
+  year = {2024},
+  volume = {72},
+  number = {4},
+  pages = {202526},
+  doi = {10.1016/j.jeph.2024.202526}
+}
+
+% === provenance: Corso2026 ===
+% CLAIM: Restricting three low-back-pain reviews to CENTRAL, MEDLINE and Embase
+%   (the Cochrane rapid-review recommendation) gave relative recall of
+%   65.4-100%, missing up to 34.6% of relevant studies, the misses coming from
+%   Chinese and physiotherapy databases.
+% FOUND-VIA: scholar search 'TITLE-ABS-KEY(("optimal combination" OR "database
+%   combination" OR "number of databases" OR "which databases" OR "additional
+%   database") AND ("systematic review" OR "literature search") AND (recall OR
+%   unique OR coverage))' -p scopus --limit 0 (session "screenlit-q3")
+% PICKED: Recent test of the very database set the rapid-review guidance recommends;
+%   shows topic dependence.
+% QUOTE (abstract): "Relative recall ranged from 65.4% to 100.0%, missing up to 34.6% of
+%   relevant studies."
+% VERIFIED: abstract only, corroboration (Elsevier).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Corso2026,
+  author = {Corso, Melissa and Brunton, Ginny and Negrini, Stefano and Tricco, Andrea C. and Côté, Pierre},
+  title = {{Evaluating the proportion of retrieved citations and relevant studies when database selection is restricted to MEDLINE, CENTRAL, and Embase: part 4 of a meta-research study of rapid review methodological trade-offs}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2026},
+  volume = {200},
+  pages = {112535},
+  doi = {10.1016/j.jclinepi.2026.112535}
+}
+
+% === provenance: Wong2017 ===
+% CLAIM: Searching fewer databases in three HTA rapid reviews would have missed ten
+%   references, nine of which had no or minimal impact on the findings.
+% FOUND-VIA: scholar search '("fewer databases" OR "reduced number of databases" OR
+%   "MEDLINE only" OR "restricting databases" OR "limited search" OR "single
+%   database") AND (search) AND ("meta-analysis" OR "systematic review") AND
+%   (conclusions OR "effect estimates" OR "pooled estimates" OR "included
+%   studies")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q2-top")
+% PICKED: Retrospective study of the same reviews, measuring missed references and
+%   conclusions.
+% QUOTE (abstract): "However, nine out of the ten references were found to have no or minimal
+%   impact on the overall findings of the reviews."
+% VERIFIED: abstract only (Cambridge).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Wong2017,
+  author = {Wong, Ruth and Cooper, Katy and Martyn-St James, Marrissa and Pandor, Abdullah and Kaltenthaler, Eva},
+  title = {{OP106 The Impact Of Searching Fewer Databases In Health Technology Assessment Rapid Reviews}},
+  journal = {International Journal of Technology Assessment in Health Care},
+  year = {2017},
+  volume = {33},
+  number = {S1},
+  pages = {49-50},
+  doi = {10.1017/s0266462317001751}
+}
+
+% === provenance: Pena2024 ===
+% CLAIM: In software engineering, a systematic review redone for a rapid review's
+%   questions took 14 months against 6 days; the rapid review's search
+%   returned 78% of the systematic review's papers, and both found 30 pieces
+%   of evidence, but not the same ones.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: The only same-question comparison in computing found in the screen.
+% QUOTE (abstract): "Both secondary studies identified the same number of pieces of evidence
+%   (30), but the pieces of evidence are not the same."
+% VERIFIED: abstract only, corroboration (Wiley PDF refused).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Pena2024,
+  author = {Pena, Carolline and Cartaxo, Bruno and Steinmacher, Igor and Badampudi, Deepika and da Silva, Deyvson and Ferreira, Williby and Almeida, Adauto and Kamei, Fernando and Soares, Sérgio},
+  title = {{Comparing the Efficacy of Rapid Review With a Systematic Review in the Software Engineering Field}},
+  journal = {Journal of Software: Evolution and Process},
+  year = {2024},
+  volume = {37},
+  number = {1},
+  pages = {e2748},
+  doi = {10.1002/smr.2748}
+}
+
+% === provenance: Barnish2019 ===
+% CLAIM: In an epidemiological review on political determinants of health, a
+%   Google-Scholar-based rapid review found 56% of 114 eligible studies
+%   against 89% for the systematic review.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Conference abstract; corroboration of loss outside clinical trials.
+% QUOTE (abstract): "114 studies were eligible for inclusion, of which SR identified 101 (89%,
+%   due to absence of forward citation chasing) and RR 64 (56%, McNemar test
+%   p<0.001)."
+% VERIFIED: abstract only, corroboration (conference abstract).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@inproceedings{Barnish2019,
+  author = {Barnish, M},
+  title = {{OP82 Does a rapid review version of a large epidemiological systematic review fail to identify many eligible studies, and what implications does this have for the results of the review?}},
+  howpublished = {Oral Presentations},
+  year = {2019},
+  pages = {A40.2-A41},
+  doi = {10.1136/jech-2019-ssmabstracts.85}
+}
+
+% === provenance: Waffenschmidt2019 ===
+% CLAIM: Single screening missed a median 5% (0-58%) of studies across 23 single
+%   screenings in four evaluations; less experienced reviewers missed more,
+%   and in 3 of 7 assessed screenings the meta-analytic findings would have
+%   changed substantially.
+% FOUND-VIA: scholar search '("rapid review" OR "rapid reviews" OR abbreviated OR
+%   streamlined) AND ("systematic review" OR "systematic reviews") AND
+%   (compared OR comparison OR concordance OR agreement)' -p openalex --in
+%   title-abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Methodological systematic review of single vs double screening; named
+%   before searching.
+% QUOTE (abstract): "The median proportion of missed studies was 5% (range 0 to 58%)."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Waffenschmidt2019,
+  author = {Waffenschmidt, Siw and Knelangen, Marco and Sieben, Wiebke and Bühn, Stefanie and Pieper, Dawid},
+  title = {{Single screening versus conventional double screening for study selection in systematic reviews: a methodological systematic review}},
+  journal = {BMC Medical Research Methodology},
+  year = {2019},
+  volume = {19},
+  number = {1},
+  pages = {132},
+  doi = {10.1186/s12874-019-0782-0}
+}
+
+% === provenance: Gartlehner2020 ===
+% CLAIM: In a crowd-based randomised trial (280 participants, 2,000 abstracts),
+%   single-reviewer abstract screening missed 13% of relevant studies and dual
+%   screening 3%.
+% FOUND-VIA: scholar search '("single screening" OR "single-reviewer screening" OR "one
+%   reviewer" OR "single reviewer") AND (screening) AND (double OR dual OR
+%   "two reviewers") AND ("systematic review")' -p openalex --in title-
+%   abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Randomised trial with reference-standard reviews; cited by the Cochrane
+%   rapid-review guidance.
+% QUOTE (abstract): "Overall, single-reviewer abstract screening missed 13% of relevant
+%   studies (sensitivity: 86.6%; 95% confidence interval [CI], 80.6%-91.2%)."
+% VERIFIED: abstract only, corroboration (Elsevier).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Gartlehner2020,
+  author = {Gartlehner, Gerald and Affengruber, Lisa and Titscher, Viktoria and Noel-Storr, Anna and Dooley, Gordon and Ballarini, Nicolas and König, Franz},
+  title = {{Single-reviewer abstract screening missed 13 percent of relevant studies: a crowd-based, randomized controlled trial}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2020},
+  volume = {121},
+  pages = {20-28},
+  doi = {10.1016/j.jclinepi.2020.01.005}
+}
+
+% === provenance: Stoll2019 ===
+% CLAIM: In a large systematic review, a second reviewer at title-abstract
+%   screening found an additional 6.6-9.1% of eligible studies.
+% FOUND-VIA: scholar search '("methodological shortcuts" OR shortcuts OR "rapid review"
+%   OR "rapid reviews" OR expedite OR expedited OR "second reviewer") AND
+%   ("systematic review" OR "systematic reviews") AND ("meta-epidemiological"
+%   OR "different results" OR "case studies" OR "value of" OR "same
+%   conclusions" OR "results and conclusions")' -p openalex --in title-
+%   abstract --limit 100 (session "screenlit-q2-top")
+% PICKED: Direct measurement of what the second reviewer adds within one review;
+%   found by the repair query.
+% QUOTE (abstract): "In the complete dual review approach, an additional 6.6% to 9.1% of
+%   eligible studies were identified during the title/abstract stage by using
+%   two reviewers"
+% VERIFIED: abstract only, corroboration (Wiley PDF refused).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q2x] ("additional databases" OR "other databases" OR
+%   "single database" OR "one database") AND (changed OR altered OR missed OR
+%   "would have missed" OR insufficient) AND ("systematic review" OR "meta-
+%   analysis"); [q2y] ("single screening" OR "single reviewer" OR "one
+%   reviewer") AND (missed OR missing OR "error rate" OR "false negatives")
+%   AND (screening); [q2z] ("rapid review" OR "rapid reviews" OR "abbreviated
+%   search" OR abbreviated OR "single screening" OR "single reviewer" OR
+%   "fewer databases") AND ("systematic review" OR "systematic reviews" OR
+%   "meta-analysis") AND ("different conclusions" OR "changed conclusions" OR
+%   "conclusions changed" OR discordant OR "missed studies" OR "missing
+%   studies" OR "would have missed") -- returned Marshall2019, Pham2016,
+%   Affengruber2020's public-health case, Smela2024, Corso2026, Gartlehner2020
+%   and Stoll2019, where abbreviation lost studies or changed results; the
+%   claim is narrowed to: losses are usually small for focused clinical
+%   questions and change pooled estimates in a minority of meta-analyses
+% DATE: 2026-11-23
+@article{Stoll2019,
+  author = {Stoll, Carolyn R.T. and Izadi, Sonya and Fowler, Susan and Green, Paige and Suls, Jerry and Colditz, Graham A.},
+  title = {{The value of a second reviewer for study selection in systematic reviews}},
+  journal = {Research Synthesis Methods},
+  year = {2019},
+  volume = {10},
+  number = {4},
+  pages = {539-545},
+  doi = {10.1002/jrsm.1369}
+}
+
+% === provenance: Bramer2017 ===
+% CLAIM: In 58 health systematic reviews, 16% of included references were found by
+%   one database only; Embase, MEDLINE, Web of Science and Google Scholar (its
+%   first 200 relevance-ranked results) together reached 98.3% recall, and an
+%   estimated 60% of published reviews would not reach 95% recall.
+% FOUND-VIA: scholar search '("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases")' -p openalex --in
+%   title-abstract --limit 0 (session "screenlit-q3")
+% PICKED: Prospective study of actual retrieval (not coverage) per database and
+%   combination; most cited study of database combinations; named before
+%   searching.
+% QUOTE (abstract): "Sixteen percent of the included references (291 articles) were only found
+%   in a single database; Embase produced the most unique references (n =
+%   132)."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; p.2
+%   Methods: 'we use the first 200 references as sorted in the relevance
+%   ranking of Google Scholar'.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Bramer2017,
+  author = {Bramer, Wichor M. and Rethlefsen, Melissa L. and Kleijnen, Jos and Franco, Oscar H.},
+  title = {{Optimal database combinations for literature searches in systematic reviews: a prospective exploratory study}},
+  journal = {Systematic Reviews},
+  year = {2017},
+  volume = {6},
+  number = {1},
+  pages = {245},
+  doi = {10.1186/s13643-017-0644-y}
+}
+
+% === provenance: Bramer2016 ===
+% CLAIM: Across 120 health reviews, Google Scholar covered 97.2% of included
+%   references but only 46.4% were among its first 1000 results, so a
+%   relevance-ranked source cut at N loses much of its recall.
+% FOUND-VIA: scholar search '("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases")' -p openalex --in
+%   title-abstract --limit 0 (session "screenlit-q3")
+% PICKED: Direct measurement of how much of a ranked source's recall lies beyond its
+%   first N results, on 120 reviews.
+% QUOTE (abstract): "However, only 46.4 % of the included references were among the
+%   downloadable first 1000 references in GS."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Bramer2016,
+  author = {Bramer, Wichor M. and Giustini, Dean and Kramer, Bianca M. R.},
+  title = {{Comparing the coverage, recall, and precision of searches for 120 systematic reviews in Embase, MEDLINE, and Google Scholar: a prospective study}},
+  journal = {Systematic Reviews},
+  year = {2016},
+  volume = {5},
+  number = {1},
+  pages = {39},
+  doi = {10.1186/s13643-016-0215-7}
+}
+
+% === provenance: Gusenbauer2020 ===
+% CLAIM: A query-based test of 28 academic search systems found that only half can
+%   be recommended for systematic searching without substantial caveats, and
+%   Google Scholar is inappropriate as the principal search system.
+% FOUND-VIA: scholar search 'TS=(("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases"))' -p wos --limit 0
+%   (session "screenlit-q3")
+% PICKED: The broadest comparative test of search systems' fitness for systematic
+%   searching, across disciplines.
+% QUOTE (abstract): "Particularly, our findings demonstrate why Google Scholar is
+%   inappropriate as principal search system."
+% VERIFIED: abstract only (Wiley PDF refused); qualitative claim at abstract level.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Gusenbauer2020,
+  author = {Gusenbauer, Michael and Haddaway, Neal R.},
+  title = {{Which academic search systems are suitable for systematic reviews or meta‐analyses? Evaluating retrieval qualities of Google Scholar, PubMed, and 26 other resources}},
+  journal = {Research Synthesis Methods},
+  year = {2020},
+  volume = {11},
+  number = {2},
+  pages = {181-217},
+  doi = {10.1002/jrsm.1378}
+}
+
+% === provenance: Heck2024 ===
+% CLAIM: For three systematic reviews in education, discipline-specific databases
+%   outperformed international multidisciplinary sources, and a combination of
+%   discipline-specific international and national sources was most efficient.
+% FOUND-VIA: scholar search 'TS=(("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases"))' -p wos --limit 0
+%   (session "screenlit-q3")
+% PICKED: The one database-coverage study for systematic reviews in education found
+%   in the screen.
+% QUOTE (abstract): "Results indicate that discipline-specific databases outperform
+%   international multidisciplinary sources, and a combination of discipline-
+%   specific international and national sources is most efficient in finding a
+%   high proportion of relevant literature."
+% VERIFIED: full-text, Springer PDF fetched through the university tunnel; small
+%   sample (three reviews), stated by the authors.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Heck2024,
+  author = {Heck, Tamara and Keller, Carolin and Rittberger, Marc},
+  title = {{Coverage and similarity of bibliographic databases to find most relevant literature for systematic reviews in education}},
+  journal = {International Journal on Digital Libraries},
+  year = {2023},
+  volume = {25},
+  number = {2},
+  pages = {365-376},
+  doi = {10.1007/s00799-023-00364-3}
+}
+
+% === provenance: Wanyama2021 ===
+% CLAIM: In a social-science review, only 130 of 2,267 retrieved articles (5.7%)
+%   were common to Scopus, Web of Science and EBSCO, so database choice
+%   changes what a review finds.
+% FOUND-VIA: scholar search '(Scopus OR "Web of Science" OR "Google Scholar" OR EBSCO
+%   OR "bibliographic databases") AND ("systematic literature review" OR
+%   "systematic review" OR "systematic reviews" OR "meta-analyses") AND
+%   ("common to" OR shared OR variation OR "choice of" OR "stand-alone" OR
+%   "single database" OR sufficient)' -p openalex --in title-abstract --limit
+%   100 (session "screenlit-q3-top")
+% PICKED: Social-science counterpart to the health studies; found after the check by
+%   meaning flagged it as missing, by a repair query.
+% QUOTE (abstract): "Results show that only 130 articles (5.7% of 2267 retrieved) were found
+%   common to all three databases, suggesting that decisions on how and where
+%   literature is retrieved can substantially affect the results of systematic
+%   reviews and meta-analyses."
+% VERIFIED: abstract only, corroboration (Taylor & Francis, not fetched).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Wanyama2021,
+  author = {Wanyama, Seperia B. and McQuaid, Ronald W. and Kittler, Markus},
+  title = {{Where you search determines what you find: the effects of bibliographic databases on systematic reviews}},
+  journal = {International Journal of Social Research Methodology},
+  year = {2021},
+  volume = {25},
+  number = {3},
+  pages = {409-422},
+  doi = {10.1080/13645579.2021.1892378}
+}
+
+% === provenance: Rajit2025 ===
+% CLAIM: For articles included in an international health guideline, OpenAlex
+%   covered 98.6%, Semantic Scholar 98.3%, Embase 96.8% and PubMed 93.0%
+%   (coverage by identifier, not retrieval by a search).
+% FOUND-VIA: scholar search '(OpenAlex OR "Semantic Scholar") AND (coverage OR overlap
+%   OR comparison OR completeness) AND (database OR bibliographic)' -p
+%   openalex --in title-abstract --limit 0 (session "screenlit-q3")
+% PICKED: Only study in the screen that measures OpenAlex and Semantic Scholar
+%   coverage of a review's included studies.
+% QUOTE (abstract): "OpenAlex had the best coverage (98.6%), followed by Semantic Scholar
+%   (98.3%), Embase (96.8%), and PubMed (93.0%)."
+% VERIFIED: abstract only, corroboration (JCE full text behind a Cloudflare check);
+%   coverage, not search recall.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Rajit2025,
+  author = {Rajit, Darren and McDonald, Steve and Tay, Chau Thien and Du, Lan and Enticott, Joanne and Teede, Helena},
+  title = {{Assessing the coverage of PubMed, Embase, OpenAlex, and Semantic Scholar for automated single-database searches in living guideline evidence surveillance: a case study of the international polycystic ovary syndrome guidelines 2023}},
+  journal = {Journal of Clinical Epidemiology},
+  year = {2025},
+  volume = {183},
+  pages = {111789},
+  doi = {10.1016/j.jclinepi.2025.111789}
+}
+
+% === provenance: Haddaway2015 ===
+% CLAIM: In environmental-science reviews, Google Scholar missed important
+%   literature in five of six case studies; if used, the authors recommend
+%   screening its first 200-300 results.
+% FOUND-VIA: scholar search '("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases")' -p openalex --in
+%   title-abstract --limit 0 (session "screenlit-q3")
+% PICKED: Only study in the screen on relevance-ranked Google Scholar results
+%   outside health; named before searching.
+% QUOTE (abstract): "If used in systematic reviews for grey literature, we recommend that
+%   searches of article titles focus on the first 200 to 300 results."
+% VERIFIED: full-text, PLOS ONE PDF in scholar's cache; abstract: GS missed some
+%   important literature in five of six case studies.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Haddaway2015,
+  author = {Haddaway, Neal Robert and Collins, Alexandra Mary and Coughlin, Deborah and Kirk, Stuart},
+  title = {{The Role of Google Scholar in Evidence Reviews and Its Applicability to Grey Literature Searching}},
+  journal = {PLOS ONE},
+  year = {2015},
+  volume = {10},
+  number = {9},
+  pages = {e0138237},
+  doi = {10.1371/journal.pone.0138237}
+}
+
+% === provenance: Gehanno2013 ===
+% CLAIM: All 738 studies included in 29 medical systematic reviews were indexed in
+%   Google Scholar (coverage, not retrieval by a search).
+% FOUND-VIA: scholar search 'TS=(("Google Scholar" OR Scopus OR "Web of Science") AND
+%   (coverage OR overlap OR "unique records" OR "unique references") AND
+%   ("systematic review" OR "bibliographic databases"))' -p wos --limit 0
+%   (session "screenlit-q3")
+% PICKED: The counter-position to Gusenbauer2020 and Bramer2016: coverage of Google
+%   Scholar is complete even when retrieval is not.
+% QUOTE (abstract): "All the 738 original studies included in the gold standard database were
+%   retrieved in GS (100%)."
+% VERIFIED: full-text, Springer/BMC PDF fetched through the university tunnel; the
+%   studies were looked up by title, which tests coverage.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Gehanno2013,
+  author = {Gehanno, Jean-François and Rollin, Laetitia and Darmoni, Stefan},
+  title = {{Is the coverage of google scholar enough to be used alone for systematic reviews}},
+  journal = {BMC Medical Informatics and Decision Making},
+  year = {2013},
+  volume = {13},
+  number = {1},
+  pages = {7},
+  doi = {10.1186/1472-6947-13-7}
+}
+
+% === provenance: Aagaard2016 ===
+% CLAIM: In 23 musculoskeletal reviews, MEDLINE, EMBASE and CENTRAL gave a median
+%   recall of 88.9%; ten further databases raised it only to 90.9%.
+% FOUND-VIA: scholar search 'TITLE-ABS-KEY(("optimal combination" OR "database
+%   combination" OR "number of databases" OR "which databases" OR "additional
+%   database") AND ("systematic review" OR "literature search") AND (recall OR
+%   unique OR coverage))' -p scopus --limit 0 (session "screenlit-q3")
+% PICKED: Shows diminishing returns of adding databases, with the remainder found by
+%   other methods.
+% QUOTE (abstract): "Cumulative median recall for combined searching in MEDLINE, EMBASE and
+%   CENTRAL was 88.9% and increased to 90.9% when adding 10 additional
+%   databases."
+% VERIFIED: full-text, Springer/BMC PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Aagaard2016,
+  author = {Aagaard, Thomas and Lund, Hans and Juhl, Carsten},
+  title = {{Optimizing literature search in systematic reviews – are MEDLINE, EMBASE and CENTRAL enough for identifying effect studies within the area of musculoskeletal disorders?}},
+  journal = {BMC Medical Research Methodology},
+  year = {2016},
+  volume = {16},
+  number = {1},
+  pages = {161},
+  doi = {10.1186/s12874-016-0264-6}
+}
+
+% === provenance: Sampson2006 ===
+% CLAIM: A search engine's relevance ranking of a review's Boolean results was
+%   better than chance but could not make fine relevance discriminations among
+%   pre-screened records.
+% FOUND-VIA: scholar search '("relevance ranking" OR "relevance-ranked" OR "first 100"
+%   OR "first 200" OR "first 300" OR "top results" OR "first pages") AND
+%   ("Google Scholar" OR "search engine" OR "web search" OR "academic search
+%   engine") AND ("systematic review" OR "literature search" OR "grey
+%   literature")' -p openalex --in title-abstract --limit 0 (session
+%   "screenlit-q3")
+% PICKED: Early direct test of relevance ranking as a way to cut screening of review
+%   search results.
+% QUOTE (abstract): "The relevance ranking provided by the search engine was better than
+%   expected by chance"
+% VERIFIED: full-text, BMC PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Sampson2006,
+  author = {Sampson, Margaret and Barrowman, Nicholas J and Moher, David and Clifford, Tammy J and Platt, Robert W and Morrison, Andra and Klassen, Terry P and Zhang, Li},
+  title = {{Can electronic search engines optimize screening of search results in systematic reviews: an empirical study}},
+  journal = {BMC Medical Research Methodology},
+  year = {2006},
+  volume = {6},
+  number = {1},
+  pages = {7},
+  doi = {10.1186/1471-2288-6-7}
+}
+
+% === provenance: Ali2022 ===
+% CLAIM: For reference and citation searching in software engineering secondary
+%   studies, Scopus was more effective and useful than Google Scholar.
+% FOUND-VIA: scholar search 'TS=(("software engineering" OR "computer science" OR
+%   computing OR education OR "educational research") AND ("digital libraries"
+%   OR "digital library" OR "bibliographic databases" OR "search engines" OR
+%   Scopus OR "Web of Science" OR "Google Scholar") AND ("systematic
+%   literature review" OR "systematic review" OR "literature search") AND
+%   (coverage OR overlap OR recall OR "search strategy" OR completeness))' -p
+%   wos --limit 0 (session "screenlit-q3")
+% PICKED: One of the few computing-specific source comparisons in the screen.
+% QUOTE (abstract): "This study suggests that Scopus seems to be more effective and useful for
+%   snowball sampling than GS for systematic secondary studies attempting to
+%   identify peer-reviewed literature."
+% VERIFIED: abstract only, corroboration.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q3x] ("Google Scholar") AND (inadequate OR "not
+%   suitable" OR limitations OR "not recommended" OR "cannot be used") AND
+%   ("systematic review" OR searching); [q3y] ("Google Scholar" OR Scopus OR
+%   "Web of Science" OR OpenAlex OR "Semantic Scholar" OR "bibliographic
+%   databases") AND (coverage OR overlap OR "unique records" OR recall) AND
+%   (missed OR missing OR incomplete OR insufficient OR "not sufficient" OR
+%   "not indexed") AND ("systematic review" OR "systematic reviews" OR
+%   "literature search") -- returned Gusenbauer2020, Bramer2016, Wanyama2021,
+%   Heck2024 and Haddaway2015 (Google Scholar or a few general databases
+%   insufficient, coverage varies by field); the claim is narrowed to health
+%   reviews and to combinations, not single sources
+% DATE: 2026-11-23
+@article{Ali2022,
+  author = {bin Ali, Nauman and Tanveer, Binish},
+  title = {{A Comparison of Citation Sources for Reference and Citation-Based Search in Systematic Literature Reviews}},
+  journal = {e-Informatica Software Engineering Journal},
+  year = {2022},
+  volume = {16},
+  number = {1},
+  pages = {220106},
+  doi = {10.37190/e-inf220106}
+}
+
+% === provenance: Xie2026 ===
+% CLAIM: A meta-analysis of 18 studies (2023-2025) of LLM screening in medical
+%   literature pooled title-abstract sensitivity at 0.92 (95% CI 0.81-0.96)
+%   and specificity at 0.94, with substantial heterogeneity.
+% FOUND-VIA: scholar search '("large language model" OR "large language models" OR GPT
+%   OR ChatGPT) AND ("title and abstract" OR "title-and-abstract" OR "abstract
+%   screening" OR "citation screening") AND ("systematic review" OR
+%   "literature review")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q4-top")
+% PICKED: The most recent meta-analysis of LLM screening accuracy against human
+%   reference standards.
+% QUOTE (preprint abstract, Results): "In title and abstract screening, the pooled sensitivity was 0.92 and
+%   pooled specificity was 0.94."
+% VERIFIED: full-text, medRxiv preprint version (2026.03.17.26348656) read; the
+%   published J Evid Based Med version not obtained (Wiley); p.4 reports
+%   substantial heterogeneity in sensitivity.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Xie2026,
+  author = {Xie, Chenggong and Kong, Weichang and Pi, Liuting and Qi, Diaoxin and Yang, Yuxuan and Wang, Bin and Liang, Hao},
+  title = {{Performance of Large Language Models in Automated Medical Literature Screening: A Systematic Review and Meta‐Analysis}},
+  journal = {Journal of Evidence-Based Medicine},
+  year = {2026},
+  volume = {19},
+  number = {3},
+  pages = {e70166},
+  doi = {10.1111/jebm.70166}
+}
+
+% === provenance: Tran2024 ===
+% CLAIM: Across five reviews and 22,666 citations, GPT-3.5 used to rule out
+%   citations had pooled sensitivity 97.1% and specificity 37.7%; limiting
+%   human screening to records not ruled out could cut workload by about 65%.
+% FOUND-VIA: scholar search '("large language model" OR GPT OR LLM) AND (screening) AND
+%   (cascade OR "two-stage" OR uncertain OR "smaller model" OR cost OR "cost-
+%   effective") AND ("systematic review")' -p openalex --in title-abstract
+%   --limit 100 (session "screenlit-q4-top")
+% PICKED: Diagnostic-accuracy study by Cochrane-affiliated methodologists with a
+%   workload simulation, the design closest to a cheap first pass.
+% QUOTE (preprint abstract, Results): "Pooled estimates of sensitivity and specificity were 97.1% (95%CI 89.6%
+%   to 99.2%) and 37.7%, (95%CI 18.4% to 61.9%), respectively."
+% VERIFIED: full-text, medRxiv preprint version (2023.12.15.23300018) read; the
+%   published Annals version not obtained.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Tran2024,
+  author = {Tran, Viet-Thi and Gartlehner, Gerald and Yaacoub, Sally and Boutron, Isabelle and Schwingshackl, Lukas and Stadelmaier, Julia and Sommer, Isolde and Alebouyeh, Farzaneh and Afach, Sivem and Meerpohl, Joerg and Ravaud, Philippe},
+  title = {{Sensitivity and Specificity of Using GPT-3.5 Turbo Models for Title and Abstract Screening in Systematic Reviews and Meta-analyses}},
+  journal = {Annals of Internal Medicine},
+  year = {2024},
+  volume = {177},
+  number = {6},
+  pages = {791-799},
+  doi = {10.7326/m23-3389}
+}
+
+% === provenance: Sandner2025 ===
+% CLAIM: A systematic review of LLM screening approaches found several above 95%
+%   sensitivity but none consistently reaching the 99% threshold the authors
+%   take as needed to replace human screening.
+% FOUND-VIA: scholar search '("large language model" OR GPT OR LLM) AND (screening) AND
+%   (cascade OR "two-stage" OR uncertain OR "smaller model" OR cost OR "cost-
+%   effective") AND ("systematic review")' -p openalex --in title-abstract
+%   --limit 100 (session "screenlit-q4-top")
+% PICKED: Systematic review that compares reported sensitivity and workload
+%   reduction across approaches.
+% QUOTE (abstract): "While several approaches achieve sensitivity above 95%, none consistently
+%   reach the 99% threshold required for replacing human screening."
+% VERIFIED: abstract only, corroboration (proceedings PDF not fetched).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@inproceedings{Sandner2025,
+  author = {Sandner, Elias and Fontana, Luca and Kothari, Kavita and Henriques, Andre and Jakovljevic, Igor and Simniceanu, Alice and Wagner, Andreas and Gütl, Christian},
+  title = {{Evaluating Large Language Models for Literature Screening: A Systematic Review of Sensitivity and Workload Reduction}},
+  howpublished = {Proceedings of the 14th International Conference on Data Science, Technology and Applications},
+  year = {2025},
+  pages = {508-517},
+  doi = {10.5220/0013562900003967}
+}
+
+% === provenance: Krag2024 ===
+% CLAIM: Six LLMs screening 500 abstracts of a systematic review matched human
+%   accuracy but had sensitivity of only 33-50% for its 12 included studies.
+% FOUND-VIA: scholar search '("large language model" OR "large language models" OR GPT
+%   OR ChatGPT) AND ("title and abstract" OR "title-and-abstract" OR "abstract
+%   screening" OR "citation screening") AND ("systematic review" OR
+%   "literature review")' -p openalex --in title-abstract --limit 100 (session
+%   "screenlit-q4-top")
+% PICKED: Diagnostic-accuracy study that shows accuracy hiding low sensitivity at
+%   low prevalence.
+% QUOTE (abstract, Results): "GPT-4o, GPT-4T, and Claude3-Opus achieved the highest accuracies (97% to
+%   98%) comparable to the human readers (96% and 98%), although sensitivity
+%   was low (33% to 50%)."
+% VERIFIED: full-text, medRxiv preprint read.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@misc{Krag2024,
+  author = {Krag, Christian Hedeager and Balschmidt, Trine and Bruun, Frederik and Brejnebøl, Mathias and Xu, Jack Junchi and Boesen, Mikael and Andersen, Michael Brun and Müller, Felix Christoph},
+  title = {{Large language models for abstract screening in systematic- and scoping reviews: A diagnostic test accuracy study}},
+  howpublished = {openRxiv},
+  year = {2024},
+  doi = {10.1101/2024.10.01.24314702}
+}
+
+% === provenance: Khraisha2024 ===
+% CLAIM: After adjusting for chance agreement and class imbalance, GPT-4's title-
+%   abstract screening performance was none to moderate, except with highly
+%   reliable prompts.
+% FOUND-VIA: scholar search '("large language model" OR "large language models" OR GPT
+%   OR ChatGPT) AND ("title and abstract" OR "title-and-abstract" OR "abstract
+%   screening" OR "citation screening") AND ("systematic review" OR
+%   "literature review")' -p arxiv --limit 100 (session "screenlit-q4-top")
+% PICKED: Pre-registered evaluation across languages and literature types; named
+%   before searching.
+% QUOTE (abstract): "After adjusting for these, there was a moderate level of performance for
+%   data extraction, and – barring studies that used highly reliable prompts –
+%   screening performance levelled at none to moderate for different stages
+%   and languages."
+% VERIFIED: full-text, arXiv version 2310.17526v2 read (published RSM version not
+%   obtained).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Khraisha2024,
+  author = {Khraisha, Qusai and Put, Sophie and Kappenberg, Johanna and Warraitch, Azza and Hadfield, Kristin},
+  title = {{Can large language models replace humans in systematic reviews? Evaluating <scp>GPT</scp> ‐4's efficacy in screening and extracting data from peer‐reviewed and grey literature in multiple languages}},
+  journal = {Research Synthesis Methods},
+  year = {2024},
+  volume = {15},
+  number = {4},
+  pages = {616-626},
+  doi = {10.1002/jrsm.1715}
+}
+
+% === provenance: Sciurti2025 ===
+% CLAIM: Three compact LLMs (GPT-4o mini, Llama 3.1 8B, Gemma 2 9B) screened three
+%   reviews with sensitivity up to 100% but precision below 10%, at
+%   $0.14-$1.93 per review or free locally.
+% FOUND-VIA: scholar search '("large language model" OR GPT OR LLM) AND (screening) AND
+%   (cascade OR "two-stage" OR uncertain OR "smaller model" OR cost OR "cost-
+%   effective") AND ("systematic review")' -p openalex --in title-abstract
+%   --limit 100 (session "screenlit-q4-top")
+% PICKED: The one study in the screen that tests small, cheap models as the first
+%   pass, with costs.
+% QUOTE (abstract): "Across the systematic reviews, LLMs achieved high sensitivity (up to
+%   100%) and low precision (below 10%) for records included by full text."
+% VERIFIED: abstract only, corroboration.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Sciurti2025,
+  author = {Sciurti, Antonio and Migliara, Giuseppe and Siena, Leonardo Maria and Isonne, Claudia and De Blasiis, Maria Roberta and Sinopoli, Alessandra and Iera, Jessica and Marzuillo, Carolina and De Vito, Corrado and Villari, Paolo and Baccolini, Valentina},
+  title = {{Compact large language models for title and abstract screening in systematic reviews: An assessment of feasibility, accuracy, and workload reduction}},
+  journal = {Research Synthesis Methods},
+  year = {2025},
+  volume = {17},
+  number = {2},
+  pages = {332-347},
+  doi = {10.1017/rsm.2025.10044}
+}
+
+% === provenance: Huotala2026 ===
+% CLAIM: On a software-engineering screening benchmark, eight new LLMs did only
+%   marginally better than seven older ones (mean MCC 0.347 to 0.365), and
+%   differences between reviews exceeded differences between models.
+% FOUND-VIA: scholar search '("large language model" OR GPT OR LLM) AND (screening) AND
+%   (cascade OR "two-stage" OR uncertain OR "smaller model" OR cost OR "cost-
+%   effective") AND ("systematic review")' -p arxiv --limit 100 (session
+%   "screenlit-q4-top")
+% PICKED: The computing-field evaluation of LLM screening, with a replication over
+%   model generations.
+% QUOTE (abstract): "LLMs are not yet ready to replace humans in paper screening and the
+%   advantages new, more costly models bring, appear to be very limited."
+% VERIFIED: full-text, arXiv PDF read (preprint).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@misc{Huotala2026,
+  author = {Huotala, Aleksi and Kuutila, Miikka and Mäntylä, Mika},
+  title = {{Has LLM Screening Performance Stalled in Software Engineering Systematic Reviews?}},
+  howpublished = {arXiv},
+  year = {2026},
+  doi = {10.48550/arxiv.2610.10633}
+}
+
+% === provenance: Figalova2026 ===
+% CLAIM: In a preregistered comparison inside a complex scoping review, human and
+%   LLM workflows had similar operational recall (about 82-84%), none
+%   recovered all eligible records, and two identical LLM runs differed on 29
+%   eligible records.
+% FOUND-VIA: scholar search '("large language model" OR GPT OR LLM OR ChatGPT) AND
+%   (screening) AND (sensitivity OR recall OR missed OR "false negative" OR
+%   error) AND (human OR reviewers)' -p openalex --in title-abstract --limit
+%   100 (session "screenlit-q4-top")
+% PICKED: Preregistered study that measures the human baseline and run-to-run
+%   variation, not only model accuracy.
+% QUOTE (abstract): "Two nominally identical GPT5.4 file-batch runs agreed on 91.7% of
+%   records, yet differed on 94 records, including 29 verified eligible
+%   records retained by only one run."
+% VERIFIED: full-text, arXiv PDF read (preprint).
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@misc{Figalova2026,
+  author = {Figalová, Nikol and Huestegge, Lynn and Böckler-Raettig, Anne},
+  title = {{Evaluating human and LLM screening workflows in a conceptually complex scoping review: Recall--workload trade-offs and run-to-run consistency}},
+  howpublished = {arXiv},
+  year = {2026},
+  doi = {10.48550/arxiv.2608.26885}
+}
+
+% === provenance: Teo2023 ===
+% CLAIM: In one nutrition review, title-only first-level screening identified 57.9%
+%   of the 38 included studies against 94.7% for title-plus-abstract
+%   screening.
+% FOUND-VIA: scholar search '("title only" OR "titles only" OR "title-only" OR "title
+%   screening") AND (screening) AND (abstract) AND ("systematic review")' -p
+%   openalex --in title-abstract --limit 100 (session "screenlit-q4-top")
+% PICKED: Direct comparison of title-only and title-plus-abstract screening on the
+%   same review.
+% QUOTE (abstract): "In terms of sensitivity, 57.9% of studies were correctly identified at
+%   the first-level screening stage using the Ti/O approach versus 94.7% by
+%   the Ti + Ab approach."
+% VERIFIED: full-text, Springer/BMC PDF fetched through the university tunnel.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Teo2023,
+  author = {Teo, Lynn and Van Elswyk, Mary E. and Lau, Clara S. and Shanahan, Christopher J.},
+  title = {{Title-plus-abstract versus title-only first-level screening approach: a case study using a systematic review of dietary patterns and sarcopenia risk to compare screening performance}},
+  journal = {Systematic Reviews},
+  year = {2023},
+  volume = {12},
+  number = {1},
+  pages = {211},
+  doi = {10.1186/s13643-023-02374-3}
+}
+
+% === provenance: Mateen2013 ===
+% CLAIM: In one review of 2,965 citations, titles-first and titles-plus-abstracts
+%   screening both found all 13 included articles; titles-first had lower
+%   precision.
+% FOUND-VIA: scholar sessions check screenlit-q1 screenlit-q1-top -s "How reliable are
+%   stopping rules and recall targets for ending a prioritised, machine-
+%   learning-ranked title and abstract screening early in systematic reviews,
+%   and how many relevant studies do they miss?" (openalex-semantic, rank 8;
+%   in no keyword session: a gap of the keyword queries, recorded as such)
+% PICKED: The counter-case to Teo2023 for title-only screening; named in the check
+%   by meaning.
+% QUOTE (abstract): "The final systematic review included 13 articles, all of which were
+%   identified by both screening strategies (yield 100%, burden 114%)."
+% VERIFIED: abstract only, corroboration.
+% COUNTER: scholar search on openalex (--in title-abstract), s2, scopus, wos (TS=),
+%   ieee, arxiv, -l 0: [q4x] (LLM OR GPT OR ChatGPT) AND (screening) AND
+%   (unreliable OR inconsistent OR poor OR "not suitable" OR limitations OR
+%   "low sensitivity") AND ("systematic review"); [q4y] ("large language
+%   model" OR "large language models" OR "language model" OR LLM OR GPT OR
+%   ChatGPT) AND ("title and abstract" OR "abstract screening" OR "citation
+%   screening" OR "title screening" OR screening) AND ("systematic review" OR
+%   "systematic reviews") AND ("low sensitivity" OR missed OR "false
+%   negatives" OR unreliable OR inconsistent OR "not replace" OR "cannot
+%   replace" OR poor); [q4z] ("title only" OR "titles only" OR "title-only" OR
+%   "title screening") AND (screening) AND (missed OR "lower sensitivity" OR
+%   "false negatives" OR insufficient OR "relevant studies") AND ("systematic
+%   review" OR "systematic reviews") -- returned Khraisha2024, Krag2024,
+%   Huotala2026, Figalova2026 and Teo2023 (low or unstable sensitivity; title-
+%   only misses studies); the claim is narrowed: LLM screening is sensitive on
+%   average in health datasets but varies by review, and no study shows it can
+%   replace humans
+% DATE: 2026-11-23
+@article{Mateen2013,
+  author = {Mateen, Farrah and Oh and Tergas and Bhayani and Kamdar},
+  title = {{Titles versus titles and abstracts for initial screening of articles for systematic reviews}},
+  journal = {Clinical Epidemiology},
+  year = {2013},
+  pages = {89},
+  doi = {10.2147/clep.s43118}
+}

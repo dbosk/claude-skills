@@ -313,68 +313,124 @@ decided next.
 ### Screening in tiers
 
 Not everything a search returns is screened. The author's rule (decided
-2026-11-23): screen a first tier, count the rest, and say so.
+2026-11-23, revised the same day after a look at the literature): screen
+a first tier, count the rest, **sample the rest**, and say all three.
+The evidence, for and against, is in `screening-tiers-evidence.md` (keys
+below refer to `screening-tiers.bib`).
+
+**The tier is not a stopping rule.** Stopping a ranked screen at a fixed
+place or by a simple heuristic often misses its recall target, and how
+well any rule does depends on the dataset [Callaghan2020,
+doi:10.1186/s13643-020-01521-4; Repke2026, doi:10.1002/cesm.70068;
+Kempny2026, doi:10.1186/s12874-026-02866-5]; ranked sources hold
+relevant records deep [Bramer2016, doi:10.1186/s13643-016-0215-7]. So
+the tier decides what is read first, never what exists: no statement
+about completeness is made from it.
 
 **Tier 1, always screened** (one session per claim, so a work returned by
 several queries is screened once):
 
 1. the first 100 results of **each query in each source** that returns
-   by relevance: OpenAlex with `--in title-abstract`, arXiv, IEEE. The
-   count is per list, not per question, because a place exists only
-   within one source's answer to one query; the lists of a question are
-   then united in its session, where a work that several of them hold
-   counts once. The tier therefore grows with the number of queries: in
-   the chapter measured below, two questions with 12 queries (33 such
-   lists) gave 1,991 distinct works at 100 per list and 897 at 40. Until
-   scholar stores each record's place, get the lists by running each
-   query again with `-l 100 -p openalex -p arxiv -p ieee` into a
-   companion session `<claim>-top`;
-2. every record that three or more databases returned (the `provider`
-   column of `sessions export -f csv`);
-3. what the check by meaning returns (`scholar sessions check`), and the
-   named studies that the queries must return;
-4. for **counter-queries**, also everything Scopus and Web of Science
-   returned: scholar gets their lists newest first, so their first 100 are
-   the newest 100, not the most relevant, and an older review against the
-   claim sits at the end.
+   by relevance. The count is per list, not per question, because a
+   place exists only within one source's answer to one query; the lists
+   of a question are united in its session. With a scholar that stores
+   places (`scholar sessions show` prints "order: relevance" on the
+   search lines): `scholar sessions export <claim> -f screen-sheet
+   --pending --top 100 -o <base>`, which reads every relevance-ordered
+   answer, Scopus and Web of Science included. With an older scholar:
+   run each query again with `-l 100 -p openalex -p arxiv` into a
+   companion session `<claim>-top` (its Scopus and Web of Science
+   answers come newest first, so their first 100 are no relevance tier);
+2. **what the check by meaning returns** (`scholar sessions check`, at
+   least one question per claim and one for its counter-claim), and a
+   repair query by concept for every relevant work it returns that no
+   session holds. This is the densest part of the tier: in the measured
+   search its hits were bearing in 48 to 73 % of cases against 5 to 15 %
+   for the first 100, and its repair queries brought back the key
+   studies the keyword queries had missed;
+3. the named studies that the queries must return.
 
-**Tier 2, the rest:** counted per query and database, not screened, unless
-the claim needs it. It does when the text makes a negative statement that
-must hold for the whole result ("the search found none"), as for the
-central claim of a review; it does not for a background claim. Going on
-is the author's decision; an agent reports the tier-2 counts and stops.
+Not part of the tier: records that several databases returned. Measured
+twice, it found nothing that was cited. In the literature search, beyond
+the first 100, 2 of 49 such records bore on the question and 0 of 120
+sampled ones did; in the author's chapter 9.8 % of 3,891 did (against
+21 % inside the first 100), none of them cited. Use it
+(`--min-providers N`, which counts databases) only when the first 100
+are thin.
 
-**What the method then says**, per question: retrieved, distinct, in tier
-1, screened, bearing, read in full, and the number left unscreened. A
-negative result is worded to match: "none among the 1,551 screened of
-19,607 returned", never "none found".
+**Tier 2, the rest:** counted per query and database, and **sampled**:
+a seeded random sample of the unscreened records (60 per question in the
+measured search) is screened like tier 1, and its bearing rate is
+reported with an interval. That is the only statement the literature
+supports about the part not screened [Callaghan2020 samples "from the
+remaining unseen documents"]. For a claim's counter-queries the sample
+is drawn and reported separately, since "no work against the claim was
+found" rests on it. Screening all of tier 2 is the author's decision; an
+agent reports the counts and the sample and stops. Until scholar draws
+and stores the sample itself, draw it with
+`random.Random(<seed>).sample(sorted(ids), 60)` over the pending paper
+ids outside tier 1, keep the ids and the seed, and compute the interval
+with `scholar.llm_review.modified_wilson_interval`.
 
-**Why** (the author's own two cases, measured 2026-11-23 on the stored
-sessions and exports; one report and one chapter, so a ground for a
-default, not a general result):
+**What the method then says**, per question: retrieved; distinct; the
+tier's definition and size; screened; bearing; read in full; the number
+left unscreened; the sample's size, seed, bearing count, rate and
+interval. PRISMA-S asks a search report to "describe any limits or
+restrictions applied to a search ... and provide justification" (item
+9), and says of web sources: "If review teams choose to review a limited
+set of results, it should be noted in the text, along with the
+rationale" [Rethlefsen2021, doi:10.5195/jmla.2021.962, p. 180]; no
+reporting guideline asks for a rationale for a stopping decision, so
+this is the author's own standard. A negative result is worded to
+match: "none among the 679 screened of 4,123 returned; a random sample
+of 60 of the rest held none (95 % interval 0 to 6 %)", never "none
+found".
+
+**Limits to state.** The evidence on abbreviated searches is mostly from
+health research, where conclusions usually but not always held
+[Ewald2020, doi:10.1016/j.jclinepi.2020.08.002] and broad public-health
+questions lost far more [Affengruber2020,
+doi:10.1186/s13643-020-01413-7]; a broad or interdisciplinary claim
+deserves a larger sample of tier 2. In education the discipline's own
+databases outperformed the multidisciplinary ones [Heck2024,
+doi:10.1007/s00799-023-00364-3], and scholar searches none of them: say
+so when the claim is about education. One screener, human or machine,
+misses records; the review sample and the second screen
+(`agent-screening.md`) apply to tier 1 as to any screen.
+
+**Why** (measured 2026-11-23; two of the author's own texts and one
+literature search, so grounds for a default, not a general result):
 
 - A review whose queries were run with a limit of 40 per query and
   database and then without one: 6,394 further records, 2.2 % of them
-  bearing against 7 to 12 % of the first ones; four cited sources that the
-  limit had hidden; no result overturned. One of the four was the only
-  review against a hypothesis, returned by a counter-query (the
+  bearing against 7 to 12 % of the first ones; four cited sources that
+  the limit had hidden; no result overturned. One of the four was the
+  only review against a hypothesis, returned by a counter-query (the
   bibliography's record names Scopus, the session's export OpenAlex).
-  A counter-query's tail is where such a work sits, hence point 4.
 - A chapter whose 36,808 records were all screened: the screen added no
   cited work to the 16 that a keyword pass and the repair queries after
   the check by meaning had found; 14 of the 16 stood within the first 40
-  of some list, 15 within the first 100, the last at place 512. A fixed
-  number per question instead, taken in order of each work's best place,
-  is the same selection at another depth: 100 per question reached only
-  place 10 of each list and held 4 of the 16; 500 per question held 14,
-  as 40 per list did. Over a
-  third of the screening was of a work already screened in another
-  session of the same claim (one session per query had been used).
-- Share of bearing records by place in the list (1–40 against beyond 500):
-  OpenAlex 42 % against 11 %, arXiv 38 % against 3 %, IEEE 23 % against
-  2 %; Scopus and Web of Science about the same throughout (their lists
-  were by date). A work one database returned was bearing in 4 % of
-  cases, one that four returned in 19 %.
+  of some list, 15 within the first 100, the last at place 512. Two
+  questions with 12 queries (33 relevance-ordered lists) gave 1,991
+  distinct works at 100 per list and 897 at 40. A fixed number per
+  question, taken in order of each work's best place, is the same
+  selection at another depth: 100 per question reached only place 10 of
+  each list and held 4 of the 16; 500 per question held 14, as 40 per
+  list did. Over a third of the screening was of a work already
+  screened in another session of the same claim (one session per query
+  had been used).
+- The literature search itself (four questions, 35 queries, six
+  databases, 68,976 distinct records): tier 1 was 2,788 records, 254 of
+  them bearing (9.1 %); seeded samples of 60 per question from the
+  66,045 unscreened held 3 bearing records in 240 (1.25 %, 95 % interval
+  0.3 to 3.6 %; by question 3 of 60, then 0 of 60 three times, each 0 to
+  6 %). None of the three changed a conclusion. All three were returned
+  only by Scopus or Web of Science, whose answers were then not ordered
+  by relevance and so not in the tier.
+- Share of bearing records by place in the list, in the chapter (places
+  1 to 40 against beyond 500): OpenAlex 42 % against 11 %, arXiv 38 %
+  against 3 %, IEEE 23 % against 2 %; Scopus and Web of Science about
+  the same throughout (their lists were by date).
 
 What changed the two texts came from elsewhere: other wordings, the check
 by meaning with its repair queries, and reading the cited works in full.
@@ -769,7 +825,7 @@ in part gets its lower bound and the same kind of explanation.
       sessions, one question per concept; what it returned that the records
       lack is screened or named in the limitations; a repair after a missed
       study is reported as a deviation, fitted queries marked
-- [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened and the unscreened rest counted per query and database in the method; negative results worded "none among the N screened of M returned"
+- [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened; the unscreened rest counted per query and database and a seeded sample of it screened, its rate and interval in the method; negative results worded "none among the N screened of M returned"
 - [ ] Method states the search dates, which S2 search answered, the
       deduplication (PRISMA-S item 16; `sessions reconcile`) and who
       screened: decisions by source, a seeded sample of the machine's

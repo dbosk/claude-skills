@@ -271,10 +271,12 @@ What to expect, and what to do with it:
 - **Screen in tiers.** The search has no limit; the screening has a first
   tier (`appendix-guide.md`, "Screening in tiers"): the first 100 of each
   query in each source that returns by relevance (per list, united in the
-  question's session), what three or more
-  databases returned, the check by meaning, and for counter-queries all of
-  Scopus and Web of Science. The rest is counted and stated, and screened
-  only when the author says so.
+  question's session), what the check by meaning returns (with a repair
+  query for each relevant work no session holds), and the named known
+  studies. The rest is counted, a seeded random sample of it is screened
+  and reported with its rate and interval, and all of it is screened only
+  when the author says so. It is not a stopping rule: nothing is claimed
+  about the completeness of the rest (`screening-tiers-evidence.md`).
 
   ```bash
   # tier 0: everything, for the totals and the record (one session per claim)
