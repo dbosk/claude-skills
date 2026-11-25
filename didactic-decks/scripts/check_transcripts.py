@@ -18,7 +18,9 @@ pythontex.sty):
      deck (each edition builds in its own directory).
   2. PythonTeX writes what instance n printed to
      <outdir>/<family>_<session>_<group>_<n>.stdout, and pdflatex
-     \\inputs it: one or more lines \\didacticinputminted[...]{lang}{<file>}.
+     \\inputs it: one or more lines
+     \\csname @didactic@inputminted\\endcsname[...]{lang}{<file>}
+     (\\didacticinputminted[...]{lang}{<file>} before didactic v2.19.2).
   3. <file> (didactic_output_<hash>.txt, didactic_pair_<hash>.txt) holds
      the text minted typesets: in <outdir> since didactic v2.18.1 (the
      .stdout names it as ltxobj/didactic_output_...txt, relative to the
@@ -87,11 +89,14 @@ import re
 import sys
 
 # The didactic commands whose output is typeset from a file.  Each prints
-# \didacticinputminted (didactic_mint, didactic_pair).
+# \csname @didactic@inputminted\endcsname (didactic_mint, didactic_pair);
+# before didactic v2.19.2 \didacticinputminted, which stale output may
+# still hold.
 RUN_RE = re.compile(r"^\s*didactic_(output|shell|run_code|pydoc|help|"
                     r"source|pair)\s*\(")
 INPUT_RE = re.compile(
-    r"\\didacticinputminted(?:\[[^\]]*\])?\{[^}]*\}\{([^}]*)\}")
+    r"(?:\\didacticinputminted|\\csname @didactic@inputminted\\endcsname)"
+    r"(?:\[[^\]]*\])?\{[^}]*\}\{([^}]*)\}")
 # didactic_write_file names a file by sha256(content)[:16].
 EMPTY_HASH = "e3b0c44298fc1c14"
 
