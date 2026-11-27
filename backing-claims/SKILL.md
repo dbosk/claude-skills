@@ -4,8 +4,7 @@ description: |
   IMPORTANT: load BEFORE writing ANY claim of fact in any text or reply, asked for sources or not: that something is true, works, helps, is better, common or established; a number; a cause; advice, guidelines or a README naming a benefit ("fewer bugs", "do X because Y"). Nothing from memory, and hedging is no substitute: back it by a two-sided literature review (support AND COUNTER), verified in full text, with provenance; claims about code: prove by running or reading it. Also: (1) adding OR reusing a citation, page number or attribution (inherited ones are NOT verified), "X found that…", (2) the user wants a reference found, a citation checked, or an answer backed by evidence/literature, (3) related-work, background or claims sections, (4) mention of scholar, BibTeX, DOI, arXiv, OpenAlex, Crossref, literature search, (5) a text said to "make no claims needing a search", (6) DELEGATING literature research (load this first). Owns finding, verifying, justifying references (markup: writing-crypto/latex-writing).
 allowed-tools:
   - Bash(ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -f -N -D 127.0.0.1:1081 faculty-shell.sys.kth.se)
-  - Bash(SCHOLAR_PROXY=socks5h://127.0.0.1:1081 ~/.claude/skills/backing-claims/scripts/fetch_pdf.py:*)
-  - Bash(HTTPS_PROXY=socks5h://127.0.0.1:1081 HTTP_PROXY=socks5h://127.0.0.1:1081 ~/.claude/skills/backing-claims/scripts/fetch_pdf.py:*)
+  - Bash(SCHOLAR_PROXY=socks5h://127.0.0.1:1081 scholar pdf fetch:*)
   - Bash(curl -sL --max-time 40 -x socks5h://127.0.0.1:1081:*)
 ---
 
@@ -239,24 +238,22 @@ Read the **actual source**, not just the title:
 
 ```bash
 scholar enrich "<session>"            # fill in missing abstracts via DOI
-scripts/fetch_pdf.py --text "<pdf-url-or-doi>"   # download into scholar's PDF cache, no viewer; prints cache + text paths
+scholar pdf fetch --text "<pdf-url-or-doi>" ...  # into scholar's PDF cache, no viewer; one row per source
 scholar pdf quote "<pdf-url>" --claim "<the claim>"   # surface candidate QUOTE passages
 scholar verify "<session>"            # flag retracted/corrected/superseded papers
 # or WebFetch the publisher/arXiv page to read the relevant section
 ```
 
 **Fetch every full text through scholar's cache, never with a bare `curl` or
-WebFetch into a scratch directory.** `scripts/fetch_pdf.py` (DOIs or URLs;
-one TSV line per source) calls scholar's own downloader, so the file lands
-in the PDF cache (`scholar pdf path`) for every later session, and `--text`
-leaves a `pdftotext -layout` extraction beside it. Never `scholar pdf open`
-from an agent: it launches the system viewer. A plain-text source (an RFC
-`.txt`, an HTML page) cannot be cached this way — record its URL and access
-date in the provenance block instead.
+WebFetch into a scratch directory.** `scholar pdf fetch` (DOIs or URLs) puts
+the file in the PDF cache (`scholar pdf path`) for every later session; `--text`
+writes its text beside it. Never `scholar pdf open` from an agent: it launches
+the system viewer. A plain-text source (an RFC `.txt`, an HTML page) cannot be
+cached this way — record its URL and access date in the provenance block instead.
 
 **A closed-access paper is fetched through the university network**, via
 a SOCKS tunnel whose commands are this skill's `allowed-tools`. Try
-`fetch_pdf.py` through the tunnel first (`SCHOLAR_PROXY=socks5h://…`).
+`scholar pdf fetch` through the tunnel first (`SCHOLAR_PROXY=socks5h://…`).
 Only when the publisher refuses it, or for an HTML book (with a cookie jar),
 is curl through the tunnel the one allowed exception to the rule above. A
 bot check (Cloudflare) or a login form actually served is a stopping point,
@@ -313,16 +310,18 @@ scholar prov import refs.bib            # pull .bib provenance blocks back into 
 Validate any `.bib` you touch:
 
 ```bash
-scripts/check_provenance.py refs.bib        # exit 1: missing field, TODO, weak VERIFIED, no COUNTER
-scripts/check_provenance.py --quotes refs.bib   # + each QUOTE in the cached full text (--fetch: download)
-scripts/check_metadata.py refs.bib [...]    # cross-check every DOI entry's
-                                            # title/authors/year against Crossref
+scholar prov check refs.bib --quotes --metadata  # structure; QUOTEs in cached full texts; metadata vs Crossref
+scripts/check_provenance.py [--quotes --text KEY=paper.pdf] refs.bib  # the skill's rules; QUOTEs in other texts
 ```
+
+"Not checked" is not a pass. A QUOTE without a cached full text is unverified: fetch the text
+(`scholar pdf fetch --text`, `scholar pdf import`) and run again, or check it by hand. A DOI
+Crossref does not know (no DataCite fallback) leaves its metadata to be checked by hand.
 
 **Self- and companion-references are references too.** Their author names come
 from the source repo's `\author{}` block, never from memory (a fabricated
-co-author is the canonical failure). After any bib work run `check_metadata.py`;
-diacritic and subtitle differences are benign, everything else is investigated.
+co-author is the canonical failure). After any bib work run `scholar prov check --metadata`:
+titles must be equal after folding case, accents and punctuation (a subtitle Crossref lacks is a note); investigate errors.
 
 Bib hygiene the reader sees (quoted titles, inferred pages, changed keys): `references/provenance-format.md`.
 
@@ -373,8 +372,7 @@ repository can follow. `references/appendix-guide.md` is the authority
   low-confidence and every qualifying row; have the author review a
   seeded `scholar llm sample` and report its disagreement rate in the
   method (appendix guide, "Who screened"); then `scholar sessions export <session> -f table
-  --bearing-only --lang <en|sv: the document's language> --label … --track … --theme TAG=NAME -o <base>`
-  (older scholar: `scripts/session_table.py --csv <export.csv>`). A
+  --bearing-only --lang <en|sv: the document's language> --label … --track … --theme TAG=NAME -o <base>`. A
   discarded row never counts as evidence; the caption counts both sides.
 
 Run each round's searches under one named `scholar` session per paper and
@@ -434,8 +432,8 @@ papers; decide papers it leaves pending with scholar sessions decide
 yourself) and export it (scholar sessions export) so the audit table can
 be generated. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
 PICKED / QUOTE / VERIFIED / COUNTER / DATE) above every entry to
-<scratchpad>/<slug>.bib and run <skill>/scripts/check_provenance.py on
-it (--quotes). Sources you cannot verify are listed as DROPPED, never cited. Write
+<scratchpad>/<slug>.bib and run scholar prov check --quotes --metadata and
+<skill>/scripts/check_provenance.py on it. Sources you cannot verify are listed as DROPPED, never cited. Write
 the COMPLETE report to <scratchpad>/<slug>-report.md (agent replies are
 truncated at ~4 KB) and reply with a one-paragraph summary plus the paths.
 ```
@@ -475,15 +473,15 @@ the user as todos (`nytid-todo`), load-bearing first.
 
 | File | Content | Search patterns |
 |------|---------|-----------------|
-| `references/provenance-format.md` | Full provenance schema, field semantics, worked examples, `FOUND-VIA` for a `scholar rq` session, what `check_provenance.py` checks (`--quotes`) | `FOUND-VIA`, `QUOTE`, `VERIFIED`, `COUNTER`, `--quotes`, `multi-line` |
+| `references/provenance-format.md` | Full provenance schema, field semantics, worked examples, `FOUND-VIA` for a `scholar rq` session, what `scholar prov check` and `check_provenance.py` check (`--quotes`) | `FOUND-VIA`, `QUOTE`, `VERIFIED`, `COUNTER`, `--quotes`, `multi-line` |
 | `references/claim-audit.md` | Finding the claims that carry no citation: advice, conventions, "because" clauses, "no claims" statements; the PEP 8 case | `imperative`, `benefit`, `because`, `no claims` |
 | `references/verification-checklist.md` | Applicability tests for deciding whether a source really supports a claim | `scope`, `primary vs secondary`, `over-claim`, `retraction`, `venue`, `tldr`, `evidence grades` |
 | `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text vs `--in title-abstract`, search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `reconcile`, `title-abstract`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
-| `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `fetch_pdf.py`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
+| `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `scholar pdf fetch`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy) and a place for future ideas | `shipped`, `PR`, `gh issue`, `future ideas` |
-| `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, known studies, the check by meaning, what to do about a missed study; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `must return`, `search by meaning`, `missed`, `Query table`, `session_table` |
+| `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, known studies, the check by meaning, what to do about a missed study; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `must return`, `search by meaning`, `missed`, `Query table`, `-f table` |
 | `references/agent-screening.md` + `scripts/validate_screen.py` | AI agents screening a session through `sessions decide --source agent --reasons-file`: enrich first, batches of ≤100, the brief (no defaults, no shared reasons), one writer, rule 3 for records without an abstract, look-ups, blind second screen, adjudication, spot check, borderline band, who-read-what in the Method; the validator every batch must pass before it is written (ids, vocabulary, duplicate reasons, flat confidence, runs, placeholders, quote check) | `--source agent`, `--reasons-file`, `defaulted`, `shared reason`, `blind`, `borderline`, `validate_screen` |
-| `scripts/session_table.py` | Fallback for `scholar sessions export -f table`: classified session CSV → the same auditable `longtable` (`--bearing-only`, `--lang sv|en`: pass the document's language, the default is `sv`; `--theme`) | `--csv`, `--label`, `--theme` |
+| `scripts/check_provenance.py` | The skill's own rules on a `.bib`, after `scholar prov check`: VERIFIED level, causal or quantitative claims read only in the abstract, COUNTER wording and `see <key>`, DATE, QUOTE location; `--quotes` in texts scholar does not hold (`--text`, `--fulltext-dir`, the `file` field) | `--quotes`, `--text`, `--fulltext-dir` |
 
 ## Workflow checklist
 
@@ -495,7 +493,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 - [ ] Results screened into supports / refutes / qualifies; discards tagged with their labelled exclusion criterion; claim adjusted if needed
 - [ ] Agent decisions recorded `--source agent`, none cited unconfirmed; a seeded `llm sample` reviewed by the author, its rate in the method
 - [ ] Picked with a written rationale among alternatives; source actually read (abstract or full text), not just the title
-- [ ] Verbatim supporting quote captured, entails the claim; provenance block written above the entry; `check_provenance.py --quotes` passes
+- [ ] Verbatim supporting quote captured, entails the claim; provenance block written above the entry; `scholar prov check --quotes --metadata` and `check_provenance.py` pass, nothing "not checked" left unverified
 - [ ] Citation emitted in the project's markup style (writing-crypto / latex-writing)
 - [ ] Every query run on every live provider, **without a limit**; counter vocabulary mirrors support (matrix recorded, failed cells marked failed, never 0); tier 1 screened, the unscreened rest counted, sampled and stated; every concept in several wordings; a search by meaning held against the sessions
 - [ ] Appendix self-contained: claim cited at first mention, corroborations cited, classified hit-list table included, no export paths/URLs in the compiled text (`references/appendix-guide.md` checklist)

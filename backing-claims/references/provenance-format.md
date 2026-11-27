@@ -2,8 +2,9 @@
 
 Every reference that backs a claim carries a **provenance comment block** placed
 immediately above its BibTeX entry. The block travels with the `.bib`, survives
-reordering, and is invisible in the compiled document. The validator
-`scripts/check_provenance.py` keys on the field names below.
+reordering, and is invisible in the compiled document. The validators
+`scholar prov check` and `scripts/check_provenance.py` key on the field
+names below.
 
 ## Table of contents
 
@@ -234,7 +235,7 @@ recipes.
   (`john2024_0`, `smith2024b` for the first clash). Do not merge the two
   blindly: keep the keys the prose already cites, or rename them in the
   prose and the `% === provenance: <key> ===` header together
-  (`check_provenance.py` warns on a header that no longer matches).
+  (`scholar prov check` fails on a header that no longer matches).
   `scholar prov import/export` match a block to its entry by paper id
   (DOI, else a title+author hash), not by key, so provenance follows the
   paper through a rename.
@@ -242,16 +243,40 @@ recipes.
 ## Validating
 
 ```bash
-scripts/check_provenance.py refs.bib          # full report, exit 1 on any error
-scripts/check_provenance.py --quiet refs/*.bib  # print only files that fail
-scripts/check_provenance.py --quotes refs.bib   # + each QUOTE in the full text
-scripts/check_provenance.py --fetch refs.bib    # + download missing full texts
+scholar prov check refs.bib --quotes --metadata  # scholar's checks, exit 1 on any error; -f json
+scripts/check_provenance.py refs.bib             # the skill's rules, exit 1 on any error
+scripts/check_provenance.py --quiet refs/*.bib   # print only files that fail
+scripts/check_provenance.py --quotes --text KEY=paper.pdf refs.bib  # QUOTEs in a text scholar lacks
 ```
 
-Run it before committing a `.bib`, and consider it in a pre-commit hook for
-projects where every reference must be backed.
+Run both before committing a `.bib`, and consider them in a pre-commit hook
+for projects where every reference must be backed.
 
-**Errors (exit 1):** a missing block; a missing or empty required field
+**`scholar prov check`** (read-only) fails on: an entry without a block
+directly above it (`--allow-unbacked` makes that a note); a missing, empty
+or placeholder `CLAIM`, `FOUND-VIA`, `PICKED`, `QUOTE`, `VERIFIED` or
+`COUNTER` (a value that begins with `TODO`, a whole `<template>`, the
+location `(<loc>)`); a field given twice in one block; a block with no
+entry below it; a header key other than the entry's. `--quotes` looks each
+`QUOTE` up in the full text scholar has cached (by DOI, an import
+included, else by the `url` field), or in the entry's `abstract` when
+`VERIFIED` names the abstract; it never downloads. `--metadata` compares
+title, author surnames and year of each entry with a DOI with Crossref;
+titles must be equal after folding case, accents and punctuation, and a
+subtitle Crossref lacks is a note. What it could not check is printed and
+counted, not an error, and it is **not verified**:
+
+- *QUOTE not checked, no cached full text*: fetch it (`scholar pdf fetch
+  --text <doi-or-url>`, or `scholar pdf import <file> --doi <doi>` for a
+  PDF you hold) and run again, or check the quote by hand. A PDF that
+  `pdf fetch` found by DOI through Semantic Scholar or a landing page is
+  not looked up by DOI: give the entry its PDF `url`, or import it.
+- *metadata not checked, DOI not known to Crossref* (there is no DataCite
+  fallback): check title, authors and year by hand at the registrar.
+
+**`check_provenance.py`** checks the skill's own rules on top, and repeats
+the basic structure so that running it alone still shows a missing block
+or field. **Errors (exit 1):** a missing block; a missing or empty required field
 (`COUNTER` included); a placeholder (an unquoted `TODO`, a `<template>`, the
 location `(<loc>)`); a `VERIFIED` that does not begin with `full-text` or
 `abstract`, or names a title, snippet, `tldr`, summary or memory; an
@@ -265,20 +290,17 @@ that belongs to a claim (a study of TODO comments) is written in quotes,
 `"TODO"`, and is then not taken for a placeholder. **Warnings:** no `DATE`,
 no or a mismatched header, a `QUOTE` without a quoted passage or a location.
 
-**`--quotes`** looks every `QUOTE` up in the paper's text. The quoted
+**`check_provenance.py --quotes`** looks every `QUOTE` up in a text scholar
+does not hold. The quoted
 passage is split at ellipses (`...`, `…`, `[...]`) and bracketed insertions,
 and each fragment must occur, in order; both sides are compared as
 case-folded letters and digits only, so line breaks, hyphenation at line
 ends, punctuation, quote marks, ligatures and accents do not count. The
 text is looked for in `--text KEY=PATH`, `--fulltext-dir DIR`
 (`DIR/<key>.pdf` or `.txt`, e.g. the curl downloads of `closed-access.md`),
-the entry's `file` field, scholar's PDF cache (the file `fetch_pdf.py` or
-`scholar pdf quote` left for the entry's `url`, `pdf` or
-`https://doi.org/<doi>`; `SCHOLAR_CACHE_DIR` is honoured) and the entry's
-`abstract` field. The cache is keyed by the PDF's URL, and a PDF fetched by
-DOI is cached under the URL it was found at, so an entry with only a DOI
-needs `--fetch` (network: `fetch_pdf.py --text`, through scholar's route,
-into the cache) or `--text`. A PDF is read with `pdftotext` in reading
+the entry's `file` field and the entry's `abstract` field. It does not
+read scholar's PDF cache: that is `scholar prov check --quotes`. A PDF is
+read with `pdftotext` in reading
 order and in content-stream order (`-raw`); either may split a sentence the
 other keeps whole. A quote found in none of the texts is an error; an entry
 with no text, or a non-abstract quote with only the abstract field to look

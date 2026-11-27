@@ -209,7 +209,7 @@ answered, not today: a cache hit carries its original fetch date, and an
 answer cached before fetch dates were recorded reads `unknown (cached
 answer, fetch date not recorded)`. `DATE` in the record is the
 verification date: write it over the stub's when you verify
-(`provenance-format.md`). `check_provenance.py` fails such a stub until all of them are
+(`provenance-format.md`). `scholar prov check` fails such a stub until all of them are
 written, a missing or `TODO` `COUNTER` included. Results are
 deduplicated, keeping the richest copy of each paper. Citation keys follow
 one scheme across scholar's outputs (`smith2024`, `smith2024a`, `nd` for no
@@ -406,8 +406,9 @@ scholar enrich "<session>"             # fill missing abstracts via DOI lookup
 scholar enrich "<session>" --pending-only --fields abstract \
   --enrich-providers openalex,s2,arxiv,ieee,wos,scopus   # before screening
 scholar search "..." --enrich -f bibtex  # enrich inline during a search
-scripts/fetch_pdf.py --text "<url-or-doi>"  # download into the cache, no viewer;
-                                       # prints <source>\t<cache pdf>\tOK\t<text file>
+scholar pdf fetch --text "<url-or-doi>" ...  # download into the cache, no viewer; per source
+                                       # <source>\t<cache pdf>\tOK|ERROR: ...\t<text file>
+                                       # (-f json; no argument: one per line on stdin)
 scholar pdf path                       # the cache directory (~/.cache/scholar/pdfs,
                                        # files named by SHA-256 of the URL)
 scholar pdf info                       # PDF cache stats
@@ -464,8 +465,8 @@ scholar sessions set-abstract <session> --abstracts-file found.tsv   # ID<TAB>FR
 **A PDF the publisher will not hand to a script.** Scholar stops at a
 bot check or login page. Fetch the file yourself (the author, through
 the library) and import it under the record's DOI or URL; `pdf quote`,
-`scripts/fetch_pdf.py` and the full-text classification then use it
-offline, and `pdf clear` keeps it:
+`pdf fetch`, `prov check --quotes` and the full-text classification then
+use it offline, and `pdf clear` keeps it:
 
 ```bash
 scholar pdf import ~/Downloads/paper.pdf --doi 10.1000/xyz --from "library website"
@@ -503,7 +504,23 @@ scholar prov found-via "<doi-or-hash>" -f json
 scholar prov import refs.bib
 scholar prov export refs.bib            # to stdout
 scholar prov export refs.bib --in-place # overwrite the file
+
+# Validate a .bib: scholar's checks first, then the skill's own rules
+scholar prov check refs.bib --quotes --metadata   # exit 1 on any error; -f json
+scripts/check_provenance.py refs.bib               # VERIFIED level, COUNTER, DATE, QUOTE location
 ```
+
+`prov check` checks that every entry has a block directly above it, the
+required fields, placeholders, a field given twice, blocks without an
+entry and the header key; `--quotes` looks each QUOTE up in the full text
+scholar has cached (by DOI, an import included, else by URL), never
+downloading; `--metadata` compares title, author surnames and year with
+Crossref. What it could not check is printed and counted, not an error,
+and is still unverified: a QUOTE "not checked" (no cached full text) waits
+for `scholar pdf fetch --text` or `scholar pdf import`, or a check by hand;
+a DOI "not known to Crossref" (no DataCite fallback) has its metadata
+checked by hand. Titles must be equal after folding case, accents and
+punctuation; a subtitle Crossref lacks is a note.
 
 Find a paper's ID with `scholar notes list` or `scholar sessions`. The `.bib`
 comment block remains the source of truth (see `provenance-format.md`); notes
@@ -588,6 +605,10 @@ scholar sessions decide vt-terminal-systematic --source agent -c 0.8 --discard \
 # The author's own decision, or the author confirming an agent's:
 scholar sessions decide vt-terminal-systematic --source human --keep \
     --paper-id hash:115f4c4a5e6a6b32 -t supports-claim
+# A whole screen sheet in one run, one verdict per row (agent, llm or human):
+scholar sessions decide S --source agent --by NAME --verdicts-file v.tsv \
+    --sheet S-001.tsv --strict --dry-run       # then again without --dry-run
+        # lines: ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON[<TAB>CONFIDENCE]
 
 # Export a session's audit trail (bib + csv + latex report) into the paper
 # repo, e.g. literature-review/ (the vt-* papers' layout)
@@ -640,6 +661,20 @@ agent with `--keep-trace` (needs `-c`; refused with `--source llm`),
 which keeps the record of the call the correction is made on. Record why with `--reason TEXT` or, for a batch, `--reasons-file`
 (lines `ID<TAB>REASON[<TAB>CONFIDENCE]`, unquoted; the file's ids are the
 selection) and `--by NAME`: every agent decision should carry its reason.
+**A whole sheet goes in with `--verdicts-file F`**: each line is one
+record's decision, `kept` or `discarded` (not keep/discard), TAGS
+comma-separated (a discard needs one), the reason, an optional
+confidence; it replaces `--keep/--discard`, the selectors, `--tag` and
+the reasons options. `--source agent` needs `--by` and stores the reasons
+as a reasons file does; `--source llm` needs `--by` (the model), and each
+category must fit its verdict; `--source human` takes the reason as
+optional (empty or `-`) and ignores a confidence with a note. Once the
+session uses categories, every line, a human's included, needs exactly
+one that fits its verdict. With `--sheet`, the file answers the whole
+sheet: `--strict` refuses missing rows, rows given twice and rows not on
+the sheet. A human's line without a reason on an unreviewed agent or LLM
+decision confirms it (the machine's reason stays); with a reason, the
+human's is stored too (`human_reason`).
 To redo a flawed machine screen in place, `sessions reset S --source agent
 --dry-run` (then without `--dry-run`) sets those decisions back to pending,
 keeping their history; human and reviewed decisions are refused. A relayed classifier verdict
@@ -654,7 +689,8 @@ give the file name instead (`foo.json`, `<hash>.json`). `sessions show
 
 **Check a batch before it is saved.** `sessions decide … --dry-run` runs
 every check with the exit code the real run would give and writes
-nothing. With a reasons file (and `sessions screen --verdicts-file`):
+nothing. With a reasons file or a verdicts file (`decide` or `sessions
+screen`):
 
 - quotes of three words or more in a reason must be in the record's
   title or abstract (`--strict-quotes` refuses the batch on a miss);
@@ -674,7 +710,8 @@ shared-reason check (a stated limit).
 
 **A human decision leaves a record.** A decision made in the TUI or with
 `sessions decide --source human [--by NAME]` stores when and through
-which it was made. `sessions show` prints "Decided by: human: N (k with
+which it was made, and `--reason`/`--reasons-file` (or a verdicts
+file's reason) adds the author's reason to it. `sessions show` prints "Decided by: human: N (k with
 a record of the review)"; a `human` decision without a record was
 written some other way (an older scholar, or a script), which the count
 makes visible. Never write decisions through scholar's Python API.

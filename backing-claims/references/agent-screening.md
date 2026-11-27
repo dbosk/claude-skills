@@ -220,9 +220,44 @@ was unchanged.
 
 ## 6. Write the decisions
 
-`decide` applies status, tags and `-c` to a whole reasons file, so split
-each validated sheet into one file per verdict + category + exclusion
-(or theme), with the per-line confidence as third column:
+After the validator passes, the sheet's answer goes in with one command:
+convert the validator's file to a verdicts file and give it with its
+sheet, `--dry-run` first:
+
+```bash
+scholar sessions decide S --source agent --by <screener-name> \
+    --verdicts-file <base>-001.verdicts.tsv --sheet <base>-001.tsv --strict --dry-run
+```
+
+The verdicts file has the lines
+`ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON<TAB>CONFIDENCE`. From the
+validator's columns (checked with `--dry-run` on an invented sheet,
+2026-11-27):
+
+| Validator's file | Verdicts file |
+|---|---|
+| `id` | ID |
+| `verdict`: `keep` / `discard` | `kept` / `discarded` (scholar refuses `keep`) |
+| `category`, then `exclusion` (discard) or `theme` (keep) | TAGS, comma-separated, category first, an empty one left out |
+| `reason` | REASON |
+| `confidence` | CONFIDENCE |
+
+Put the sheet's `# batch: ID` line at the top: scholar stores the batch
+id with each decision, and `sessions reset --batch ID` selects a bad
+batch's decisions. With `--sheet … --strict` the file answers its whole
+sheet: a missing row, a row given twice or a row not on the sheet refuses
+it. In a session that uses categories every row needs exactly one that
+fits its verdict. Rows with an id `other-session|paper-id` go, without
+the prefix, into that session's own verdicts file. The author confirms
+or changes a whole sheet the same way with `--source human --by NAME`: a
+row without a reason (empty or `-`) on an unreviewed agent decision
+confirms it and keeps the agent's reason; a reason given is stored with
+the review (`human_reason`).
+
+Without a verdicts file, `decide` applies status, tags and `-c` to a
+whole reasons file, so split each validated sheet into one file per
+verdict + category + exclusion (or theme), with the per-line confidence
+as third column:
 
 ```bash
 scholar sessions decide S --source agent --keep -t supports-claim -t <theme> \
@@ -303,7 +338,7 @@ screen (until the author has, and then what the author reviewed).
 
 ## 11. Tool support
 
-Installed (scholar main 18eda86, checked with `--help` on 2026-11-27):
+Installed (scholar main 9329fb4, checked with `--help` on 2026-11-27):
 the quote check in `sessions decide` (#256), `sessions set-abstract`
 (#258), doubtful abstracts flagged by enrich (#287), the batch checks
 with `--strict` and `--dry-run` (#291; section 5 says how they divide
@@ -311,5 +346,6 @@ the work with the validator), the count of decisions made without an
 abstract (#293), and screen sheets in batches with batch ids
 (`--batch-size`, `# batch:`, `decide --batch`, `reset --batch`) and the
 screening tiers (`--top`, `--min-providers`, `--rest-sample`,
-`sessions tier-sample`). An older install lacks some of these: check its
+`sessions tier-sample`), and `decide --verdicts-file` with
+`--source human --reason` (#347). An older install lacks some of these: check its
 `--help`; until a check is installed, `validate_screen.py` does it.

@@ -728,10 +728,7 @@ confidence, or "n/a" ("saknas") when none was recorded. The status wins:
 a discarded row never counts as supporting or qualifying, whatever its
 category; it reads "supports the claim, excluded" ("…, utesluten"), is
 not listed under `--bearing-only`, and the caption counts it separately.
-Omit `--bearing-only` for the full list. If the installed scholar
-predates `-f table`, `scripts/session_table.py --csv <export.csv> …`
-gives the same rows from the CSV export; its database sentence cannot
-know zero-hit or failed providers, so fix that sentence by hand.
+Omit `--bearing-only` for the full list.
 
 Rows are grouped cited → supports → qualifies/contradicts → adjacent →
 off-topic → still pending → other (duplicates, excluded), with the model's
@@ -866,3 +863,7 @@ in part gets its lower bound and the same kind of explanation.
       all in `%` comments
 - [ ] Bib: titles containing quotes use `\mkbibquote{…}`; inferred page
       numbers and abstract-only verification are marked in `VERIFIED`
+- [ ] Bib validated: `scholar prov check refs.bib --quotes --metadata`, then
+      `scripts/check_provenance.py refs.bib`; every "not checked" quote
+      fetched (`scholar pdf fetch --text`, `scholar pdf import`) or checked
+      by hand, every DOI Crossref does not know checked by hand

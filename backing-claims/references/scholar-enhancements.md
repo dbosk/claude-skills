@@ -39,7 +39,8 @@ compiled text (a `% Session:` comment at the top of the fragment),
 databases listed full-name-first, bookkeeping tags shown as notes,
 `--theme` as the allowlist for cited rows. Verified against
 `scripts/session_table.py` on a 715-record session: identical rows,
-cited counts and reasons. The script stays as the CSV-based fallback.
+cited counts and reasons. The script stayed as the CSV-based fallback
+until 2026-11-27, when it was deleted.
 The follow-ups queued then (DBLP zero-hit retry, atomic export writes,
 venue normalisation at ingest) are delivered by the PRs below.
 
@@ -61,7 +62,7 @@ from main, the installed scholar lacks these (`scholar --help` without
 | #115 | Audit table: the status wins (discarded = "…, excluded"), "n/a" for a missing confidence, `sessions decide --confidence/-c` | `sessions export -f table` |
 | #115 | One citation-key scheme for report, synthesis and `search -f bibtex` (`smith2024`, `smith2024a`, `nd`); synthesis cache invalidated once | `.bib` keys |
 | #116 | The "Databases:" sentence names every provider that answered (zero hits included), notes partial failures, and names preprint servers properly | table caption |
-| [#118](https://github.com/dbosk/scholar/pull/118) | `--proxy URL` / `SCHOLAR_PROXY` for every request; `providers check` prints the route, `--show-ip` the exit address; own User-Agent (`SCHOLAR_USER_AGENT` overrides); one rate limiter for every client | `providers check`, `fetch_pdf.py` |
+| [#118](https://github.com/dbosk/scholar/pull/118) | `--proxy URL` / `SCHOLAR_PROXY` for every request; `providers check` prints the route, `--show-ip` the exit address; own User-Agent (`SCHOLAR_USER_AGENT` overrides); one rate limiter for every client | `providers check`, `pdf fetch` |
 | [#124](https://github.com/dbosk/scholar/pull/124) | `cache clear` keeps paid LLM caches (`--include-llm` removes them) and really clears the Crossref cache | `cache info` |
 | [#125](https://github.com/dbosk/scholar/pull/125) | DBLP paced at 2 s per request and routed through the proxy; homonym numbers ("Wei Wang 0001") dropped, stored sessions reconciled | — |
 
@@ -160,10 +161,10 @@ an older install):
 | [#203](https://github.com/dbosk/scholarcli/issues/203), [#207](https://github.com/dbosk/scholarcli/issues/207), [#213](https://github.com/dbosk/scholarcli/issues/213), [#214](https://github.com/dbosk/scholarcli/issues/214) | Appends load only their own session file and keep the right merge baseline; a namesake never inherits another work's decision | `search -n` |
 | [#215](https://github.com/dbosk/scholarcli/issues/215), [#221](https://github.com/dbosk/scholarcli/issues/221), [#231](https://github.com/dbosk/scholarcli/issues/231), [#233](https://github.com/dbosk/scholarcli/issues/233), [#241](https://github.com/dbosk/scholarcli/issues/241) | Copy lists show same-id pairs; listings and pooled samples read sessions by file; DBLP homonym numbers no longer split audit rows; the Crossref contact address is read per request | `sessions show`, `llm sample --report` |
 
-## Delivered November 2026, later rounds (PRs #261–#339)
+## Delivered November 2026, later rounds (PRs #261–#354)
 
-Merged 2026-11-20 to 2026-11-27 (PRs #261–#339; installed via pipx from
-main at 18eda86 on 2026-11-27; `scholar sessions screen --help` failing is the tell of
+Merged 2026-11-20 to 2026-11-27 (PRs #261–#354; installed via pipx from
+main at 9329fb4 on 2026-11-27; `scholar prov check --help` failing is the tell of
 an older install). The screening procedure these serve is
 `agent-screening.md`, with `scripts/validate_screen.py`.
 
@@ -205,6 +206,10 @@ an older install). The screening procedure these serve is
 | [#281](https://github.com/dbosk/scholarcli/issues/281), [#280](https://github.com/dbosk/scholarcli/issues/280) | The per-decision CSV has the classifier's trace columns; `decide --keep-trace` prints the session's name again | `sessions export -f csv` |
 | [#273](https://github.com/dbosk/scholarcli/issues/273) | `sessions show` prints stored text as stored (no markup, no emoji codes) and is about three times faster on large sessions | `sessions show` |
 | [#284](https://github.com/dbosk/scholarcli/issues/284) | An unknown model name is one line and exit 1, not a traceback | `llm classify -m …`, `rq`, `llm synthesize` |
+| [#345](https://github.com/dbosk/scholarcli/issues/345) | Download into the PDF cache without a viewer, one row per source (source, cache path, `OK` or `ERROR: …`, text path); `--text` writes the text beside the PDF; replaces the skill's `fetch_pdf.py` | `scholar pdf fetch [SOURCE ...] [--text] [-f tsv\|json]` |
+| [#346](https://github.com/dbosk/scholarcli/issues/346) | Check a `.bib`'s provenance blocks: a block per entry, required fields, placeholders, a field given twice, blocks without an entry, the header key; `--quotes` against the full texts scholar has cached (never downloading); `--metadata` title, surnames and year against Crossref (no DataCite); replaces the skill's `check_metadata.py` and the cache part of `check_provenance.py` | `scholar prov check FILE.bib... [--quotes] [--metadata] [--allow-unbacked] [-f table\|json]` |
+| [#347](https://github.com/dbosk/scholarcli/issues/347) | A whole sheet decided in one run, one verdict per row, for an agent, a classifier or a human; with `--sheet --strict` missing, repeated and extra rows are refused; a human's reason is stored (`human_reason`) | `sessions decide S --verdicts-file F [--sheet B.tsv] [--strict]`; `decide --source human --reason/--reasons-file` |
+| [#344](https://github.com/dbosk/scholarcli/issues/344) | The documentation's build check accepts references that alternate between two states, with a warning | `make -C doc check` |
 
 Behaviour changes to know: `scholar pdf quote` exits 1 with "Download
 failed" when no PDF could be had (it printed "No candidate passages

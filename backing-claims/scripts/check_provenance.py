@@ -16,6 +16,13 @@ Every entry that backs a claim must be preceded by a provenance comment block
     % DATE: 2026-06-24
     @inproceedings{bibkey, ... }
 
+Run `scholar prov check FILE.bib --quotes --metadata` first: scholar owns
+the structure of the blocks (header key, required fields, placeholders, a
+field given twice, blocks without an entry), the QUOTEs in the full texts
+scholar has cached and the metadata against Crossref. This script checks
+the skill's own rules on top. It repeats the basic structural checks, so
+that someone who runs only the script still sees a missing block or field.
+
 Checks per entry (errors make the exit status 1):
   - a provenance block is present immediately above the entry
   - CLAIM, FOUND-VIA, PICKED, QUOTE, VERIFIED and COUNTER are present
@@ -33,7 +40,8 @@ Checks per entry (errors make the exit status 1):
 Warnings: missing DATE, missing or mismatched header, QUOTE without a
 quoted passage or without a location.
 
-With --quotes, each QUOTE is also looked up in the paper's full text: the
+With --quotes, each QUOTE is also looked up in a full text scholar does
+not hold: the
 quoted passage, split at ellipses ("...", "…", "[...]") and bracketed
 insertions, must occur fragment by fragment, in order. Both sides are
 compared as case-folded letters and digits only, so whitespace, line
@@ -42,14 +50,13 @@ accents do not matter. The text comes from, in order:
   --text KEY=PATH            a PDF or text file for one entry
   --fulltext-dir DIR         DIR/<key>.txt or DIR/<key>.pdf
   the entry's file field     a local PDF or text file
-  scholar's PDF cache        <cache>/<sha256(url)[:16]>.pdf/.txt for the
-                             entry's url, pdf and https://doi.org/<doi>
   the entry's abstract field
-  --fetch (network)          fetch_pdf.py --text <doi or url>, which
-                             downloads into scholar's PDF cache
 A QUOTE not found in any of them is an error; an entry with no full text
-at all gets a warning (the quote was not checked). PDFs are read with
-pdftotext (poppler-utils) in reading order, beside any .txt next to them.
+at all gets a warning (the quote was not checked here). The script does
+not read scholar's PDF cache: `scholar prov check --quotes` checks the
+QUOTEs against the PDFs cached there (`scholar pdf fetch --text`,
+`scholar pdf import`). PDFs are read with pdftotext (poppler-utils), in
+reading order and in content-stream order.
 
 Exit status: 0 if every entry passes, 1 if any entry has errors.
 
@@ -57,12 +64,10 @@ Usage:
     check_provenance.py <file.bib> [<file2.bib> ...]
     check_provenance.py --quiet refs/*.bib          # only print failures
     check_provenance.py --quotes refs.bib           # + QUOTEs in full text
-    check_provenance.py --quotes --fetch refs.bib   # download missing texts
     check_provenance.py --quotes --text Key=paper.pdf refs.bib
 """
 
 import argparse
-import hashlib
 import os
 import re
 import shutil
@@ -414,21 +419,6 @@ def find_fragments(fragments, text):
     return None
 
 
-def pdf_cache_dir():
-    """scholar's PDF cache: $SCHOLAR_CACHE_DIR/pdfs, else ~/.cache/scholar."""
-    base = os.environ.get("SCHOLAR_CACHE_DIR")
-    if not base:
-        base = os.path.join(os.environ.get("XDG_CACHE_HOME")
-                            or os.path.expanduser("~/.cache"), "scholar")
-    return Path(base) / "pdfs"
-
-
-def cached_paths(url):
-    """The cache files scholar would use for a PDF URL (see pdf.nw)."""
-    stem = hashlib.sha256(url.encode()).hexdigest()[:16]
-    return [pdf_cache_dir() / f"{stem}.pdf", pdf_cache_dir() / f"{stem}.txt"]
-
-
 def read_texts(path):
     """Texts of a .txt file, or of a PDF via pdftotext.
 
@@ -451,21 +441,12 @@ def read_texts(path):
     return texts
 
 
-def fetch(source):
-    """Download a source with fetch_pdf.py; return the files it reports."""
-    script = Path(__file__).with_name("fetch_pdf.py")
-    result = subprocess.run([sys.executable, str(script), "--text", "--quiet",
-                             source], capture_output=True, text=True)
-    paths = []
-    for line in result.stdout.splitlines():
-        cols = line.split("\t")
-        if len(cols) >= 3 and cols[2] == "OK":
-            paths += [Path(c) for c in [cols[1]] + cols[3:4] if c != "-"]
-    return paths, result.stdout.strip() or result.stderr.strip()
-
-
 def full_texts(key, bib, options):
-    """Return [(label, normalised text)] for one entry, and fetch notes."""
+    """Return [(label, normalised text)] for one entry.
+
+    Only texts scholar does not hold: scholar's PDF cache is read by
+    `scholar prov check --quotes`.
+    """
     paths = []
     if key in options.text_for:
         paths.append(Path(options.text_for[key]))
@@ -476,11 +457,6 @@ def full_texts(key, bib, options):
         candidate = bits[1] if len(bits) >= 3 else part
         if candidate.strip():
             paths.append(Path(os.path.expanduser(candidate.strip())))
-    urls = [bib[f] for f in ("url", "pdf") if bib.get(f, "").startswith("http")]
-    if bib.get("doi"):
-        urls.append("https://doi.org/" + bib["doi"].strip())
-    for url in urls:
-        paths += cached_paths(url)
 
     texts = []
     seen = set()
@@ -496,14 +472,11 @@ def full_texts(key, bib, options):
         add(path)
     if bib.get("abstract"):
         texts.append((ABSTRACT, normalise(detex(bib["abstract"]))))
-    note = None
-    if options.fetch and all(label == ABSTRACT for label, _ in texts):
-        source = bib.get("doi", "").strip() or bib.get("url", "").strip()
-        if source:
-            fetched, note = fetch(source)
-            for path in fetched:
-                add(path)
-    return texts, note
+    return texts
+
+
+ELSEWHERE = ("give --text KEY=PATH or --fulltext-dir; a PDF in scholar's "
+             "cache is checked by `scholar prov check --quotes`")
 
 
 def check_quotes(key, fields, bib, options):
@@ -512,11 +485,10 @@ def check_quotes(key, fields, bib, options):
               if v and not is_placeholder(v)]
     if not quotes:
         return [], []
-    texts, note = full_texts(key, bib, options)
+    texts = full_texts(key, bib, options)
     if not texts:
-        hint = f" (fetch: {note.splitlines()[0][:80]})" if note else ""
-        return [], [f"{key}: QUOTE not checked: no full text found{hint}; "
-                    "give --text KEY=PATH, --fulltext-dir or --fetch"]
+        return [], [f"{key}: QUOTE not checked here: no full text given; "
+                    + ELSEWHERE]
     errors = []
     warnings = []
     for loc, value in quotes:
@@ -536,7 +508,7 @@ def check_quotes(key, fields, bib, options):
             warnings.append(
                 f"{key}: QUOTE ({loc or 'no location'}) not checked: only "
                 "the abstract field is available and the quote is not in it; "
-                "give --text KEY=PATH, --fulltext-dir or --fetch")
+                + ELSEWHERE)
             continue
         errors.append(
             f"{key}: QUOTE ({loc or 'no location'}) not in the text "
@@ -623,7 +595,8 @@ def parse_args(argv):
     parser.add_argument("-q", "--quiet", action="store_true",
                         help="print only files with errors or warnings")
     parser.add_argument("--quotes", action="store_true",
-                        help="look each QUOTE up in the paper's full text")
+                        help="look each QUOTE up in a full text given here "
+                        "(--text, --fulltext-dir, the file or abstract field)")
     parser.add_argument("--text", action="append", default=[],
                         metavar="KEY=PATH",
                         help="full text (PDF or .txt) for one entry")
@@ -631,10 +604,13 @@ def parse_args(argv):
                         metavar="DIR",
                         help="directory of <key>.pdf / <key>.txt files")
     parser.add_argument("--fetch", action="store_true",
-                        help="download missing full texts with fetch_pdf.py "
-                        "(network; implies --quotes)")
+                        help=argparse.SUPPRESS)
     options = parser.parse_args(argv)
-    if options.text or options.fulltext_dir or options.fetch:
+    if options.fetch:
+        parser.error("--fetch was removed: download with `scholar pdf fetch "
+                     "--text DOI-OR-URL`, then run `scholar prov check "
+                     "--quotes FILE.bib`")
+    if options.text or options.fulltext_dir:
         options.quotes = True
     options.text_for = {}
     for item in options.text:

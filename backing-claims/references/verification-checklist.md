@@ -13,7 +13,7 @@ the reference does not back the claim — find a better one.
 - [What "verified" requires](#what-verified-requires)
 - [Machine summaries screen, never verify](#machine-summaries-screen-never-verify) (also machine screening decisions)
 - [Choosing among supporting sources: compare evidence grades](#choosing-among-supporting-sources-compare-evidence-grades)
-- [Reading `check_metadata.py` output](#reading-check_metadatapy-output)
+- [Reading `prov check --metadata` output](#reading-prov-check---metadata-output)
 
 ## The applicability tests
 
@@ -80,7 +80,7 @@ overstate the source.
 ## What "verified" requires
 
 - **Minimum:** the abstract or the specific passage was actually read (via
-  `scholar enrich`, `scripts/fetch_pdf.py --text`, or WebFetch of the
+  `scholar enrich`, `scholar pdf fetch --text`, or WebFetch of the
   source page; `scholar pdf open` only at the user's own terminal, since
   it launches a viewer).
   `scholar pdf quote "<url>" --claim "<claim>"` proposes candidate passages to
@@ -93,6 +93,11 @@ overstate the source.
   `abstract`), so the record is honest; `scripts/check_provenance.py` fails
   any other level, and an `abstract` level on a causal or quantitative claim
   (see `provenance-format.md`, "Validating").
+- **Validate the `.bib`:** `scholar prov check refs.bib --quotes --metadata`,
+  then `scripts/check_provenance.py refs.bib`. A QUOTE "not checked" (no
+  cached full text) is not verified: fetch the text (`scholar pdf fetch
+  --text`, `scholar pdf import`) and run again, or check it by hand. A DOI
+  Crossref does not know leaves the metadata to be checked by hand.
 
 ## Machine summaries screen, never verify
 
@@ -122,22 +127,28 @@ Observed in the MFA review (2026-11-18): a refereed experiment sat uncited
 in the supports pile for six days while the report cited a vendor's
 demonstration for the same point.
 
-## Reading `check_metadata.py` output
+## Reading `prov check --metadata` output
 
-`scripts/check_metadata.py` compares each entry against Crossref/DataCite, so
-some of what it reports is a defect in the *deposited* metadata, not in the
-entry. Recognise these before rewriting anything:
+`scholar prov check refs.bib --metadata` compares title, author surnames and
+year of each entry with a DOI against Crossref, so some of what it reports
+is a defect in the *deposited* metadata, not in the entry. Recognise these
+before rewriting anything:
 
-- **arXiv and Zenodo DOIs** resolve through DataCite, whose records are sparse
-  and shaped differently; a generic or missing author/title there is the
-  deposit's shortcoming.
+- **"not checked: DOI … is not known to Crossref"** — there is no DataCite
+  fallback. arXiv and Zenodo DOIs resolve through DataCite, whose records
+  are sparse and shaped differently: check title, authors and year by hand
+  (`api.datacite.org/dois/<doi>` or the arXiv page). Until then the
+  metadata is not verified.
 - **Name particles and compound surnames** split differently between Crossref
   and BibTeX ("de Moura", "van der Linden", double-barrelled names).
-- **Stripped diacritics** — ø, å, é and the rest are often transliterated or
-  dropped in the deposit.
+- **Letters without a decomposition** — accents are folded (é = e), but ø
+  or æ is not: a deposit that writes "Orsted" for "Ørsted" differs.
 - **An IEEE deposit year two years after the conference** — the deposit date,
   not the publication year.
-- **Crossref short titles** with the subtitle dropped.
+- **Crossref short titles** with the subtitle dropped: reported as a note
+  ("subtitle not in Crossref's record"), not an error. Any other title
+  difference is an error: titles must be equal after folding case, accents
+  and punctuation.
 
 Everything else — a name that is not the author's, a year with no deposit
 explanation, a title that is a different work — is a real defect and must be

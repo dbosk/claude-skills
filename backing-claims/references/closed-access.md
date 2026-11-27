@@ -14,12 +14,7 @@ not match the rule.
 ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -f -N -D 127.0.0.1:1081 faculty-shell.sys.kth.se
 
 # 2a. scholar's fetcher, through the tunnel (lands in scholar's PDF cache)
-SCHOLAR_PROXY=socks5h://127.0.0.1:1081 \
-  ~/.claude/skills/backing-claims/scripts/fetch_pdf.py --text <url-or-doi> ...
-#     scholar without --proxy (before dbosk/scholar#118): fetch_pdf.py says
-#     so and stops; use the requests variables instead
-HTTPS_PROXY=socks5h://127.0.0.1:1081 HTTP_PROXY=socks5h://127.0.0.1:1081 \
-  ~/.claude/skills/backing-claims/scripts/fetch_pdf.py --text <url-or-doi> ...
+SCHOLAR_PROXY=socks5h://127.0.0.1:1081 scholar pdf fetch --text <url-or-doi> ...
 
 # 2b. curl, through the tunnel (one call, several -o FILE URL pairs)
 curl -sL --max-time 40 -x socks5h://127.0.0.1:1081 \
@@ -65,14 +60,14 @@ To see the chain, add `-D <dir>/headers.txt` and read its `Location` and
 is what any browser does, so this gets past nothing; what stays forbidden is
 credentials, a browser user agent, and retrying after a real stop.
 
-An HTML book can only be reached this way: `fetch_pdf.py` is for PDFs, and
+An HTML book can only be reached this way: `scholar pdf fetch` is for PDFs, and
 `WebFetch` doesn't use the tunnel. Fetch only the sections the claim needs,
 starting from the book's index or contents, and keep the quotes short.
 
-`fetch_pdf.py` prints the route it takes (`# route: proxy
-socks5h://127.0.0.1:1081 (SCHOLAR_PROXY)`) and stops with exit 2 on a
-proxy URL that cannot work, e.g. SOCKS without PySocks in scholar's venv
-(`pipx inject scholarcli PySocks`). Use `socks5h://`, not `socks5://`:
+`scholar pdf fetch` stops with exit 2 before any request on a proxy URL
+that cannot work, e.g. an unknown scheme or SOCKS without PySocks in
+scholar's venv (`pipx inject scholarcli PySocks`). It prints no route
+line: `scholar providers check` shows the route. Use `socks5h://`, not `socks5://`:
 with `h` the tunnel also resolves the host names, so DNS answers come
 from the campus side too.
 
@@ -86,7 +81,8 @@ provider from there (it asks ipify, a third party, only with
 
 ## What works and what does not (fetch round 2026-10-10, 41 sources)
 
-- **Prefer 2a, fall back to 2b.** In that round `fetch_pdf.py` sent
+- **Prefer 2a, fall back to 2b.** In that round scholar's fetcher (then
+  called through the skill's `fetch_pdf.py`) sent
   Python `requests`' default user agent, which most publishers refused
   (403, or an HTML page instead of the PDF) whatever the address; curl
   got through where Python did not. Scholar now sends its own
@@ -119,9 +115,12 @@ provider from there (it asks ipify, a third party, only with
 - **Where curl writes.** A download is untrusted: give it a fresh
   directory of its own in the scratch area, check each file with `file`
   (an HTML challenge page saved as `<Key>.pdf` is common) and delete the
-  failures, then extract with `pdftotext -layout`. Do not compute
-  scholar's cache path to write curl output into the cache: that was
-  refused as a way around `fetch_pdf.py`.
+  failures, then extract with `pdftotext -layout` to read it. Put each
+  good PDF into scholar's cache with
+  `scholar pdf import <file> --doi <doi> --from "curl, KTH tunnel"`
+  (or `--url`), so that `scholar prov check --quotes` finds it. Do not
+  compute scholar's cache path to write curl output into the cache:
+  that was refused as a way around scholar's fetcher.
 - **Publisher PDF URLs.** Crossref's `link` field
   (`api.crossref.org/works/<doi>`) gives each publisher's PDF URL, and
   `alternative-id` gives Elsevier's PII.
