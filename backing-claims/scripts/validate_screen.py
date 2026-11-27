@@ -10,7 +10,11 @@ OUTPUT  the screener's file: TSV with a header line, or JSON Lines.
         [exclude], theme, no_abstract. A TSV without a header needs
         --columns; one written by csv.writer needs --csv-quoting.
 BATCH   the batch the screener was given: a JSON array, JSON Lines or a
-        TSV with a header; each record has id, title, abstract.
+        TSV with a header; each record has id, title, abstract. A scholar
+        screen sheet (`sessions export -f screen-sheet --batch-size N`)
+        is such a TSV; its `# batch: ID` line is reported and, with
+        --scholar, passed on as `--batch ID`. Lines that
+        start with # are skipped in every TSV.
 
 Checks (a failure of any one exits 1):
   ids          every batch id exactly once, in batch order
@@ -24,7 +28,13 @@ Checks (a failure of any one exits 1):
                are compared as words, with the row's own id replaced by
                <id> and a run of 75% or more of its title's words by
                <title>, so "subject is <title>." templates count as one
-               reason
+               reason.  A templated group (or run) is only a warning when
+               every row is a discard that bears on nothing (category
+               not a keep category) and either has confidence >=
+               --template-accept-conf (0.9) or carries the exclusion
+               --template-accept-exclusion (no-abstract) with an empty
+               abstract; a keep, a bearing category or a less sure row
+               fails
   flat-conf    in a batch of --flat-min-rows (20) or more, the most common
                confidence below --flat-ignore-above (0.9) on more than
                --flat-share (0.6) of the rows (plainly off-topic batches
@@ -97,7 +107,7 @@ class UsageError(Exception):
 def _first_char(path):
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
-            if line.strip():
+            if line.strip() and not is_comment(line):
                 return line.lstrip()[0]
     return ""
 
@@ -112,6 +122,22 @@ def _canon(fields):
                 out[canon] = low[n]
                 break
     return out
+
+
+META = {}   # path -> {key: value} from a file's `# key: value` lines
+
+
+def is_comment(line):
+    """A line that starts with # and holds no tab: a screen sheet's
+    `# batch: ID`.  A data row always holds tabs, so an id that starts
+    with # is still data."""
+    return line.startswith("#") and "\t" not in line
+
+
+def note_comment(path, line):
+    m = re.match(r"#\s*([\w-]+):\s*(.*?)\s*$", line)
+    if m:
+        META.setdefault(path, {}).setdefault(m.group(1).lower(), m.group(2))
 
 
 def read_records(path, columns=None, csv_quoting=False):
@@ -143,6 +169,9 @@ def read_records(path, columns=None, csv_quoting=False):
             for n, line in enumerate(f, 1):
                 if not line.strip():
                     continue
+                if is_comment(line):
+                    note_comment(path, line)
+                    continue
                 try:
                     obj = json.loads(line)
                 except json.JSONDecodeError as e:
@@ -152,25 +181,34 @@ def read_records(path, columns=None, csv_quoting=False):
                     raise UsageError(f"{path}: line {n} is not a JSON object")
                 rows.append(obj)
             return rows, "jsonl"
+        # `# key: value` lines (a scholar screen sheet's `# batch: ID`) are
+        # comments, as `sessions decide --reasons-file` skips them
+        lines = []
+        for line in f:
+            if is_comment(line):
+                note_comment(path, line)
+                lines.append("\n")            # keep line numbers
+            else:
+                lines.append(line)
         if csv_quoting:
-            reader = csv.reader(f, delimiter="\t")
+            reader = csv.reader(lines, delimiter="\t")
         else:
-            reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
-        if columns:
-            header, start = columns, 1
-        else:
-            try:
-                header, start = next(reader), 2
-            except StopIteration:
-                raise UsageError(f"{path} is empty")
+            reader = csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
+        header = columns
         rows = []
-        for n, r in enumerate(reader, start):
+        for r in reader:
+            n = reader.line_num
             if not any(c.strip() for c in r):
+                continue
+            if header is None:
+                header = r
                 continue
             row = dict(zip(header, r))
             if len(r) != len(header):
                 row["__columns__"] = f"line {n}: {len(r)} fields, header has {len(header)}"
             rows.append(row)
+        if header is None:
+            raise UsageError(f"{path} is empty")
         return rows, "tsv"
 
 
@@ -250,7 +288,12 @@ def template_key(reason, title, rid):
         m = difflib.SequenceMatcher(None, tw, toks, autojunk=False) \
             .find_longest_match(0, len(tw), 0, len(toks))
         if m.size >= TITLE_WORD_SHARE * len(tw):
-            toks[m.b:m.b + m.size] = ["<title>"]
+            end = m.b + m.size
+            # a title cut mid-word leaves the next word's first letters
+            if (m.a + m.size < len(tw) and end < len(toks)
+                    and tw[m.a + m.size].startswith(toks[end])):
+                end += 1
+            toks[m.b:end] = ["<title>"]
     return " ".join(toks)
 
 
@@ -285,12 +328,13 @@ def fragments(quote):
 # ---------------------------------------------------------------- checks
 
 def check(out_rows, batch_rows, vocab, opts):
-    """Return (failures: list of dicts, stats: dict)."""
+    """Return (failures, warnings: lists of dicts, stats: dict)."""
     fails = []
+    warns = []
 
-    def fail(check_name, msg, ids=None):
+    def fail(check_name, msg, ids=None, **extra):
         fails.append({"check": check_name, "message": msg,
-                      "ids": list(ids or [])})
+                      "ids": list(ids or []), **extra})
 
     for r in out_rows:
         if "__unparsable__" in r:
@@ -383,12 +427,60 @@ def check(out_rows, batch_rows, vocab, opts):
     for r, nr in zip(out_rows, keys):
         if nr:
             groups[nr].append(r)
+    # The proportionate rule (the author, 2026-11-20): a templated group,
+    # one reason once the rows' own titles or ids are taken out, is
+    # accepted with a warning when every row is a confident discard that
+    # bears on nothing, or a no-abstract discard with only its title to go
+    # on.  A templated row that keeps, bears, or is less sure fails.
+    def accepted(r):
+        v = str(r.get("verdict") or "").strip().lower()
+        c = str(r.get("category") or "").strip()
+        if v != "discard" or c not in cats or c in keep_cats:
+            return False
+        e = str(r.get("exclusion") or "").strip()
+        if e in EMPTY and r.get("no_abstract") in (True, "true", "True"):
+            e = "no-abstract"                 # a sheet without exclusions
+        b = rec.get(str(r.get("id")), {})
+        if (opts.template_accept_exclusion and e == opts.template_accept_exclusion
+                and not str(b.get("abstract") or "").strip()):
+            return True
+        try:
+            return float(r.get("confidence")) >= opts.template_accept_conf
+        except (TypeError, ValueError):
+            return False
+
+    def templated(key):
+        return "<title>" in key.split() or "<id>" in key.split()
+
+    def profile(rows):
+        cf = []
+        for r in rows:
+            try:
+                cf.append(round(float(r.get("confidence")), 4))
+            except (TypeError, ValueError):
+                pass
+        return {"confidence": [min(cf), max(cf)] if cf else None,
+                "categories": dict(collections.Counter(
+                    str(r.get("category") or "") for r in rows).most_common())}
+
     for nr, rows in groups.items():
         titles = {norm_text(rec.get(str(r.get("id")), {}).get("title")) for r in rows}
         if len(titles) > opts.max_dup:
-            fail("duplicates",
-                 f"{len(rows)} rows ({len(titles)} distinct titles) share the "
-                 f"reason {nr[:100]!r}", [r.get("id") for r in rows])
+            msg = (f"{len(rows)} rows ({len(titles)} distinct titles) share the "
+                   f"reason {nr[:100]!r}")
+            ids = [r.get("id") for r in rows]
+            if templated(nr) and all(accepted(r) for r in rows):
+                warns.append({"check": "duplicates", "ids": ids,
+                              "message": "templated, accepted (confident or "
+                                         f"no-abstract discards): {msg}",
+                              **profile(rows)})
+            elif templated(nr):
+                bad = [r.get("id") for r in rows if not accepted(r)]
+                fail("duplicates", f"{msg}; {len(bad)} row(s) not confident "
+                     "off-topic or no-abstract discards", ids, templated=True,
+                     unaccepted=bad, **profile(rows))
+            else:
+                fail("duplicates", msg, ids, templated=False, **profile(rows))
 
     # flat confidence.  Values at or above --flat-ignore-above are not
     # candidates: a batch of plainly off-topic records, each with its own
@@ -418,9 +510,21 @@ def check(out_rows, batch_rows, vocab, opts):
                 break
             j += 1
         if j - k > opts.max_run:
-            fail("runs", f"rows {k + 1}-{j}: {j - k} consecutive rows "
-                 f"{a.get('verdict')}/{a.get('category')} with near-identical "
-                 f"reasons {ra[:80]!r}", [r.get("id") for r in out_rows[k:j]])
+            msg = (f"rows {k + 1}-{j}: {j - k} consecutive rows "
+                   f"{a.get('verdict')}/{a.get('category')} with near-identical "
+                   f"reasons {ra[:80]!r}")
+            run_rows = out_rows[k:j]
+            ids = [r.get("id") for r in run_rows]
+            # a run on one template, where a cut title left a row or two
+            # below the share (book batch b042), counts as templated when
+            # most of its rows are
+            if (2 * sum(templated(x) for x in keys[k:j]) >= j - k
+                    and all(accepted(r) for r in run_rows)):
+                warns.append({"check": "runs", "ids": ids,
+                              "message": f"templated, accepted: {msg}",
+                              **profile(run_rows)})
+            else:
+                fail("runs", msg, ids, **profile(run_rows))
         k = j
 
     # quote check
@@ -468,7 +572,7 @@ def check(out_rows, batch_rows, vocab, opts):
         "quotes_checked": nquotes,
         "quote_failures": dict(qkinds),
     }
-    return fails, stats
+    return fails, warns, stats
 
 
 # --------------------------------------------------------------- scholar
@@ -476,7 +580,7 @@ def check(out_rows, batch_rows, vocab, opts):
 SCHOLAR_MIN = "e7dc5f5"   # scholar PR #295 (#291, #293): decide --dry-run, --strict
 
 
-def scholar_dry_run(out_rows, session, by, timeout=600):
+def scholar_dry_run(out_rows, session, by, timeout=600, batch_id=None):
     """Send the sheet through `scholar sessions decide --dry-run --strict`,
     one reasons file per verdict + category + exclusion or theme (decide
     applies status and tags to a whole file).  Return a list of groups
@@ -518,6 +622,11 @@ def scholar_dry_run(out_rows, session, by, timeout=600):
                 cmd += ["-t", t]
             if by:
                 cmd += ["--by", by]
+            # the screen sheet's `# batch:` id; not --sheet: one group holds
+            # part of the batch, so scholar would list the rest as missing
+            # (this script has already compared the ids with the sheet)
+            if batch_id:
+                cmd += ["--batch", batch_id]
             cmd += ["--reasons-file", f, "--dry-run", "--strict"]
             try:
                 p = subprocess.run(cmd, capture_output=True, text=True,
@@ -588,6 +697,14 @@ def parse_args(argv):
     p.add_argument("--flat-ignore-above", type=float, default=0.9,
                    help="confidences at or above this are not checked for "
                         "flatness (0.9; 1.01 checks all)")
+    p.add_argument("--template-accept-conf", type=float, default=0.9,
+                   help="a templated group of discards that bear on nothing "
+                        "is a warning, not a failure, when every row has at "
+                        "least this confidence (0.9)")
+    p.add_argument("--template-accept-exclusion", default="no-abstract",
+                   help="discards with this exclusion and an empty abstract "
+                        "are accepted in a templated group at any confidence "
+                        "(no-abstract; '' turns it off)")
     p.add_argument("--max-run", type=int, default=5,
                    help="longest allowed run of near-identical rows (5)")
     p.add_argument("--run-similarity", type=float, default=0.9,
@@ -633,19 +750,22 @@ def main(argv=None):
     except UsageError as e:
         print(f"validate_screen: {e}", file=sys.stderr)
         return 2
-    fails, stats = check(out_rows, batch_rows, vocab, args)
+    fails, warns, stats = check(out_rows, batch_rows, vocab, args)
+    batch_id = META.get(args.batch, {}).get("batch")
+    stats["batch_id"] = batch_id
     sch = None
     if args.scholar:
         try:
             groups = scholar_dry_run(out_rows, args.scholar, args.by,
-                                     args.scholar_timeout)
+                                     args.scholar_timeout, batch_id)
         except UsageError as e:
             print(f"validate_screen: {e}", file=sys.stderr)
             return 2
         sch = {"session": args.scholar, "groups": groups}
         for g in groups:
             if g["exit"] != 0:
-                last = g["stderr"].splitlines()[-1] if g["stderr"] else ""
+                lines = [x for x in g["stderr"].splitlines() if x.strip()]
+                last = lines[0] if lines else ""    # scholar's headline
                 fails.append({"check": "scholar", "ids": g["ids"],
                               "message": f"sessions decide {g['session']} --dry-run --strict "
                                          f"--{g['verdict']} -t {' -t '.join(g['tags'])} "
@@ -653,7 +773,7 @@ def main(argv=None):
     if args.json:
         report = {"output": args.output, "batch": args.batch,
                   "formats": [out_fmt, batch_fmt], "ok": not fails,
-                  "stats": stats, "failures": fails}
+                  "stats": stats, "failures": fails, "warnings": warns}
         if sch:
             report["scholar"] = sch
         json.dump(report,
@@ -679,6 +799,12 @@ def main(argv=None):
             print(f"  [{f['check']}] {f['message']}" + (f" -- {shown}" if ids else ""))
         if len(fails) > args.max_print:
             print(f"  ... {len(fails) - args.max_print} more (use --json)")
+        for w in warns[:args.max_print]:
+            print(f"  WARN [{w['check']}] {len(w['ids'])} of {stats['rows']} "
+                  f"rows of the batch: {w['message']} "
+                  f"(confidence {w['confidence']}, {w['categories']})")
+        if len(warns) > args.max_print:
+            print(f"  ... {len(warns) - args.max_print} more warnings (use --json)")
     return 1 if fails else 0
 
 

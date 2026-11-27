@@ -41,10 +41,26 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
   leave decided records alone).
 - An abstract that is only disclosure, funding or keyword text (scholar
   #287) counts as no abstract: blank it in the batch.
-- Build the batches from `scholar sessions export S -f csv -o <base>`
-  (it has `paper_id`, `status`, `title`, `year`, `venue`, `abstract`):
-  JSON Lines with `id` (the session paper id), `title`, `year`, `venue`,
-  `abstract`. Keep every batch file: the validator needs it.
+- Screen in tiers, not every pending record (appendix guide,
+  "Screening in tiers"). Build the batches from tier 1 as scholar
+  screen sheets:
+
+  ```bash
+  scholar sessions export S -f screen-sheet --pending --top 100 \
+      --batch-size 100 -o <base>           # add --min-providers N only when tier 1 is thin
+  scholar sessions export S -f screen-sheet --pending --top 100 \
+      --rest-sample 60 --seed <seed> --batch-size 100 -o <base>-rest
+  ```
+
+  The first writes `<base>-001.tsv`, … (id, title, year, venue,
+  abstract; each sheet opens with `# batch: ID`), `<base>-manifest.tsv`
+  and the tier counts in `<base>-tier.json`. The second lists a seeded
+  sample of the pending records the tier leaves out, screened like
+  tier 1; it records the draw in the session (`--dry-run` first prints
+  the counts and writes nothing). Once the sample is screened, `scholar
+  sessions tier-sample S --report` gives the share of the sampled
+  records that bear on the question, with an interval. Keep every sheet:
+  the validator needs it.
 
 ## 3. Batches
 
@@ -94,7 +110,8 @@ Rules
    alone is not a reason.
 4. A record that bears on the claim but meets an exclusion criterion is
    discarded and keeps its bearing category.
-5. Every row gets its own reason: one sentence, at most about 300
+5. Every row gets its own reason, and every reason says why: the title
+   alone is not a reason. One sentence, at most about 300
    characters, naming what decides it and quoting the deciding words.
    A quote is copied verbatim in double quotes; anything not verbatim
    carries no quote marks. No tabs or newlines.
@@ -109,7 +126,8 @@ Output: <output path>, a TSV with the header
 id  verdict  category  exclusion  theme  confidence  reason
 and one line per record in batch order (exclusion "-" for a keep, theme
 "-" for a discard). Check that every id appears once.
-Batch: <batch path> (JSON Lines: id, title, year, venue, abstract).
+Batch: <batch path> (a screen sheet: # lines, then a tab-separated
+header id, title, year, venue, abstract and one record per line).
 Reply with one line: the output path, the row count, the counts per
 verdict and category, and any id you left out or found hard to call.
 ```
@@ -147,6 +165,26 @@ without a header `--columns`. Then:
 - **Quote `unsupported`:** re-screen the row.
 - Validate the repaired sheet again; log every repair (row, what, why).
 
+**Templated reasons, the proportionate rule** (the author, 2026-11-20).
+A templated group, rows whose reasons are one reason once their own
+titles and ids are taken out, is a WARN line with its counts, not a
+failure, when every row in it is either a discard with category
+adjacent-subtopic or off-topic-false-hit and confidence 0.9 or more
+(`--template-accept-conf`), or a no-abstract discard of that kind
+whose record has no abstract (`--template-accept-exclusion`, default
+`no-abstract`; a `no_abstract: true` field counts too). A templated row
+with lower confidence, a bearing category or a keep fails, and the
+failure lists those rows (`unaccepted` in `--json`) for re-screening.
+The rule exists for batches already screened: the review samples of
+this project's screens found almost no misses among confident
+off-topic discards (book chapters: 3 of 258 of the model's discards;
+B and D's high-confidence strata: 0 of 50 and 0 of 33). New briefs still
+require every reason to say why (section 4, rules 3 and 5). The rule
+trusts the screener's own confidence, so a batch defaulted to one
+template at 0.9 passes with warnings only: read every WARN line (it
+gives the share of the batch) and re-screen a batch that is mostly one
+template.
+
 **Which check runs where.** The validator runs on each screener batch
 of about 100 rows, before the writer, with a low threshold (more than 3
 rows sharing a reason). Scholar (from commit e7dc5f5, #291, #293) runs
@@ -160,11 +198,15 @@ space and case, so a trailing full stop or a templated id or title
 defeats it, and its flat check has no exception for high values: it
 fires only when every row of a file of 20 or more has the same
 confidence. Run both. With scholar e7dc5f5 or later installed,
-`validate_screen.py … --scholar S --by <screener>` also sends the sheet
-through `sessions decide S --source agent --dry-run --strict
+`validate_screen.py <sheet> <base>-001.tsv … --scholar S --by
+<screener>` also sends the sheet through `sessions decide S --source
+agent --dry-run --strict --batch <the sheet's # batch: id>
 --reasons-file …`, one file per verdict and tags (an id
 `other-session|paper-id` goes to that session), and fails on any
-nonzero exit.
+nonzero exit. It was run on 2026-11-27 against a copy of a session
+under a scratch `SCHOLAR_DATA_DIR`: a clean sheet passed every group,
+and one invented quote made scholar refuse its group (exit 2); the copy
+was unchanged.
 
 ## 6. Write the decisions
 
@@ -179,9 +221,14 @@ scholar sessions decide S --source agent --discard -t qualifies-claim -t no-abst
     --by <screener-name> --reasons-file discard-qualifies-noabs.tsv
 ```
 
-A bad line, an id not in the session, or one id with two reasons aborts
-the whole file unsaved; reasons hold 1 to 2000 characters and are stored
-as written. An agent decision never replaces a human one: never pass
+Give each call the screen sheet's batch id (`--batch ID`, or keep the
+sheet's `# batch: ID` line at the top of each reasons file): scholar
+stores it with each decision, and `sessions reset --batch ID` selects a
+bad batch's decisions for re-screening. `--sheet <base>-NNN.tsv`
+compares the ids with the sheet (`--strict` refuses ids not on it).
+Run every call with `--dry-run` first. A bad line, an id not in the
+session, or one id with two reasons aborts the whole file unsaved;
+reasons hold 1 to 2000 characters and are stored as written. An agent decision never replaces a human one: never pass
 `--force` over the author.
 
 ## 7. Look-ups for bearing records without an abstract
@@ -194,9 +241,9 @@ bearing category):
 - Stop at a bot challenge or a served login form.
 - Read the full text only when the record would be cited or the call
   stays open on the abstract.
-- An abstract found this way is screened like any other, and the reason
-  names where it was found. Once scholar #258 is installed,
-  `scholar sessions set-abstract` records it in the session.
+- Record an abstract found this way with `scholar sessions set-abstract
+  S --doi … --file abstract.txt --from "<where, date>"` (or
+  `--abstracts-file`), then screen the record like any other.
 
 ## 8. Check the screen
 
@@ -246,11 +293,13 @@ screen (until the author has, and then what the author reviewed).
 
 ## 11. Tool support
 
-On scholar's main branch (2026-11-20; installed copies may be older):
-#256 (quote check in `sessions decide`), #258 (`sessions set-abstract`),
-#287 (doubtful abstracts flagged by enrich), and, from commit e7dc5f5,
-#291 (batch checks; section 5 says how they divide the work with the
-validator) and #293 (records decided without an abstract). #292 (screen
-sheets in batches, batch ids in the trace) is open. Check the installed
-scholar's `--help` before relying on any of them; until a check is
-installed, `validate_screen.py` does it.
+Installed (scholar main 18eda86, checked with `--help` on 2026-11-27):
+the quote check in `sessions decide` (#256), `sessions set-abstract`
+(#258), doubtful abstracts flagged by enrich (#287), the batch checks
+with `--strict` and `--dry-run` (#291; section 5 says how they divide
+the work with the validator), the count of decisions made without an
+abstract (#293), and screen sheets in batches with batch ids
+(`--batch-size`, `# batch:`, `decide --batch`, `reset --batch`) and the
+screening tiers (`--top`, `--min-providers`, `--rest-sample`,
+`sessions tier-sample`). An older install lacks some of these: check its
+`--help`; until a check is installed, `validate_screen.py` does it.

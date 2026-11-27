@@ -615,9 +615,14 @@ def test_scholar_dry_run_groups_by_verdict_and_tags(tmp_path):
 def test_scholar_refusal_fails_the_batch(tmp_path):
     recs = batch(4)
     o, b = write(tmp_path, recs, mixed_rows(recs))
-    rc, rep, _ = run_env(o, b, stub_env(tmp_path, exit_code=2),
-                         "--scholar", "my-session")
+    env = stub_env(tmp_path, exit_code=2)
+    s = tmp_path / "bin" / "scholar"
+    s.write_text(stub_text(STUB.replace(
+        "sys.exit(int(", 'sys.stderr.write("Quotes not found (1):\\n  line 1\\n'
+        'Missing rows are fine.\\n")\nsys.exit(int(', 1)))
+    rc, rep, _ = run_env(o, b, env, "--scholar", "my-session")
     assert rc == 1 and "scholar" in checks(rep)
+    assert "Quotes not found (1):" in messages(rep)       # the headline line
 
 
 def test_scholar_too_old_is_a_usage_error(tmp_path):
@@ -831,3 +836,298 @@ def test_scholar_call_that_cannot_start_is_a_failure(tmp_path):
     rc, rep, _ = run_env(o, b, env, "--scholar", "my-session")
     assert rc == 1
     assert all(g["exit"] == -1 for g in rep["scholar"]["groups"])
+
+
+# ---- proportionate rule for templated groups (author, 2026-11-20) ----
+
+def templated_sheet(n=5, verdict="discard", cat="off-topic-false-hit",
+                    excl="off-question", conf="0.90", empty_abstract=False):
+    recs = batch(n + 1)
+    for i, r in enumerate(recs):
+        r["title"] = f"{WORDS[i]} {WORDS[i + 9]} {WORDS[i + 17]} in practice"
+        if empty_abstract and i < n:
+            r["abstract"] = ""
+    rows = good_rows(recs)
+    for r, rec in zip(rows[:n], recs):
+        r[1], r[2], r[3], r[5] = verdict, cat, excl, conf
+        r[4] = "-"
+        r[6] = (f"no abstract; title: {rec['title']}" if empty_abstract
+                else f"Unrelated to the question; subject is {rec['title']}")
+    return recs, rows
+
+
+def warnings(rep):
+    return " | ".join(w["message"] for w in rep.get("warnings", []))
+
+
+def test_templated_confident_off_topic_discards_warn(tmp_path):
+    recs, rows = templated_sheet(conf="0.90")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 0, rep["failures"]
+    assert "5 rows" in warnings(rep) and "<title>" in warnings(rep)
+
+
+def test_templated_discards_below_threshold_fail(tmp_path):
+    recs, rows = templated_sheet(conf="0.89")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
+    rows[0][5] = "0.95"                           # one row confident is not enough
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1
+
+
+def test_templated_threshold_flag(tmp_path):
+    recs, rows = templated_sheet(conf="0.85")
+    o, b = write(tmp_path, recs, rows)
+    assert run(o, b)[0] == 1
+    rc, rep, _ = run(o, b, "--template-accept-conf", "0.85")
+    assert rc == 0 and warnings(rep)
+    rc, rep, _ = run(o, b, "--template-accept-conf", "0.86")
+    assert rc == 1
+
+
+def test_templated_bearing_or_keep_fails_even_when_confident(tmp_path):
+    recs, rows = templated_sheet(cat="qualifies-claim", conf="0.95")
+    assert run(*write(tmp_path, recs, rows))[0] == 1
+    recs, rows = templated_sheet(verdict="keep", cat="supports-claim",
+                                 excl="-", conf="0.95")
+    assert run(*write(tmp_path, recs, rows))[0] == 1
+
+
+def test_templated_no_abstract_discards_warn_at_any_confidence(tmp_path):
+    recs, rows = templated_sheet(excl="no-abstract", conf="0.60",
+                                 empty_abstract=True)
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 0, rep["failures"]
+    assert warnings(rep)
+
+
+def test_no_abstract_exemption_needs_an_empty_abstract(tmp_path):
+    recs, rows = templated_sheet(excl="no-abstract", conf="0.60",
+                                 empty_abstract=True)
+    recs[0]["abstract"] = "An abstract the screener had after all."
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
+
+
+def test_no_abstract_exemption_excludes_bearing_categories(tmp_path):
+    recs, rows = templated_sheet(cat="supports-claim", excl="no-abstract",
+                                 conf="0.60", empty_abstract=True)
+    assert run(*write(tmp_path, recs, rows))[0] == 1
+
+
+def test_no_abstract_exemption_flag(tmp_path):
+    recs, rows = templated_sheet(excl="no-abstract", conf="0.60",
+                                 empty_abstract=True)
+    o, b = write(tmp_path, recs, rows)
+    assert run(o, b, "--template-accept-exclusion", "")[0] == 1
+    for r in rows[:5]:
+        r[3] = "off-question"
+    o, b = write(tmp_path, recs, rows)
+    assert run(o, b)[0] == 1
+    assert run(o, b, "--template-accept-exclusion", "off-question")[0] == 0
+
+
+def test_plain_shared_reason_is_not_exempt(tmp_path):
+    recs, rows = templated_sheet(conf="0.95")
+    for r in rows[:5]:
+        r[6] = "Abstract concerns a subject unrelated to the question."
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
+
+
+def test_accepted_templated_run_warns_not_fails(tmp_path):
+    recs, rows = templated_sheet(n=8, conf="0.95")
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 0, rep["failures"]
+    assert any(w["check"] == "runs" for w in rep["warnings"])
+
+
+def test_failing_templated_group_reports_its_profile(tmp_path):
+    recs, rows = templated_sheet(conf="0.70")
+    rows[1][5] = "0.80"
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    f = next(f for f in rep["failures"] if f["check"] == "duplicates")
+    assert f["templated"] is True
+    assert f["unaccepted"] == [r[0] for r in rows[:5]]
+    assert f["confidence"] == [0.7, 0.8]
+    assert f["categories"] == {"off-topic-false-hit": 5}
+
+
+# ---- scholar screen sheets as batches (sessions export -f screen-sheet) ----
+
+def write_screen_sheet(tmp_path, recs, batch_id="unix-lineage:3f2a-001"):
+    b = tmp_path / "sheet-001.tsv"
+    lines = [f"# batch: {batch_id}", "# session: unix-lineage.json",
+             f"# records: {len(recs)}", "id\ttitle\tyear\tvenue\tabstract"]
+    lines += [f"{r['id']}\t{r['title']}\t2020\tA venue\t{r['abstract']}" for r in recs]
+    b.write_text("\n".join(lines) + "\n")
+    return b
+
+
+def test_screen_sheet_batch_with_comment_lines(tmp_path):
+    recs = batch(4)
+    o, _ = write(tmp_path, recs, good_rows(recs))
+    b = write_screen_sheet(tmp_path, recs)
+    rc, rep, _ = run(o, b)
+    assert rc == 0, rep["failures"]
+    assert rep["stats"]["batch_id"] == "unix-lineage:3f2a-001"
+    o.write_text("# batch: unix-lineage:3f2a-001\n" + o.read_text())
+    rc, rep, _ = run(o, b)                         # a sheet that kept the line
+    assert rc == 0, rep["failures"]
+
+
+def test_scholar_gets_batch_id_and_sheet(tmp_path):
+    recs = batch(4)
+    o, _ = write(tmp_path, recs, mixed_rows(recs))
+    b = write_screen_sheet(tmp_path, recs)
+    rc, rep, err = run_env(o, b, stub_env(tmp_path), "--scholar", "unix-lineage")
+    assert rc == 0, (err, rep)
+    calls = [l for l in (tmp_path / "stub.log").read_text().splitlines()
+             if l.startswith("sessions decide")]
+    assert calls and all("--batch unix-lineage:3f2a-001" in c and
+                         "--sheet" not in c for c in calls)
+
+
+def test_scholar_without_batch_id_passes_neither(tmp_path):
+    recs = batch(4)
+    o, b = write(tmp_path, recs, mixed_rows(recs))
+    run_env(o, b, stub_env(tmp_path), "--scholar", "s")
+    log = (tmp_path / "stub.log").read_text()
+    assert "--batch" not in log and "--sheet" not in log
+
+
+def test_failing_templated_group_names_only_the_rows_at_fault(tmp_path):
+    recs, rows = templated_sheet(conf="0.95")
+    rows[2][5] = "0.60"
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    f = next(f for f in rep["failures"] if f["check"] == "duplicates")
+    assert rc == 1 and f["unaccepted"] == [rows[2][0]]
+
+
+def test_cut_title_fragment_is_part_of_the_title(tmp_path):
+    """b042: '... subject <title cut mid-word> has nothing to do ...': the
+    cut word's first letters belong to the title, not to the reason."""
+    recs = batch(6)
+    for i, r in enumerate(recs):
+        r["title"] = " ".join(WORDS[(i + 4 * j) % 26] for j in range(8))
+    rows = good_rows(recs)
+    for r, rec in zip(rows[:4], recs):
+        w = rec["title"].split()
+        r[6] = f"The subject {' '.join(w[:6])} {w[6][:2]} has nothing to do with it"
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
+
+
+def test_no_abstract_flag_counts_as_the_exclusion(tmp_path):
+    """Book sheets mark a record without an abstract with no_abstract: true
+    and have no exclusion column."""
+    recs, rows = templated_sheet(excl="no-abstract", conf="0.60",
+                                 empty_abstract=True)
+    o, b = write(tmp_path, recs, rows, fmt="jsonl")
+    lines = [json.loads(x) for x in o.read_text().splitlines()]
+    for x in lines:
+        del x["exclusion"], x["theme"]
+        x["no_abstract"] = x["id"] in {r[0] for r in rows[:5]}
+    o.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    rc, rep, _ = run(o, b)
+    assert rc == 0, rep["failures"]
+    assert warnings(rep)
+
+
+def test_run_mostly_templated_and_confident_warns(tmp_path):
+    """A run of confident off-topic discards on one template, where a cut
+    title left a row or two below the share (b042), is a warning."""
+    recs, rows = templated_sheet(n=8, conf="0.95")
+    stem = ("Unrelated to the question of fabricated references by language "
+            "models and of grounding them in sources; subject is ")
+    for r, rec in zip(rows[:8], recs):
+        r[6] = stem + rec["title"]
+    w = recs[1]["title"].split()
+    rows[1][6] = stem + f"{w[0]} {w[1]}"           # 2 of 5 title words
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 0, rep["failures"]
+    rows[1][5] = "0.80"                            # one row less sure: fails
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 1 and checks(rep) == ["runs"]
+
+
+def test_run_mostly_untemplated_fails_even_when_confident(tmp_path):
+    recs, rows = templated_sheet(n=8, conf="0.95")
+    stem = ("Unrelated to the question of fabricated references by language "
+            "models and of grounding them in sources; subject is ")
+    for r, rec in zip(rows[:8], recs):
+        w = rec["title"].split()
+        r[6] = stem + f"{w[0]} {w[1]}"              # own words, 2 of 5
+    rows[0][6] = stem + recs[0]["title"]           # one templated row
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 1 and checks(rep) == ["runs"]
+
+
+# ---- round 3 review ----
+
+def test_id_templated_confident_group_warns(tmp_path):
+    recs, rows = templated_sheet(conf="0.95")
+    for r in rows[:5]:
+        r[6] = f"Record {r[0]} is about another field entirely."
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 0, rep["failures"]
+    assert "<id>" in warnings(rep)
+
+
+def test_run_exactly_half_templated_warns(tmp_path):
+    recs, rows = templated_sheet(n=8, conf="0.95")
+    stem = ("Unrelated to the question of fabricated references by language "
+            "models and of grounding them in sources; subject is ")
+    for i, (r, rec) in enumerate(zip(rows[:8], recs)):
+        w = rec["title"].split()
+        r[6] = stem + (rec["title"] if i % 2 else f"{w[0]} {w[1]}")
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 0, rep["failures"]
+    assert any(w["check"] == "runs" for w in rep["warnings"])
+
+
+def test_human_summary_prints_warnings_with_batch_share(tmp_path):
+    recs, rows = templated_sheet(conf="0.95")
+    o, b = write(tmp_path, recs, rows)
+    p = subprocess.run([sys.executable, "-I", str(SCRIPT), str(o), str(b),
+                        "--exclusions", EXCL], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    warn = [l for l in p.stdout.splitlines() if "WARN [duplicates]" in l]
+    assert warn and "5 of 6 rows of the batch" in warn[0]
+
+
+def test_line_numbers_count_comment_lines(tmp_path):
+    recs = batch(3)
+    o, b = write(tmp_path, recs, good_rows(recs))
+    lines = o.read_text().splitlines(True)
+    lines[2] = "\t".join(lines[2].split("\t")[:5]) + "\n"   # short row
+    o.write_text("# batch: x-001\n# records: 3\n" + "".join(lines))
+    rc, rep, _ = run(o, b)
+    assert rc == 1 and "line 5:" in messages(rep)
+
+
+def test_first_batch_line_wins(tmp_path):
+    recs = batch(3)
+    o, _ = write(tmp_path, recs, good_rows(recs))
+    b = write_screen_sheet(tmp_path, recs, batch_id="first-001")
+    b.write_text(b.read_text().replace("# records: 3", "# batch: second-002"))
+    rc, rep, _ = run(o, b)
+    assert rep["stats"]["batch_id"] == "first-001"
+
+
+def test_hash_id_rows_are_data_not_comments(tmp_path):
+    recs = batch(3)
+    recs[1]["id"] = "#123"
+    o, _ = write(tmp_path, recs, good_rows(recs))
+    b = write_screen_sheet(tmp_path, recs)
+    rc, rep, _ = run(o, b)
+    assert rep["stats"]["rows"] == 3 and rep["stats"]["batch_rows"] == 3
+
+
+def test_jsonl_output_with_batch_line(tmp_path):
+    recs = batch(3)
+    o, b = write(tmp_path, recs, good_rows(recs), fmt="jsonl")
+    o.write_text("# batch: x-001\n" + o.read_text())
+    rc, rep, err = run(o, b)
+    assert rc == 0, (err, rep)
