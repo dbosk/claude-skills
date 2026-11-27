@@ -363,7 +363,7 @@ repository can follow. `references/appendix-guide.md` is the authority
   names, exports and commands are author-only (one `%` block per
   chapter); query-table captions sit in the margin (`sidecaption`).
 - **The hit list is classified and included.** `scholar llm context` +
-  `scholar llm classify --no-examples` over the whole session (exactly one
+  `scholar llm classify --no-examples` over tier 1 and the sample (one
   of supports-claim / qualifies-claim / adjacent-subtopic /
   off-topic-false-hit per paper, plus the labelled exclusion criterion on
   discards and a theme tag on cited ones). An agent decides with
@@ -423,14 +423,14 @@ VERBATIM quote with locator. Corroborating sources get verified entries
 too (abstract-level flagged as such), not a mention. alphaXiv, WebSearch
 and WebFetch MAY complement scholar, but every such query must be
 recorded verbatim (tool, query, outcome) in FOUND-VIA/COUNTER and in a
-"Search protocol" section of your report. Classify the WHOLE session
-(scholar llm context; scholar llm classify --no-examples; tags
-supports-claim / qualifies-claim / adjacent-subtopic / off-topic-false-hit,
-the labelled exclusion criterion on every discard, theme tags on cited
-papers; decide papers it leaves pending with scholar sessions decide
---source agent, never --force; read low-confidence and qualifying rows
-yourself) and export it (scholar sessions export) so the audit table can
-be generated. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
+"Search protocol" section of your report. Classify tier 1 and the sample, NOT
+the rest: report its size and cost, the author decides (scholar llm context;
+scholar llm classify --no-examples; tags supports-claim / qualifies-claim /
+adjacent-subtopic / off-topic-false-hit, the labelled exclusion criterion on
+every discard, theme tags on cited papers; decide papers it leaves pending
+with scholar sessions decide --source agent, never --force; read
+low-confidence and qualifying rows yourself) and export it (scholar sessions
+export) so the audit table can be generated. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
 PICKED / QUOTE / VERIFIED / COUNTER / DATE) above every entry to
 <scratchpad>/<slug>.bib and run scholar prov check --quotes --metadata and
 <skill>/scripts/check_provenance.py on it. Sources you cannot verify are listed as DROPPED, never cited. Write

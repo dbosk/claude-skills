@@ -376,8 +376,31 @@ reported with an interval. That is the only statement the literature
 supports about the part not screened [Callaghan2020 samples "from the
 remaining unseen documents"]. For a claim's counter-queries the sample
 is drawn and reported separately, since "no work against the claim was
-found" rests on it. Screening all of tier 2 is the author's decision; an
-agent reports the counts and the sample and stops. Until scholar draws
+found" rests on it.
+
+**Tier 1 and the sample are the default; the rest is asked about.**
+Screening or classifying all of tier 2 is the author's decision, never
+an agent's (author, 2026-11-27, after an agent had started a 17-hour
+classification of 25,600 records unasked: "default to tier-1 and ask
+about the rest"). The agent reports the counts and the sample, stops,
+and asks, giving the author what the decision needs:
+
+- the sample's bearing rate with its interval, per question;
+- what the rest would cost: the records left, times the tokens per
+  record that the tier-1 run measured ("What a classifier run cost" in
+  the cookbook), at a price that was looked up, and the running time;
+- three options: stop there (the default, and the recommendation when
+  the sample holds next to nothing); a **larger seeded sample** of a
+  few hundred records, when the first sample's rate is not near zero
+  (in one search 13 of 60 bore on the claim, and 300 more for about a
+  dollar confirmed 22 %); or the whole rest.
+
+A larger sample is read like the first: every bearing record in it is
+read by the agent, and one that changes a statement is reported at
+once. It estimates what the rest holds; it does not screen it. Until
+the author has answered, nothing beyond tier 1 and the sample is
+classified, and a subagent's brief says so (SKILL.md, "Delegating
+research to subagents"). Until scholar draws
 and stores the sample itself, draw it with
 `random.Random(<seed>).sample(sorted(ids), 60)` over the pending paper
 ids outside tier 1, keep the ids and the seed, and compute the interval
@@ -684,7 +707,8 @@ source *first*, not leaving the rest in a CSV.
 
 ### The hit-list table
 
-Classify the whole session before writing the appendix:
+Classify tier 1 and the sample before writing the appendix (the rest
+only when the author has said so; "Screening in tiers"):
 
 ```bash
 scholar llm context <session> "<research question>; a paper is relevant
