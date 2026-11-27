@@ -409,9 +409,9 @@ reviewed:
    the text or `shrink`; a chunk frame at the decks' minted size shows
    about 69 characters, a notes line about 88.
 
-1. **`check_metadata.py` on `ltnotes.bib`** — left out of the script
-   because it queries Crossref over the network. Run it once per revision,
-   from the `backing-claims` skill.
+1. **`scholar prov check ltnotes.bib --metadata`** — left out of the script
+   because it queries Crossref over the network. Run it once per revision
+   (see the `backing-claims` skill).
 2. **Running the tangled examples.** The build already ran every program
    carrying a `\runpython`, so for those the check is to read the
    transcripts against the tangled files. Programs without one are run by

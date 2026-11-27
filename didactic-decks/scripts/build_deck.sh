@@ -650,8 +650,8 @@ if [ "$BILINGUAL" -eq 1 ]; then
 fi
 
 # Provenance blocks in the bibliography.  check_provenance.py is offline
-# and cheap, so it belongs in every build; its companion check_metadata.py
-# queries Crossref and is left to the reviewer.
+# and cheap, so it belongs in every build; the metadata check
+# (scholar prov check --metadata) queries Crossref and is left to the reviewer.
 PROV=~/.claude/skills/backing-claims/scripts/check_provenance.py
 if [ -f ltnotes.bib ]; then
   if [ -f "$PROV" ]; then
@@ -695,7 +695,7 @@ if [ "$FAIL" -eq 0 ]; then
   note "ALL CHECKS PASSED"
   [ "$DRAFT" -eq 0 ] \
     || note "  (--draft: overfull lines reported, not checked)"
-  note "Still to do separately: check_metadata.py on ltnotes.bib (needs"
+  note "Still to do separately: scholar prov check --metadata on ltnotes.bib (needs"
   note "  the network); running the tangled examples; reading every slide"
   note "  and every notes page."
 else

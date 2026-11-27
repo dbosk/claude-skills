@@ -312,5 +312,6 @@ documents, so the pointer names the other deck by title.
 
 Every entry carries a provenance block (`CLAIM`, `FOUND-VIA`, `PICKED`,
 `QUOTE`, `VERIFIED`, `COUNTER`, `DATE`). Load the `backing-claims` skill
-before adding or reusing any entry; it owns the format and ships
-`check_provenance.py` and `check_metadata.py`.
+before adding or reusing any entry; it owns the format, ships
+`check_provenance.py`, and uses `scholar prov check --metadata` for the
+entries' metadata.

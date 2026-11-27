@@ -134,7 +134,7 @@ Run the `backing-claims` checkers on `ltnotes.bib`:
 
 ```bash
 python3 ~/.claude/skills/backing-claims/scripts/check_provenance.py ltnotes.bib
-python3 ~/.claude/skills/backing-claims/scripts/check_metadata.py ltnotes.bib
+scholar prov check ltnotes.bib --metadata
 ```
 
 Before calling the appendices done, run the **claim audit**: list every

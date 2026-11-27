@@ -82,7 +82,7 @@ provider from there (it asks ipify, a third party, only with
 ## What works and what does not (fetch round 2026-10-10, 41 sources)
 
 - **Prefer 2a, fall back to 2b.** In that round scholar's fetcher (then
-  called through the skill's `fetch_pdf.py`) sent
+  called through the skill's former `fetch_pdf.py`) sent
   Python `requests`' default user agent, which most publishers refused
   (403, or an HTML page instead of the PDF) whatever the address; curl
   got through where Python did not. Scholar now sends its own
