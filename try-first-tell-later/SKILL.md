@@ -1,11 +1,18 @@
 ---
 name: try-first-tell-later
-description: Structure educational content using try-first-tell-later pedagogy where students predict, attempt, or reflect before receiving explanations. Creates active learning through cognitive engagement and variation theory's contrast patterns. Use when writing educational materials, designing exercises, creating lecture notes, structuring tutorials, writing teaching examples with LaTeX/Beamer or Mentipy, developing problem sets, or when user mentions try-first, predict-first, productive failure, Socratic method, question-before-answer, exercise-driven learning, inquiry-based teaching, polls, or interactive slide questions.
+description: Structure educational content using try-first-tell-later pedagogy where students predict, attempt, or reflect before receiving explanations. Creates active learning through cognitive engagement and variation theory's contrast patterns. The questions target critical aspects from a design made first (variation-theory, "Design before writing"). Use when writing educational materials, designing exercises, creating lecture notes, structuring tutorials, writing teaching examples with LaTeX/Beamer or Mentipy, developing problem sets, or when user mentions try-first, predict-first, productive failure, Socratic method, question-before-answer, exercise-driven learning, inquiry-based teaching, polls, or interactive slide questions.
 ---
 
 # Try-First-Tell-Later Pedagogy
 
 This skill applies the pedagogical principle of engaging learners' thinking **before** presenting information, creating active learning through anticipation, prediction, and problem-solving attempts.
+
+**Design first.** A try-first question is written after the learning
+outcomes, their critical aspects and the planned variation exist: each
+question targets one critical aspect from that analysis, and its place
+in the material follows from the variation planned for it. The steps,
+and the rule to do them unasked before writing any exercise, are in the
+`variation-theory` skill, "Design before writing".
 
 ## Core Principle
 

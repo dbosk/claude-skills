@@ -1,6 +1,20 @@
 ---
 name: variation-theory
-description: Apply variation theory of learning to structure content using contrast, generalization, and fusion patterns. Variation must target the critical aspects of the learning objective. Use proactively when (1) writing educational materials, explanations, tutorials, or lecture slides, (2) designing or reviewing examples in documentation, READMEs, or literate programs (.nw files), especially when multiple examples illustrate alternative approaches to the same task, (3) structuring code examples, CLI usage examples, or API examples where the reader should notice what differs between alternatives, (4) user mentions variation theory, pedagogy, contrast, invariance, or critical aspects. Also activate when asked to elaborate or add examples. Works alongside literate-programming and didactic-notes skills; in educational LaTeX or .nw materials, keep variation-analysis labels in \ltnote{} rather than student-facing prose, unless the design is the document's subject (e.g. prose documenting a tangled learner-facing tutorial).
+description: >-
+  Apply variation theory: contrast, generalisation and fusion
+  aimed at the critical aspects of a learning objective. Owns the design-first
+  rule: BEFORE writing any frame, exercise or example of educational material,
+  define the intended learning outcomes, divide each into critical aspects,
+  design the variation for each and analyse what the material makes possible
+  to learn ("Design before writing"). Use proactively when (1) starting or
+  revising lectures, slides, tutorials, exercises or other educational
+  material, (2) designing or reviewing examples in documentation, READMEs or
+  literate programs (.nw), especially alternatives to one task, (3)
+  structuring code, CLI or API examples whose differences the reader should
+  notice, (4) the user mentions variation theory, learning objectives or
+  outcomes, critical aspects, contrast, invariance, or asks to elaborate or
+  add examples. Pairs with didactic-notes and literate-programming; variation
+  labels go in \ltnote{} unless the teaching design is the document's subject.
 ---
 
 # Variation Theory of Learning
@@ -19,6 +33,48 @@ This skill includes detailed references in `references/`:
 Many examples here come from Swedish course decks and are kept as they
 were reviewed; they illustrate the rule, not the language. Write the
 material, and the analysis, in the language of the document at hand.
+
+## Design before writing (do this first)
+
+**This is the one statement of the rule; the `didactic-decks`,
+`try-first-tell-later` and `didactic-notes` skills point here.**
+
+Educational material (a lecture, a deck, a tutorial, an exercise set, or
+a new section of one) starts with its design, not with a frame, an
+exercise or an example. Do these five steps without being asked, in
+order, and write each one down before the next:
+
+1. **Intended learning outcomes.** What the learner can do afterwards,
+   one capability each, in plain words. Take them from the course's list
+   where one exists (the project's `CLAUDE.md` says where), and do not
+   invent outcomes that contradict it.
+2. **Critical aspects of each outcome.** What a learner has to discern
+   to reach it: the aspects a novice does not yet see, or sees wrongly.
+   Name the misconception behind an aspect where one is known. An aspect
+   the learners already discern needs no variation; a try-first question
+   finds out which (`try-first-tell-later`).
+3. **The variation for each aspect.** Contrast first (the aspect varies,
+   the rest stays invariant, the cases side by side), then
+   generalisation (the aspect's value stays, the context varies), then
+   fusion (several aspects vary together). For each pattern write what
+   varies, what stays invariant, and where in the material it happens.
+   The activities, examples and exercises follow from this list: an
+   activity that varies no critical aspect is cut, or given one.
+4. **What the material makes possible to learn.** Go through the aspects
+   again against the planned activities and judge each: offered with
+   variation (it can be discerned from the material), only told (a
+   sentence, a definition, one case: at most a fact to remember), or
+   missing. Write this analysis down for the teacher, including the
+   aspects that are only told and why that was accepted; in a didactic
+   deck it is the design appendix, `design.tex` (`didactic-decks`).
+5. **Only then write the material**, with an `\ltnote` beside each
+   activity that names its objective, the aspect and the pattern
+   (`didactic-notes`).
+
+Revising or converting existing material starts with steps 1 to 4 on
+what is there: step 4 shows which aspects are only told, which is what
+the revision is for. The written analysis describes the material as it
+stands, so it is revised whenever the material changes.
 
 ## Core Theoretical Principles
 
@@ -40,11 +96,9 @@ The necessary condition for discernment: learners must experience **variation in
 
 ### Identifying Critical Aspects First
 
-Before designing any pattern of variation:
-
-1. **Define the object of learning** - What should learners understand/do?
-2. **Identify the critical aspects** - Which features must be discerned?
-3. **Design variation IN those aspects** - Create patterns varying the critical dimensions
+Before designing any pattern of variation, the object of learning and
+its critical aspects are written down: "Design before writing", steps 1
+and 2.
 
 ### Dimensions vs Values
 
@@ -442,10 +496,9 @@ language of an earlier document or of these examples.
 
 ## When Applying This Skill
 
-1. Identify the **object of learning** (what should be understood)
-2. Determine the **critical aspects** (what must be discerned)
-3. Structure content using the **three patterns** to create necessary conditions
-4. Remember: "there is no discernment without variation"
+Follow "Design before writing" at the top: outcomes, critical aspects,
+the variation for each, the analysis of what can be learned, and only
+then the material. "There is no discernment without variation."
 
 ## Connection to Try-First-Tell-Later
 

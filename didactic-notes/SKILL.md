@@ -1,23 +1,20 @@
 ---
 name: didactic-notes
-description: |
-  Document pedagogical design decisions in educational materials using the
-  didactic LaTeX package and \ltnote command. Use proactively when (1) writing
-  or editing educational LaTeX materials with pedagogical content, (2) adding
-  or revising variation-theory annotations such as "What varies" or "What
-  stays invariant", (3) explaining design trade-offs or choices in educational
-  materials, (4) documenting why specific examples or exercises are sequenced
-  in a particular way (including the order in which a literate program
-  explains its parts, e.g. why function A is presented before function B),
-  or (5) moving pedagogical reasoning out of
-  student-facing prose and into instructor notes. Invoke when user mentions
-  didactic notes, \ltnote, pedagogical reasoning, learning theory notes,
-  educational design documentation, or asks to move pedagogical reasoning to
-  instructor notes. CRITICAL: \ltnote captures reasoning about how the teaching
-  material itself is written and sequenced (variation/invariance labels, why
-  this example, what a question should reveal), NOT substantive content or
-  system/code design decisions, which belong in the body text even when they
-  cite research.
+description: >-
+  Record pedagogical design decisions with the didactic package's \ltnote. Use
+  proactively when (1) writing or editing educational LaTeX with pedagogical
+  content, (2) adding or revising variation-theory annotations ("What varies",
+  "What stays invariant"), (3) explaining design trade-offs in teaching
+  material, (4) documenting why examples or exercises are sequenced as they
+  are (including the order a literate program explains its parts in), (5)
+  moving pedagogical reasoning out of student-facing prose into instructor
+  notes, or (6) the user mentions didactic notes, \ltnote or pedagogical
+  reasoning. The notes record a design made first (objectives, critical
+  aspects, variation; variation-theory, "Design before writing"). CRITICAL:
+  \ltnote captures reasoning about how the teaching material is written and
+  sequenced (variation labels, why this example, what a question should
+  reveal), NOT subject content or system/code design decisions, which belong
+  in the body text even when citing research.
 ---
 
 # Didactic Notes: Literate Pedagogy
@@ -54,6 +51,16 @@ article's in-frame margin footnotes to the foot. See
 ## Core Principle
 
 **Document not just what you teach, but *why* you teach it that way.**
+
+**The notes come from a design made first.** Before the first frame or
+exercise of new material, the learning outcomes, their critical aspects,
+the variation for each and the analysis of what can be learned are
+written down (`variation-theory`, "Design before writing"). Each
+activity's `\ltnote` then names its objective, the aspect and the
+pattern from that design; it does not invent the design after the fact.
+The analysis as a whole, written for the teacher, is body text in a
+design appendix, whose subject is the teaching design (see "Scope"
+below).
 
 Just as literate programming makes code reasoning explicit, didactic notes make pedagogical reasoning explicit using `\ltnote{...}` from the LaTeX `didactic` package.
 
@@ -665,12 +672,12 @@ Wrap in `uncoverenv` (didactic environments don't support `<overlay>` directly):
 
 ## Workflow
 
-1. **Plan learning objectives** - What should students learn?
-2. **Design approach** - How will you structure learning?
-3. **Write content with inline notes** - Document reasoning as you write
-4. **Review notes** - Check pedagogical rationale is clear
-5. **Test with students** - Gather data mentioned in notes
-6. **Refine based on feedback** - Update both content and notes
+1. **Design first** - outcomes, critical aspects, variation and what can
+   be learned (`variation-theory`, "Design before writing")
+2. **Write content with inline notes** - Document reasoning as you write
+3. **Review notes** - Check pedagogical rationale is clear
+4. **Test with students** - Gather data mentioned in notes
+5. **Refine based on feedback** - Update both content and notes
 
 ## Complementary Skills
 
