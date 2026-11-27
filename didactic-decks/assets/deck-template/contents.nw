@@ -8,6 +8,21 @@ It says what the deck is about to do and why, in the student's language.
 A section asks before it tells: exercise, then output, then explanation,
 then the definition last.
 
+\ltnote{%
+  Relevant learning objectives: \cref{ModuleLOFirst}.
+
+  The critical aspect this activity targets, from \cref{sec:design-first},
+  and its pattern: what varies and what stays invariant (contrast,
+  generalisation or fusion --- the label must match what the example
+  actually varies); why this example and not another; which
+  misconception it targets.
+  \texttt{\textbackslash parencite} is used only inside an
+  \texttt{\textbackslash ltnote}; the prose cites with
+  \texttt{\textbackslash autocite}.
+  The note comes before the activity it discusses, so that it prints
+  beside it.
+}
+
 \begin{frame}
   \begin{exercise}\label{ex:first-question}
     The try-first question, asked before anything it presupposes has been
@@ -16,19 +31,6 @@ then the definition last.
     the answers without being pointed at.
   \end{exercise}
 \end{frame}
-
-\ltnote{%
-  Relevant learning objectives: \cref{ModuleLOFirst}.
-
-  Why this example and not another; which misconception it targets; what
-  varies and what stays invariant (contrast, generalization or fusion ---
-  the label must match what the example actually varies).
-  \texttt{\textbackslash parencite} is used only inside an
-  \texttt{\textbackslash ltnote}; the prose cites with
-  \texttt{\textbackslash autocite}.
-  Anchor the note where the decision is made, not at the end of the
-  passage.
-}
 
 Now the program that answers it.  A frame holding a chunk must be
 \texttt{[fragile]}, and a theorem-style environment never opens with a

@@ -25,8 +25,10 @@ does it; only the `\deftranslation` house terms stay. On 2026-11-16 the
 stamps were rewritten for didactic v2.18 with `didactic-sync.py
 --migrate` (keys `english=`/`swedish=`, hashes unchanged).
 
-`abstract.tex`, `contents.nw`, `search-appendices.tex` and `README.md`
-are written for this template; they are skeletons, not copies, and so are
+`abstract.tex`, `contents.nw`, `design.tex`, `search-appendices.tex` and
+`README.md` are written for this template (`design.tex`, the teacher's
+design appendix, since 2026-11-27, generalised from the one in
+`~/devel/edu/introllm/security`); they are skeletons, not copies, and so are
 the placeholders `ltnotes.bib`, `figs/example.png` and
 `literature-search/claim-full.tex`. On 2026-11-27 they were made English
 and the appendix file and hit-list directory renamed from

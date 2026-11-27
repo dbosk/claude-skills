@@ -1,6 +1,11 @@
 # Deck template
 
-Copy this directory to start a deck, then fill in the placeholders.
+Copy this directory to start a deck, then fill in the placeholders,
+in this order: the learning objectives in `abstract.tex`, the design
+appendix `design.tex` (the objectives' critical aspects, the variation
+for each, and what the deck makes possible to learn: the
+`variation-theory` skill, "Design before writing"), and only then the
+frames in `contents.nw`.
 
 ```bash
 cp -r ~/.claude/skills/didactic-decks/assets/deck-template <project>/<module>/slides
@@ -61,7 +66,7 @@ preamble's `\ensv` reference names pick the edition's half.
 | `TITLE` | `slides-body.tex`, `notes-body.tex` (twice) | the deck title, identical in both; `\ensv{English}{Svenska}` in a bilingual deck |
 | `AUTHOR` | `slides-body.tex`, `notes-body.tex` | the author |
 | `INSTITUTE` | `slides-body.tex`, `notes-body.tex` | the institute, also as `\ensv` in a bilingual deck |
-| `Module` in `ModuleLOFirst` | `abstract.tex`, `contents.nw` | the module's name, so labels read `<Module>LO<Aspect>`; `contents.nw` cross-references the same label from its `\ltnote` |
+| `Module` in `ModuleLOFirst` | `abstract.tex`, `contents.nw`, `design.tex` | the module's name, so labels read `<Module>LO<Aspect>`; `contents.nw` cross-references the same label from its `\ltnote`, and `design.tex` restates each objective |
 | `../../../makefiles` | `Makefile` | the relative path to the shared makefiles submodule |
 | `examples/example.py` | `Makefile` | one `EXAMPLES+=` line per tangled program |
 
@@ -79,7 +84,7 @@ in step. Change those names only together with a new stamp
 ## Placeholder files
 
 The template builds and passes `build_deck.sh` as it is, so it carries
-four placeholders to replace:
+five placeholders to replace:
 
 - `ltnotes.bib` — empty but for a comment; every entry needs a provenance
   block (load the `backing-claims` skill).
@@ -88,6 +93,11 @@ four placeholders to replace:
 - the footnote in `contents.nw` ("A pointer to an appendix or to another
   deck goes in a footnote …") — the numbered margin note the margin check
   needs; a real deck's own footnotes and `\autocite`s replace it.
+- `design.tex` — the teacher's design appendix: one section per
+  learning objective, its critical aspects as items, each with what the
+  deck offers for it and whether a student can learn it from that. Its
+  `\cref`s point at the template's own examples; `notes-body.tex` inputs
+  it only when the instructor notes are printed (`\ifbool{ltnote}`).
 - `literature-search/claim-full.tex` — stands where the search tool's hit
   list goes, `\input` from `search-appendices.tex`; the tool writes the
   real file under the claim's name.

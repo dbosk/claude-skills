@@ -1,0 +1,90 @@
+% The teacher's appendix: how the deck is designed.  Its subject is the
+% teaching design, so the analysis of what varies and what stays
+% invariant is body text here (the didactic-notes and variation-theory
+% skills); the \ltnote beside each activity in contents.nw carries the
+% same analysis at the point of use.  notes-body.tex inputs this file
+% only when the instructor notes are printed, so the student edition
+% never points at notes it lacks.
+%
+% Written FIRST, from the learning objectives in abstract.tex and before
+% any frame (variation-theory, "Design before writing"): one section per
+% objective, one run-in \paragraph per critical aspect.  At first each
+% aspect says what the planned activity will vary; once the frames exist,
+% the \cref's point at them, and the judgement is revised to match what
+% the deck actually offers.
+%
+% An aspect is named by a sentence, so it gets a \paragraph, never a
+% description \item[...]: a description label is one unbreakable box and
+% a sentence-long label runs past the line.  To point at an aspect from
+% elsewhere, label its section: a \cref to an unnumbered environment
+% (remark, summary, solution) prints ??.
+%
+% PROJECT: the headings and the words Offered and Possible to learn are
+% in the deck's language, here English.
+
+\chapter{How the lecture is designed}
+\label{app:design}
+
+This appendix is for whoever gives the lecture.
+It takes the learning objectives one at a time, divides each into the
+aspects a student has to discern to reach it, and says what the lecture
+offers for each aspect and whether a student can learn it from that.
+
+% One paragraph on the theory the analysis follows, with its sources
+% cited (\autocite, each with a provenance block in ltnotes.bib), and the
+% design rules the deck takes from it.
+Say here which theory of learning the analysis follows, and cite it.
+
+For each aspect below, \emph{offered} says which activity varies it and
+how, and \emph{possible to learn} is a judgement of whether a student
+can discern the aspect from that activity, or is only told it.
+
+
+\section{The first objective (\cref{ModuleLOFirst})}
+\label{sec:design-first}
+
+\ModuleLOFirst*
+
+\paragraph{An aspect, stated as what the student must discern.}
+\emph{Offered:} a contrast in \cref{ex:first-question} and
+\cref{ex:greeting}: what varies, what stays invariant, and the
+misconception the contrast targets.
+\emph{Possible to learn:} yes, and why: the student predicts first, and
+the run then varies exactly this aspect.
+
+\paragraph{An aspect the deck only tells.}
+\emph{Offered:} a sentence or a definition, with no variation.
+\emph{Possible to learn:} hardly, or as a fact only.
+Say why that was accepted (time, an earlier deck, an exercise
+afterwards) or what activity would change the judgement.
+
+
+\section{The second objective (\cref{ModuleLOSecond})}
+\label{sec:design-second}
+
+\ModuleLOSecond*
+
+\paragraph{An aspect met across several cases.}
+\emph{Offered:} a generalisation in \cref{sec:next-idea}: the aspect's
+value stays the same while the context varies, after a contrast has
+made the aspect visible.
+\emph{Possible to learn:} in part, and on what it depends.
+
+
+\section{The third objective (\cref{ModuleLOThird})}
+\label{sec:design-third}
+
+\ModuleLOThird*
+
+\paragraph{Aspects that must be seen together.}
+\emph{Offered:} a fusion: several aspects vary at once, each answer
+showing one mistaken belief about how they combine.
+\emph{Possible to learn:} the judgement, as above.
+
+
+\section{The order, and what to drop}
+\label{sec:design-order}
+
+Why the sections come in this order, which activities measure the same
+thing before and after, and, when time runs short, which activities to
+drop first and which to protect.

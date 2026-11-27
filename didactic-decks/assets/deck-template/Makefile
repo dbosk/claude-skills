@@ -38,6 +38,7 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 
 SRC+=		preamble.tex
 SRC+=		abstract.tex contents.tex
+SRC+=		design.tex
 SRC+=		search-appendices.tex
 # The appendices \input the generated hit-list tables; a regenerated table
 # must trigger a rebuild even when no .tex source changed.

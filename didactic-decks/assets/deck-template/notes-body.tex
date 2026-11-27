@@ -49,6 +49,10 @@
 % cref type; its localised name is set with the other cref names in
 % preamble.tex.
 \crefalias{chapter}{appendix}
+% The design appendix is for the teacher: it analyses the deck the margin
+% notes annotate, so it is printed only when those are (\ltnoteoff drops
+% both from a student edition).
+\ifbool{ltnote}{\input{design.tex}}{}
 \input{search-appendices.tex}
 
 \printbibliography

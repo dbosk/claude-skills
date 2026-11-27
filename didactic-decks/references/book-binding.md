@@ -199,7 +199,12 @@ the deck, so the standalone build and the book agree:
 - **LaTeX labels**: every deck has a method appendix; give its label a
   per-deck suffix (`app:checking-<deck>`, `app:verifiera-<deck>` in a deck
   made before 2026-11-27), and rename any other label two decks share
-  (`sec:...`, `tab:...`). `restatable` names define macros
+  (`sec:...`, `tab:...`). A deck from the current template also has a
+  design appendix, `design.tex`, which its `\ltnote`s `\cref`: the
+  book's appendix queue does not input it, so in a teacher edition those
+  references print `??` until the book inputs each deck's `design.tex`
+  (labels suffixed per deck, like the method appendix's) or the notes
+  stop pointing at it. `restatable` names define macros
   and must be unique too. `check_labels.py` reads the `\deck` list, scans
   each deck's `abstract.tex`, woven `contents.tex` and `sokprotokoll.tex`
   (its `SOURCES` list; a book with decks from the current template adds

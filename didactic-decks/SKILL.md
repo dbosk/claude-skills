@@ -1,6 +1,21 @@
 ---
 name: didactic-decks
-description: Build and revise lecture decks that produce slides.pdf (beamer) and notes.pdf (memoir + beamerarticle) from one literate contents.nw with didactic, PythonTeX transcripts and a noweb/minted weave. Use proactively when (1) creating, converting or revising a directory of contents.nw, slides.tex and notes.tex, (2) such a build fails or the two PDFs disagree (wrong transcripts, literal MINTED placeholders, blank ToC frames, "Float(s) lost", stuck latexmk, margin notes on the wrong page), (3) running the pre-review checks, (4) the user mentions deck, lecture notes, ltnote, runpython, beamerarticle, sidecaption, or "the deck standard", (5) writing or reviewing a Swedish, English or bilingual deck (house styles; onlyin blocks, \ensv, sync stamps), (6) briefing agents that convert or sweep decks, (7) binding decks into one book (teacher/student editions, \deck). Pair with literate-programming, didactic-notes, variation-theory, try-first-tell-later and backing-claims; course facts stay in the project's CLAUDE.md.
+description: >-
+  Build and revise lecture decks: slides.pdf (beamer) and notes.pdf (memoir +
+  beamerarticle) from one literate contents.nw (didactic, PythonTeX,
+  noweb/minted). A new or converted deck starts from its learning objectives
+  and their variation-theory design (design.tex), written before any frame.
+  Use proactively when (1) creating, converting or revising a directory of
+  contents.nw, slides.tex and notes.tex, (2) such a build fails or the PDFs
+  disagree (wrong transcripts, literal MINTED, blank ToC frames, "Float(s)
+  lost", stuck latexmk, stray margin notes), (3) running the pre-review
+  checks, (4) the user mentions deck, lecture notes, ltnote, runpython,
+  beamerarticle or sidecaption, (5) writing or reviewing a deck in any
+  language, or a bilingual one (house styles, onlyin, \ensv, stamps), (6)
+  briefing agents that convert or sweep decks, (7) binding decks into a book.
+  Pair with literate-programming, didactic-notes, variation-theory,
+  try-first-tell-later, backing-claims; course facts stay in the project's
+  CLAUDE.md.
 ---
 
 # Didactic decks: one source, two PDFs
@@ -47,7 +62,7 @@ two places is a defect.
 | Editing `.nw` files, chunk discipline, tangling | `literate-programming` |
 | LaTeX markup, cleveref, csquotes, dual beamer/article | `latex-writing` |
 | Instructor notes: what belongs in an `\ltnote` | `didactic-notes` |
-| Contrast, generalisation, fusion; critical aspects | `variation-theory` |
+| Design before writing (objectives, critical aspects, variation, what can be learned); contrast, generalisation, fusion | `variation-theory` |
 | Try-first questions, exercise design | `try-first-tell-later` |
 | Citations, provenance blocks, the claim audit | `backing-claims` |
 | Review rounds on the tablet | `remarkable`, section "Transcribing a review round" |
@@ -89,6 +104,7 @@ for a margin or float problem.
 | `slides-sv.tex`, `notes-sv.tex` | yes | a bilingual deck's Swedish edition drivers (`references/bilingual.md`) |
 | `preamble.tex` | yes | shared by both drivers |
 | `abstract.tex` | yes | overview, learning objectives, prerequisites |
+| `design.tex` | yes | the teacher's design appendix: per objective, its critical aspects, what the deck offers for each and whether it can be learned (a deck made before 2026-11-27 may have none) |
 | `search-appendices.tex` | yes | method appendix plus one chapter per backed claim (`sokprotokoll.tex` in a deck made before 2026-11-27) |
 | `ltnotes.bib` | yes | sources, each with a provenance block |
 | `literature-search/*.tex` | yes | generated hit-list tables, `\input` by the appendices (`litteratursokning/` in a deck made before 2026-11-27) |
@@ -112,6 +128,16 @@ right after loading didactic, and must load minted **without**
 
 ## Starting or converting a deck
 
+**Design before any frame.** Before the first frame, exercise or
+example, and without being asked, do the design that the
+`variation-theory` skill states under "Design before writing"; a
+converted or revised deck gets it for what it already has, before its
+frames are touched. This skill says only where a deck writes it down:
+the learning objectives in `abstract.tex`, everything else in the
+teacher's design appendix `design.tex` (its shape:
+`references/deck-anatomy.md`, "design.tex"), and the per-activity
+`\ltnote`s in `contents.nw`.
+
 Copy the template and replace its placeholders:
 
 ```bash
@@ -121,7 +147,7 @@ cp -r ~/.claude/skills/didactic-decks/assets/deck-template <module>/slides
 `assets/deck-template/README.md` lists the placeholders (`TITLE`,
 `AUTHOR`, `INSTITUTE`, the module name in the learning-objective labels,
 the makefiles path) and the placeholder files it carries so that it
-builds as it is (`ltnotes.bib`, `figs/example.png`,
+builds as it is (`ltnotes.bib`, `figs/example.png`, `design.tex`,
 `literature-search/claim-full.tex`). Lines marked `% PROJECT:` are
 language- or project-specific.
 
@@ -144,31 +170,39 @@ presentation.
 
 ### Definition of done
 
-1. `contents.nw` with prose lecture notes between the frames, try-first
-   questions before explanations, and one `example` or `exercise`
-   environment per case.
-2. `abstract.tex` with the overview, the learning objectives as
+1. `abstract.tex` with the overview, the learning objectives as
    `restatable` `lo` environments labelled `<Module>LO<Aspect>` and
-   restated where the notes meet them, and the prerequisites.
-3. An `\ltnote` for every design choice: which objective, what varies and
-   what stays invariant, which misconception the activity targets.
+   restated where the notes meet them, and the prerequisites, written
+   before the frames.
+2. `design.tex`, written before the frames and revised to match them:
+   one section per objective, one `\paragraph` per critical aspect
+   saying what the deck offers for it and whether a student can learn it
+   from that (`references/deck-anatomy.md`, "design.tex"). It is input
+   only when the `\ltnote`s are printed (`\ifbool{ltnote}` in
+   `notes-body.tex`).
+3. `contents.nw` with prose lecture notes between the frames, try-first
+   questions before explanations, and one `example` or `exercise`
+   environment per case, each activity following from `design.tex`.
+4. An `\ltnote` for every activity and design choice: which objective
+   and critical aspect, the pattern (what varies and what stays
+   invariant), which misconception the activity targets.
    `\parencite` appears only inside `\ltnote`s.
-4. `ltnotes.bib` where every entry carries a provenance block, checked
+5. `ltnotes.bib` where every entry carries a provenance block, checked
    with the `backing-claims` scripts.
-5. A **claim audit** before the appendices are called done: every
+6. A **claim audit** before the appendices are called done: every
    imperative in the deck asserts a benefit, and that benefit is an
    empirical claim to back two-sidedly. An appendix sentence saying the
    deck makes no claims that needed a search is itself a claim, and is
    tested the same way.
-6. `search-appendices.tex`: the method appendix, then one chapter per backed
+7. `search-appendices.tex`: the method appendix, then one chapter per backed
    claim, each opening with the project's `\chapterprecis` sentence, its
    title the question it answers, and its conclusion answering that
    question in its first sentence.
-7. A claim already backed in another deck is not searched again: cite the
+8. A claim already backed in another deck is not searched again: cite the
    same source with the provenance block copied plus a `FOUND-VIA (here)`
    line, and point at the other deck's appendix in prose, saying what that
    appendix answers.
-8. All the checks below passing, and every page read.
+9. All the checks below passing, and every page read.
 
 ## Authoring rules
 

@@ -2,6 +2,7 @@
 
 Contents: [Files](#files) · [slides.tex](#slidestex) · [notes.tex](#notestex) ·
 [preamble.tex](#preambletex) · [abstract.tex](#abstracttex) ·
+[design.tex](#designtex-the-teachers-design-appendix) ·
 [search-appendices.tex](#search-appendicestex-the-search-appendices) ·
 [ltnotes.bib](#ltnotesbib)
 
@@ -20,6 +21,7 @@ One deck directory builds two PDFs from one source.
 | `slides-sv.tex`, `notes-sv.tex` | yes | current template, bilingual deck: the Swedish edition's drivers |
 | `preamble.tex` | yes | shared by both drivers |
 | `abstract.tex` | yes | overview, learning objectives, prerequisites |
+| `design.tex` | yes | the teacher's design appendix, input only with the `\ltnote`s |
 | `search-appendices.tex` | yes | the appendices: method + one chapter per backed claim |
 | `ltnotes.bib` | yes | sources, each with a provenance block |
 | `literature-search/*.tex` | yes | generated hit-list tables, `\input` by the appendices |
@@ -149,6 +151,7 @@ Body order: `\maketitle`, the `abstract` environment wrapping
 ```latex
 \appendix
 \crefalias{chapter}{appendix}
+\ifbool{ltnote}{\input{design.tex}}{}
 \input{search-appendices.tex}
 \printbibliography
 ```
@@ -225,6 +228,45 @@ deck's language (the house style lists them: English *Overview*,
    deck title, never by week or lecture number.
 
 An optional **Reading** part points at supporting material.
+
+## design.tex: the teacher's design appendix
+
+The deck's design written down for whoever gives the lecture: the
+analysis that the `variation-theory` skill's "Design before writing"
+asks for, in the place a deck keeps it. It is written before the frames
+and revised with them, and it is input only when the `\ltnote`s are
+printed, since it analyses the deck the margin notes annotate; a
+student edition (`\ltnoteoff`) drops both. The template's `design.tex`
+has the shape:
+
+1. `\chapter{How the lecture is designed}`, `\label{app:design}`, and a
+   short opening: who the appendix is for, the theory the analysis
+   follows (cited in the body, with `\autocite`), and what the two
+   judgements below mean.
+2. **One section per learning objective**, titled by it with a `\cref`
+   to its `lo`, restating it (`\ModuleLOFirst*`), then one run-in
+   `\paragraph` per critical aspect, its heading the aspect stated as
+   what the student must discern. Not a `description` list: an aspect is
+   a sentence, and a sentence-long `\item[...]` label is one unbreakable
+   box that runs past the line (`latex-writing`, "Long labels"). Under
+   each heading:
+   - *Offered:* which activity varies the aspect (`\cref` to it), in
+     which pattern, what varies and what stays invariant;
+   - *Possible to learn:* yes, in part or hardly, and why. An aspect
+     that is only told (a sentence, a definition, one case) is judged as
+     such, with the reason it was accepted or the activity that would
+     change the judgement.
+3. A last section on the order of the sections and what to drop first
+   when time runs short.
+
+Here the variation analysis is body text, not `\ltnote`s: the teaching
+design is the appendix's subject (`didactic-notes`, "Scope";
+`variation-theory`, "Where the variation analysis goes"). The `\ltnote`
+beside each activity in `contents.nw` names the same objective, aspect
+and pattern at the point of use, and may `\cref` the appendix's
+section. To point at one aspect, `\cref` its section: a label inside an
+unnumbered `remark` prints `??` (`latex-writing`,
+`references/cleveref-type-names.md`).
 
 ## search-appendices.tex: the search appendices
 
