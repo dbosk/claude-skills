@@ -218,16 +218,23 @@ year); keys in a `.bib` from an older scholar may differ — see
 
 ## Limits: never cap a search
 
-`scholar search` takes at most 1000 records per provider by default
-(`--limit`, `-l`); `-l 0` takes all. **Always pass `-l 0`**, and never a
-smaller limit to save time: the whole result set belongs in scholar's cache
-and in the session, and a capped search samples the top of a relevance
-ranking, which buries older and less-cited work. A search a limit cut
-short reads `100 of 2,130 (capped at 100)` in `sessions show` (or `100
-(capped at 100)` when the database gives no total); such a cell means "at
-least that many" and is redone without the limit. `-l 0` is not
-everything on S2's relevance search (see "Providers and keys"); scholar
-sends `-l 0` to the bulk search instead.
+`scholar search` and `scholar rq` take everything a provider has unless
+`--limit N` (`-l N`) is given; `-l 0` says the same and stays in the
+recipes here (a scholar installed before 2026-11-27 stopped at 1000
+without it). **Never pass a smaller limit to save time**: the whole
+result set belongs in scholar's cache and in the session, and a capped
+search keeps the top of one ranking, which buries older and less-cited
+work. A search a limit cut short reads `100 of 2,130 (capped at 100)` in
+`sessions show` (or `100 (capped at 100)` when the database gives no
+total); such a cell means "at least that many" and is redone without the
+limit. When a provider reports 10,000 results or more, one line on stderr
+says so while the search runs; nothing is refused or cut. `scholar syntax`
+lists what an unlimited search costs on each provider (S2 always goes to
+its bulk search and stops at 100,000; IEEE allows 200 requests a day;
+every OpenAlex page counts against its budget). Reproduced commands
+(`sessions show`, `prov found-via`, `FOUND-VIA`) always print the limit a
+search ran with; `--limit 1000` there marks a search made under the old
+default.
 
 ```bash
 scholar search "<query>" -n <session> -p openalex -p wos -p scopus -p ieee -p arxiv -l 0
@@ -279,13 +286,35 @@ What to expect, and what to do with it:
   about the completeness of the rest (`screening-tiers-evidence.md`).
 
   ```bash
-  # tier 0: everything, for the totals and the record (one session per claim)
-  scholar search "<query>" -n <claim> -l 0 -p openalex -p wos -p scopus -p ieee -p arxiv --in title-abstract
-  # tier 1, part 1: the first 100 by relevance, in a companion session
-  scholar search "<query>" -n <claim>-top -l 100 -p openalex -p arxiv -p ieee --in title-abstract
-  # tier 1, part 2: records that three or more databases returned
-  scholar sessions export <claim> -f csv -o <base>    # column `provider`
+  scholar search "<query 1>" -p openalex -p s2 -p scopus -p wos -p arxiv --in title-abstract -l 0 -n <claim>
+  scholar search "<query 2>" … -l 0                -n <claim>     # every wording, same session
+  scholar sessions check <claim> -s "<the question>" -k <known DOI>   # check by meaning; repair queries -n <claim>
+  scholar sessions show <claim>                      # per search: hits of total, order; the tier line
+  scholar sessions export <claim> -f screen-sheet --pending --top 100 --batch-size 100 -o tier1
+          # tier 1: the first 100 of each relevance-ordered answer; tier1-tier.json says what was and was not selected
+  scholar sessions export <claim> -f screen-sheet --pending --top 100 --rest-sample 60 --seed <n> --batch-size 100 -o rest
+          # run after tier 1 is decided: a seeded sample of what the tier left out (this saves the draw in the session)
+  scholar sessions tier-sample <claim> --report      # rate and interval, and the sentence for the method
   ```
+
+  Rules that go with it: the tier is per query and per source, never per
+  question; only answers recorded as `order: relevance` count (S2's bulk
+  search is `unknown` or `citations`, IEEE and DBLP `unknown`); a ranked list
+  by meaning (at most 50) is taken whole; `--min-providers` counts databases,
+  and OpenAlex with its pinned preprint servers and its semantic search is
+  one database; the rate is withheld until every drawn record is screened; a
+  negative result is worded "none among the N screened of M returned; a
+  sample of n of the rest held none (interval)". `llm classify <claim> --top
+  100` and `--tier-sample ID` classify the same selections.
+
+  Sheets, batch ids and `--sheet` are what the batches and the validator of
+  `agent-screening.md` use. `scholar tutorial run tiered-search` walks
+  through the commands on a small practice search. Before places were
+  stored (sessions searched with a scholar older than 2026-11-27) the tier
+  was built in a companion session `<claim>-top`; re-running the searches
+  with `-n <claim>` records the places (Scopus and Web of Science answer
+  by relevance now, so their old cache entries are not used and the re-run
+  costs live requests).
 
 ## Known items
 
@@ -408,6 +437,45 @@ i.e. through the tunnel). The session is saved after every 50 papers; on
 Ctrl-C or SIGTERM the command prints `Interrupted: saved N of M …; run
 again to continue.` and exits 130; a re-run asks the providers only
 about papers still missing a requested field.
+
+**What `enrich` tells you at the end.** For the papers still without an
+abstract it says which case each is in: every database asked answered
+(there is none to be had there), the paper has no DOI, no database was
+asked, or lookups failed, per provider and reason, with "Run again to
+retry the failed lookups." only in the last case. Crossref and Europe PMC
+are asked for abstracts too (before Scopus, and only while the abstract
+is missing). An abstract field that holds something else (a disclosure
+or funding statement, a keywords line, a table of contents, fewer than
+100 characters) is *doubtful*: `enrich` asks the later sources for a
+better one and replaces it only with one that is not doubtful;
+`sessions show` marks what is left "(doubtful abstract: REASON)". The
+check is a heuristic of scholar's own; read a flagged text before
+acting on it.
+
+**An abstract found by hand** goes in with its origin, and `enrich`
+never replaces it:
+
+```bash
+scholar sessions set-abstract <session> --doi 10.1234/example \
+    --file abstract.txt --from "publisher page, 2026-11-20" --by NAME
+scholar sessions set-abstract <session> --abstracts-file found.tsv   # ID<TAB>FROM<TAB>ABSTRACT
+```
+
+**A PDF the publisher will not hand to a script.** Scholar stops at a
+bot check or login page. Fetch the file yourself (the author, through
+the library) and import it under the record's DOI or URL; `pdf quote`,
+`scripts/fetch_pdf.py` and the full-text classification then use it
+offline, and `pdf clear` keeps it:
+
+```bash
+scholar pdf import ~/Downloads/paper.pdf --doi 10.1000/xyz --from "library website"
+scholar pdf info --list-imported
+```
+
+An HTML page saved as `.pdf` and an encrypted PDF are refused; a scanned
+PDF without a text layer is imported with a warning (quotes will find
+nothing). `scholar pdf quote` exits 1 with "Download failed" when no
+PDF could be had: that is not "no passage found".
 
 `scholar pdf quote` options: `--claim` (required), `--limit/-n` (passages, default
 5), `--model/-m` (rerank model), `--lexical/--no-lexical`, `--llm/--no-llm`,
@@ -584,6 +652,62 @@ give the file name instead (`foo.json`, `<hash>.json`). `sessions show
 -f json` (`decision_sources`) and the report count decisions by source
 ("Decisions by source: 12 human; 40 agent, unreviewed; …").
 
+**Check a batch before it is saved.** `sessions decide … --dry-run` runs
+every check with the exit code the real run would give and writes
+nothing. With a reasons file (and `sessions screen --verdicts-file`):
+
+- quotes of three words or more in a reason must be in the record's
+  title or abstract (`--strict-quotes` refuses the batch on a miss);
+- a reason shared by at least 10 records with different titles, and one
+  confidence on every row of a file of 20 rows or more, are reported
+  (`--strict` refuses on either, and on a quote miss). One `--reason`
+  for many records is a rule applied on purpose: noted, not refused;
+- one line counts the records decided without an abstract or on a
+  doubtful one.
+
+`scholar sessions check-batches <session>` looks for shared reasons in
+what a session already stores. These checks sit after the per-batch
+validator of `agent-screening.md` (`scripts/validate_screen.py`), not
+in its place: a stored run is one `decide` command, not a screener's
+batch. A reason with the record's own id written into it defeats the
+shared-reason check (a stated limit).
+
+**A human decision leaves a record.** A decision made in the TUI or with
+`sessions decide --source human [--by NAME]` stores when and through
+which it was made. `sessions show` prints "Decided by: human: N (k with
+a record of the review)"; a `human` decision without a record was
+written some other way (an older scholar, or a script), which the count
+makes visible. Never write decisions through scholar's Python API.
+
+**A second screener.** Verdicts of a second screener are stored beside
+the decision and never change it:
+
+```bash
+scholar sessions export S -f screen-sheet --sample <sample-id> -o sheet   # no verdicts on it
+scholar sessions screen S --as agent --by NAME --blind --verdicts-file v.tsv
+        # lines: ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON[<TAB>CONFIDENCE]
+scholar llm classify S --second-screen --sample <sample-id>   # a model as second screener
+scholar sessions resume S --blind --by NAME    # the author, verdicts hidden until decided
+scholar sessions agreement S [--sample <sample-id>] [-f json]
+scholar sessions conflicts S --unresolved
+```
+
+`--blind` on `sessions screen` is the screener's own declaration, which
+scholar cannot check; the classifier's second screen and the TUI's blind
+mode are blind by construction. `agreement` reports observed, positive
+and negative agreement and Cohen's kappa with its prevalence and bias
+indices, without a verbal label, and an interval only over a stored
+random sample. A conflict is resolved when a human decides the paper
+after the latest screening. The report, `llm synthesize`'s summary and
+the audit caption state the double screen. Procedure and what to write
+in the method: `agent-screening.md`.
+
+**Retire a search that should no longer count.** `scholar sessions
+retire-search S --record <id from sessions show> --note "why"` keeps
+the record and its papers but leaves it out of the databases, dates and
+shortfalls of the report and caption, which state the retired ones
+apart; running the search again with `-n` makes it current.
+
 **LLM screening is recorded and sampled.** Each `llm classify` decision
 stores the model, the time (UTC), a prompt version, the model's reason and
 whether the abstract was truncated; an unusable answer leaves the paper
@@ -610,6 +734,22 @@ sample is unreviewed it adds that the rate covers only the reviewed part
 and may be biased if papers were skipped. Review the whole sample, in the
 drawn order. Put the draw and the rate in the method (`appendix-guide.md`,
 "Who screened").
+
+**Samples by confidence.** `scholar llm sample S --discarded --bands
+0.5,0.7,0.9 -n 30 --seed K` draws `-n` per band (a band with fewer is
+taken whole); `--max-confidence`, `--no-confidence` and `--census`
+select otherwise. `--report` gives each band's rate with its interval,
+and for the whole a weighted estimate without an interval, only once
+every band is fully reviewed.
+
+**What a classifier run cost.** `llm classify` (and `rq`) end with a line
+such as `Requests: 1 batch + 1 retry of 9 papers; left pending: 1;
+tokens: 300 in, 30 out`. A paper whose answer was unusable is asked about
+once more, in one request with the other such papers; still unusable, it
+stays pending and is listed. One paper per request is not needed: in one
+measurement (50 papers, one model, 2026-11-23) a batch of 50 and five
+batches of 10 cost about 835 and 905 tokens per paper and agreed on 48
+to 49 of the 50. `llm classify --dry-run` prints the prompt exactly.
 
 **Copies of one work.** Within one search, a DOI-less copy folds into the
 DOI copy of the same work; a work that reaches the session with a DOI from
@@ -638,6 +778,16 @@ the sessions directory (`$SCHOLAR_DATA_DIR/review_sessions/`, by default
 `<name>.json.pre-enrich-<UTC time>.bak` (the newest three), since it saves
 every 50 papers and `.bak` then holds only the last of those saves.
 
+A save never writes without the session's lock. It waits up to 300 s
+(warning after 10 s); if the lock is still held, or you press Ctrl-C
+while waiting, the command exits 1 (130) with one line and keeps what it
+would have saved as `<name>.json.unsaved-<time>-…` beside the session.
+`scholar sessions recover <that file>` merges it back under the lock and
+deletes it (`--discard` drops it); `sessions list` warns about such
+files. A save is linear in the session's size (about 8 s for 30,000
+decisions with five links each, measured on an invented session), so two
+commands on one large session take turns instead of losing records.
+
 - An unreadable session file is a hard error ("Cannot read session file …
   Nothing was saved"): `search -n`, `--review` and `rq` exit 1 instead of
   starting a fresh session over it. Restore `<name>.json.bak` (or rebuild
@@ -649,7 +799,16 @@ every 50 papers and `.bak` then holds only the last of those saves.
 - `sessions export` is all-or-nothing: it writes every requested format or,
   on any failure, prints one line, exits 1 and leaves earlier outputs
   byte-identical, so a failed export never leaves a half-updated audit
-  record in the repo.
+  record in the repo. The files are moved into place as one transaction;
+  a failure or Ctrl-C part-way puts the earlier files back and the
+  message says whether anything changed. A killed export (SIGKILL, power
+  loss) leaves `.scholar-staging-*` or `.scholar-replaced-*` in the
+  output directory; the next export warns about them and deletes nothing.
+- Open a CSV in a spreadsheet only from `sessions export -f csv
+  --spreadsheet-safe` (or `search -f csv --spreadsheet-safe`): a cell a
+  spreadsheet would run as a formula gets a `'` in front. Scripts read
+  the raw file; `search -f csv` is read with `csv.reader(f,
+  delimiter="\t")`, never by splitting lines.
 
 **Classifying with audit categories.** When the session's vocabulary holds
 the categories (supports-claim, qualifies-claim, adjacent-subtopic,

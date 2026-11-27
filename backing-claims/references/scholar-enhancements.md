@@ -160,6 +160,65 @@ an older install):
 | [#203](https://github.com/dbosk/scholarcli/issues/203), [#207](https://github.com/dbosk/scholarcli/issues/207), [#213](https://github.com/dbosk/scholarcli/issues/213), [#214](https://github.com/dbosk/scholarcli/issues/214) | Appends load only their own session file and keep the right merge baseline; a namesake never inherits another work's decision | `search -n` |
 | [#215](https://github.com/dbosk/scholarcli/issues/215), [#221](https://github.com/dbosk/scholarcli/issues/221), [#231](https://github.com/dbosk/scholarcli/issues/231), [#233](https://github.com/dbosk/scholarcli/issues/233), [#241](https://github.com/dbosk/scholarcli/issues/241) | Copy lists show same-id pairs; listings and pooled samples read sessions by file; DBLP homonym numbers no longer split audit rows; the Crossref contact address is read per request | `sessions show`, `llm sample --report` |
 
+## Delivered November 2026, later rounds (PRs #261–#339)
+
+Merged 2026-11-20 to 2026-11-27 (PRs #261–#339; installed via pipx from
+main at 18eda86 on 2026-11-27; `scholar sessions screen --help` failing is the tell of
+an older install). The screening procedure these serve is
+`agent-screening.md`, with `scripts/validate_screen.py`.
+
+| Issue | Capability | Command |
+|-------|------------|---------|
+| #301 | Searches fetch everything unless `--limit` is given; a notice on stderr when a provider reports 10,000 results or more; reproduced commands always carry the limit | `scholar search "q" -p openalex` (no `-l`); `scholar syntax` lists what an unlimited search costs per provider |
+| #303 | Scopus and Web of Science are asked for relevance order (they answered newest first); every search records the order of its answer (`relevance`, `date`, `citations`, `unknown`) | `sessions show` " — order: relevance" |
+| #302 | Each paper's place in each answer is stored; a first screening tier is selected from the places | `sessions export S -f screen-sheet --pending --top 100 [--min-providers N] [--provider P --query-like T]`; `llm classify S --top 100` |
+| #315 | A seeded random sample of the pending records outside the tier, recorded in the session; rate of bearing records with a modified Wilson interval, withheld until the draw is fully screened | `sessions export S -f screen-sheet --pending --top 100 --rest-sample 60 --seed 7`; `sessions tier-sample S --report`; `llm classify S --tier-sample ID` |
+| #292 | Sheets in batches with a batch id that travels with the verdicts; a first-screen sheet of pending papers; returned files compared with the sheet; reset by batch | `sessions export S -f screen-sheet --pending --batch-size 100`; `sessions decide … --reasons-file r.tsv --sheet BASE-001.tsv --strict`; `sessions reset S --batch ID` |
+| #316 | A save is linear in the session's size and never writes without the lock: it waits up to 300 s, then keeps the session in a file beside it | `scholar sessions recover FILE` (`--discard` to drop it); `sessions list` warns about kept files |
+| #285 | CSV cells that a spreadsheet would read as a formula get a `'` in front, reversibly | `sessions export -f csv --spreadsheet-safe`; `search -f csv --spreadsheet-safe` |
+| #300 | `search -f csv` is written by the csv module: a field with a tab, line break or quote mark is quoted | read with `csv.reader(f, delimiter="\t")`; never drop `#` lines before parsing |
+| [#306](https://github.com/dbosk/scholarcli/issues/306) | The classifier asks again only about the papers whose answer was unusable, in one request; each run ends with a line of requests, retried papers, papers left pending and tokens; a dry run prints the prompt exactly | `llm classify S` (last line "Requests: …"); `llm classify S --dry-run` |
+| [#304](https://github.com/dbosk/scholarcli/issues/304) | `.bib` values no longer stop pdfLaTeX or biber: LaTeX in a title is decoded when every command is on an allow-list, else printed literally; an unpaired brace in a DOI or URL is percent-encoded (and decoded again by `prov import` and `--cited-from`); DOIs with `#` or `?` are sent whole in request paths | `search -f bibtex`, `-f bibtex+prov`, `sessions export -f latex` (keys unchanged) |
+| [#320](https://github.com/dbosk/scholarcli/issues/320), [#335](https://github.com/dbosk/scholarcli/issues/335) | `sessions export` moves its files into place as one transaction: a failure or Ctrl-C part-way puts the earlier files back and says so; directories a killed export left are reported, never deleted | `sessions export …` |
+| [#319](https://github.com/dbosk/scholarcli/issues/319) | Notes are never written without their lock (30 s, then one line and nothing written); a sampled paper that is renamed afterwards (homonym number, adopted preprint) is still found by the sample's report | `llm sample --report`, `sessions tier-sample` |
+| [#310](https://github.com/dbosk/scholarcli/issues/310) | The method is documented with the tool: a tutorial lesson on a tiered search, and a part "The methods behind the defaults" in `doc/scholar.pdf` (procedure, the measurements, one backing chapter per claim) | `scholar tutorial run tiered-search` |
+| [#253](https://github.com/dbosk/scholarcli/issues/253) | Double screening: a second screener's verdict is stored beside the decision, never over it (`screenings`); a screener cannot screen their own decision; `--by` required | `sessions screen S --as agent --by NAME --verdicts-file v.tsv` |
+| #253 | A classifier second screen of decided papers, blind by construction of the prompt (the first verdicts are not shown) | `llm classify S --second-screen --over machine` (or `--sample ID`) |
+| #253 | Agreement per pair of screeners: the table, observed, positive and negative agreement, Cohen's kappa always with its prevalence and bias indices; no verbal label; an interval only over a stored random sample | `sessions agreement S [--sample ID] [--pair A,B] [-f json]` |
+| #253 | Conflicts between screeners (status, or category only) and which a human resolved by deciding afterwards | `sessions conflicts S [--unresolved] [--status-only]` |
+| #253 | Blind review in the TUI: the machine's verdict on sampled papers is hidden until the reviewer's own is recorded as a screening | `sessions resume S --blind --by NAME` |
+| #253 | A sheet for a second screener (id, title, year, venue, abstract; no verdicts); the report, the synthesis summary and the audit caption state the double screen when there is one | `sessions export S -f screen-sheet [--sample ID] [--undecided-by NAME]` |
+| [#254](https://github.com/dbosk/scholarcli/issues/254) | Samples by confidence band, with an upper bound, of decisions without a confidence, or a census; per-band rates with intervals, a weighted estimate for the whole and no interval for it | `llm sample S --discarded --bands 0.5,0.7,0.9 -n 30 --seed K`; `--max-confidence`, `--no-confidence`, `--census` |
+| [#255](https://github.com/dbosk/scholarcli/issues/255) | A confirmed record whose category does not fit its status is no longer shown to the classifier as an example | `llm status` (row "Confirmed, not examples") |
+| [#256](https://github.com/dbosk/scholarcli/issues/256) | Quotes in a machine reason (three words or more, in double quote marks) are checked against the record's title and abstract; misses are listed, and refused with `--strict-quotes` | `sessions decide … --reasons-file r.tsv --strict-quotes`; `sessions show` |
+| [#257](https://github.com/dbosk/scholarcli/issues/257) | A human decision made in the TUI or with `decide` records when, through which, and (if given) by whom; `human` decisions without such a record are counted apart | `sessions decide --source human --by NAME`; `sessions show` "Decided by:" |
+| [#258](https://github.com/dbosk/scholarcli/issues/258) | Store an abstract found by hand, with where it was found; `enrich` never replaces it | `sessions set-abstract S --doi D --file a.txt --from "…"` (or `--abstracts-file`) |
+| [#259](https://github.com/dbosk/scholarcli/issues/259) | `enrich` ends by saying, for papers still without an abstract, whether every database answered, none was asked, or lookups failed (per provider and reason); failed Crossref checks are counted | `scholar enrich S` |
+| [#260](https://github.com/dbosk/scholarcli/issues/260), [#270](https://github.com/dbosk/scholarcli/issues/270) | Abstracts also from Crossref and Europe PMC (asked before Scopus, only while the abstract is missing); Crossref paced by its documented pools | `--enrich-providers …,crossref,europepmc,scopus` |
+| [#287](https://github.com/dbosk/scholarcli/issues/287), [#290](https://github.com/dbosk/scholarcli/issues/290) | Abstract fields holding something else (a disclosure, keywords line, table of contents, under 100 characters) are flagged, never dropped; `enrich` asks later sources for a better one; multi-paragraph abstracts stored as lists are joined | `sessions show` "(doubtful abstract: …)"; `python -m scholar.abstract_check export.json` |
+| [#291](https://github.com/dbosk/scholarcli/issues/291) | Batch checks on a reasons or verdicts file: a reason shared by at least 10 records with different titles, one confidence on every row of 20 rows or more; refused with `--strict`; the same over stored reasons | `sessions decide … --dry-run`; `--strict`; `sessions check-batches S` |
+| [#293](https://github.com/dbosk/scholarcli/issues/293) | After machine or agent verdicts, one line counts the records decided without an abstract or on a doubtful one; `enrich` records per paper when it last asked and what came of it | stderr of `decide`, `screen`, `llm classify` |
+| [#296](https://github.com/dbosk/scholarcli/issues/296) | Put a PDF you hold into the cache under its URL or DOI (where a publisher answers with a bot check); imports survive `pdf clear`; downloads are written whole or not at all and must be readable | `scholar pdf import FILE --doi D --from "…"` |
+| [#275](https://github.com/dbosk/scholarcli/issues/275) | Retire a search record (kept with its papers, counted apart in reports and the caption) | `sessions retire-search S --record 3fa9 --note "…"` |
+| [#272](https://github.com/dbosk/scholarcli/issues/272) | `--cited-from` also matches a title that differs by an edition phrase or a chapter number, when unambiguous | `sessions export -f table --cited-from refs.bib` |
+| [#262](https://github.com/dbosk/scholarcli/issues/262) | Audit table: numbers in the language's format, whose confidence a row shows (model or agent), "Databases searched:", a separator where non-Latin text touches Latin | `sessions export -f table --lang sv` |
+| [#281](https://github.com/dbosk/scholarcli/issues/281), [#280](https://github.com/dbosk/scholarcli/issues/280) | The per-decision CSV has the classifier's trace columns; `decide --keep-trace` prints the session's name again | `sessions export -f csv` |
+| [#273](https://github.com/dbosk/scholarcli/issues/273) | `sessions show` prints stored text as stored (no markup, no emoji codes) and is about three times faster on large sessions | `sessions show` |
+| [#284](https://github.com/dbosk/scholarcli/issues/284) | An unknown model name is one line and exit 1, not a traceback | `llm classify -m …`, `rq`, `llm synthesize` |
+
+Behaviour changes to know: `scholar pdf quote` exits 1 with "Download
+failed" when no PDF could be had (it printed "No candidate passages
+found." and exited 0); the CSV gained columns (the classifier's trace,
+the human record, `reset_from`, `abstract_from`), `paper_id` stays last.
+
+Also: no default limit (was 1000): a broad query now
+fetches everything, IEEE allows 200 requests a day, OpenAlex pages cost
+budget; old Scopus and WoS cache entries are not used any more (their order
+was by date), so re-running an old session's searches there costs live
+requests; `sessions show` and `prov found-via` print `--limit 1000` for
+records made under the old default; a refused save exits 1 (130 on Ctrl-C)
+with one line naming the kept file.
+
 ## Future ideas (not yet built)
 
 When a new gap appears, offer to file it as a `gh issue`
