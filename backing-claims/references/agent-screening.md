@@ -174,10 +174,12 @@ adjacent-subtopic or off-topic-false-hit and confidence 0.9 or more
 whose record has no abstract (`--template-accept-exclusion`, default
 `no-abstract`; a `no_abstract: true` field counts too), **and** the
 group's confidences vary: two values or more, the commonest on at most
-90% of its rows (`--template-max-mode-share`). A templated row with
-lower confidence, a bearing category or a keep fails, and so does a
-group with one confidence throughout; the failure lists the rows to
-re-screen (`unaccepted` in `--json`).
+90% of its rows (`--template-max-mode-share`), **and** the group covers
+at most half of a batch of 20 rows or more (`--template-max-batch-share`,
+`--template-share-min-rows`). A templated row with lower confidence, a
+bearing category or a keep fails, and so does a group with one
+confidence throughout or one that is "mostly one template"; the failure
+lists the rows to re-screen (`unaccepted` in `--json`).
 The rule exists for batches already screened: the review samples of
 this project's screens found almost no misses among confident
 off-topic discards (book chapters: 3 of 258 of the model's discards;
@@ -188,8 +190,10 @@ every row, so a threshold on the screener's own confidence vouches for
 nothing: in this project's batches every templated group of the book
 chapters (38 groups, 5 to 86 rows) held a single confidence value,
 while 19 of the 21 no-abstract groups of B and D held two to seven,
-the commonest on at most 86% of the rows. Read every WARN line too: it
-gives the group's share of the batch.
+the commonest on at most 86% of the rows. The share limit is there
+because a batch that is mostly one template was not read row by row,
+whatever its confidences say (the author, 2026-11-27). Read every WARN
+line too: it gives the group's share of the batch.
 
 **Which check runs where.** The validator runs on each screener batch
 of about 100 rows, before the writer, with a low threshold (more than 3

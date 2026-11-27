@@ -36,7 +36,10 @@ Checks (a failure of any one exits 1):
                abstract, and the group's confidences vary (two values or
                more, the commonest on at most --template-max-mode-share,
                0.9, of its rows); a keep, a bearing category, a less sure
-               row or one confidence throughout fails
+               row or one confidence throughout fails, and so does a
+               group on more than --template-max-batch-share (0.5) of a
+               batch of --template-share-min-rows (20) or more ("mostly
+               one template")
   flat-conf    in a batch of --flat-min-rows (20) or more, the most common
                confidence below --flat-ignore-above (0.9) on more than
                --flat-share (0.6) of the rows (plainly off-topic batches
@@ -479,6 +482,16 @@ def check(out_rows, batch_rows, vocab, opts):
         mode = collections.Counter(cf).most_common(1)[0][1]
         return mode / len(cf) <= opts.template_max_mode_share
 
+    # ... and only when it covers at most --template-max-batch-share (0.5)
+    # of a batch of --template-share-min-rows (20) or more: a batch that is
+    # mostly one template was not read row by row, whatever its
+    # confidences (the author's intent, 2026-11-27; book batches b042-b045
+    # carried one template on 58-63% of their rows).
+    def small_share(rows):
+        n = len(out_rows)
+        return n < opts.template_share_min_rows or \
+            len(rows) <= opts.template_max_batch_share * n
+
     def templated(key):
         return "<title>" in key.split() or "<id>" in key.split()
 
@@ -502,7 +515,8 @@ def check(out_rows, batch_rows, vocab, opts):
             msg = (f"{len(rows)} rows ({len(titles)} distinct titles) share the "
                    f"reason {nr[:100]!r}")
             ids = [r.get("id") for r in rows]
-            if templated(nr) and all(accepted(r) for r in rows) and spread(rows):
+            if (templated(nr) and all(accepted(r) for r in rows) and spread(rows)
+                    and small_share(rows)):
                 warns.append({"check": "duplicates", "ids": ids,
                               "message": "templated, accepted (confident or "
                                          f"no-abstract discards): {msg}",
@@ -513,8 +527,14 @@ def check(out_rows, batch_rows, vocab, opts):
                     why = (f"{len(bad)} row(s) not confident off-topic or "
                            "no-abstract discards")
                 else:
-                    bad, why = ids, ("one confidence on (nearly) every row, "
-                                     "as a defaulted batch types it")
+                    bad, causes = ids, []
+                    if not spread(rows):
+                        causes.append("one confidence on (nearly) every row, "
+                                      "as a defaulted batch types it")
+                    if not small_share(rows):
+                        causes.append(f"mostly one template: {len(rows)} of "
+                                      f"{len(out_rows)} rows of the batch")
+                    why = "; ".join(causes)
                 fail("duplicates", f"{msg}; {why}", ids, templated=True,
                      unaccepted=bad, **profile(rows))
             else:
@@ -558,7 +578,7 @@ def check(out_rows, batch_rows, vocab, opts):
             # most of its rows are
             if (2 * sum(templated(x) for x in keys[k:j]) >= j - k
                     and all(accepted(r) for r in run_rows)
-                    and spread(run_rows)):
+                    and spread(run_rows) and small_share(run_rows)):
                 warns.append({"check": "runs", "ids": ids,
                               "message": f"templated, accepted: {msg}",
                               **profile(run_rows)})
@@ -748,6 +768,12 @@ def parse_args(argv):
                    help="an accepted templated group needs two confidence "
                         "values or more, the commonest on at most this share "
                         "of its rows (0.9)")
+    p.add_argument("--template-max-batch-share", type=float, default=0.5,
+                   help="an accepted templated group may cover at most this "
+                        "share of a batch (0.5); above it the batch fails as "
+                        "mostly one template")
+    p.add_argument("--template-share-min-rows", type=int, default=20,
+                   help="batch size from which the share limit applies (20)")
     p.add_argument("--max-run", type=int, default=5,
                    help="longest allowed run of near-identical rows (5)")
     p.add_argument("--run-similarity", type=float, default=0.9,

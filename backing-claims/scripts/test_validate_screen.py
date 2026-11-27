@@ -1190,3 +1190,61 @@ def test_one_confidence_fails_whatever_the_mode_share_flag(tmp_path):
     rc, rep, _ = run(*write(tmp_path, recs, rows),
                      "--template-max-mode-share", "1.0")
     assert rc == 1 and checks(rep) == ["duplicates"]
+
+
+# ---- share limit: a batch that is mostly one template (lead, 2026-11-27) ----
+
+def share_sheet(n_tpl, n_all):
+    """n_tpl templated confident discards (0.90/0.95 alternating) in a batch
+    of n_all; the other rows keep their own reasons."""
+    recs = batch(n_all)
+    for i, r in enumerate(recs):
+        r["title"] = f"{WORDS[i % 26]} {WORDS[(i + 9) % 26]} {WORDS[(i + 17) % 26]} {i} in practice"
+    rows = good_rows(recs)
+    for i, (r, rec) in enumerate(zip(rows[:n_tpl], recs)):
+        r[1:6] = ["discard", "off-topic-false-hit", "off-question", "-",
+                  "0.95" if i % 2 else "0.90"]
+        r[6] = f"Unrelated to the question; subject is {rec['title']}"
+    for i, r in enumerate(rows[n_tpl:]):
+        r[5] = f"{0.5 + (i % 25) / 50:.2f}"
+    return recs, rows
+
+
+def test_template_share_boundary_50_51(tmp_path):
+    recs, rows = share_sheet(50, 100)
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "100")
+    assert rc == 0, [f["message"][:120] for f in rep["failures"]]
+    recs, rows = share_sheet(51, 100)
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "100")
+    assert rc == 1 and checks(rep) == ["duplicates"]
+    assert "mostly one template" in messages(rep)
+
+
+def test_template_share_flag(tmp_path):
+    recs, rows = share_sheet(60, 100)
+    o, b = write(tmp_path, recs, rows)
+    assert run(o, b, "--max-run", "100")[0] == 1
+    rc, rep, _ = run(o, b, "--max-run", "100", "--template-max-batch-share", "0.6")
+    assert rc == 0, rep["failures"]
+
+
+def test_template_share_needs_20_rows(tmp_path):
+    recs, rows = share_sheet(15, 19)
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "100")
+    assert rc == 0, rep["failures"]
+    recs, rows = share_sheet(16, 20)
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "100")
+    assert rc == 1 and "mostly one template" in messages(rep)
+
+
+def test_templated_run_over_half_the_batch_fails(tmp_path):
+    """Near-identical templated reasons (no two the same, so no duplicate
+    group) on 12 consecutive rows of a 20-row batch: mostly one template."""
+    recs, rows = share_sheet(12, 20)
+    for i, (r, rec) in enumerate(zip(rows[:12], recs)):
+        r[6] = (f"Unrelated to the question of fabricated references; subject "
+                f"is {rec['title']}; case {WORDS[i]}")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["runs"]
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--template-max-batch-share", "0.6")
+    assert rc == 0, rep["failures"]
