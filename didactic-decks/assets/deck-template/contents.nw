@@ -38,7 +38,7 @@ chunk: a short lead-in sentence comes first.
   \begin{example}[A program that greets]\label{ex:greeting}
     The program prints one line:
 <<[[example.py]]>>=
-print("Hej!")
+print("Hello!")
 @
     and running it looks like this:
     \runpython[showcommand, chdir]{examples/example.py}

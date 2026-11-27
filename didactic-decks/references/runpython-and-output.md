@@ -120,6 +120,11 @@ Make this the rule."; on *Operatoröverlagring* v13: "Add directly to
 ⟨tester för Fraction⟩. Make this the default behaviour, unless there is a
 compelling reason for adding this indirection."
 
+The example below is from a Swedish deck. Chunk names follow the deck's
+language (`<<test functions for X>>` and `<<run tests for X>>` in an
+English deck); file names are English in a new deck of any language
+(`test-runs.nw` for the file called `testkorningar.nw` below).
+
 1. In `contents.nw`, two buckets per class. `<<testfunktioner för X>>`
    collects the `def test_…():` definitions, each appended right after
    the part it tests; `<<kör tester för X>>` collects only the calls and

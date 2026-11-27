@@ -366,11 +366,11 @@ claim; fix the premise, not the pointer's wording.
 
 ## Floats in the appendices
 
-Bilaga A's question table is declared right after the paragraph whose
+Appendix A's question table is declared right after the paragraph whose
 `\Cref` names it; declared at the chapter's end it prints two pages after
 its reference (author: "Why is this table here at the end when it's
 referenced at the first page?"). The same holds for every table and
-figure in `sokprotokoll.tex`.
+figure in `search-appendices.tex` (`sokprotokoll.tex` in an older deck).
 
 ## Known harmless
 

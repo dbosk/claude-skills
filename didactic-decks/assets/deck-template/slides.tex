@@ -8,7 +8,9 @@
 %
 % PROJECT: a Swedish-only deck sets main=swedish and english,swedish
 % (no capitalise) in this file and in notes.tex, and deletes the -sv
-% drivers.  An English-only deck deletes the -sv drivers.
+% drivers.  An English-only deck deletes the -sv drivers and drops
+% swedish here, in notes.tex and in babel's options in preamble.tex.
+% Another language: README.md, "Two layouts".
 \PassOptionsToPackage{main=british}{babel}
 \PassOptionsToPackage{swedish,english,capitalise}{cleveref}
 \input{slides-body.tex}

@@ -39,11 +39,11 @@ Quotations, program strings, command output, option names and a
 product's own terms keep their spelling: a dictionary entry quoted with
 *organizations*, a GitHub *organization*, CSS `color`, `--color=auto`.
 
-The preamble loads `babel` with `british` as the main language, which
-babel takes from the last option: `[swedish,english,british]` (the
-template's `[british,english,swedish]` is a Swedish deck's); the quotation
-marks come from `\enquote` (csquotes; `latex-writing`), single on the
-outside in British style. Never type quotation marks by hand.
+`babel`'s main language is `british`: in a deck from the current template
+the edition driver passes `main=british`; in an older deck babel takes it
+from the last option, `[swedish,english,british]`. The quotation marks
+come from `\enquote` (csquotes; `latex-writing`), single on the outside
+in British style. Never type quotation marks by hand.
 
 ## Terms and code in prose
 
@@ -164,12 +164,16 @@ practice writes its own sentence, the same in every chapter.
   `\AtBeginDocument` hook, for references to numbered program lines,
   capitalised by hand since `capitalise` does not reach names set there
   (the template's preamble does this with `\ensv`).
-- **The abstract's parts**: *Overview*, *Learning objectives*,
-  *Prerequisites*, optionally *Reading*.
+- **The abstract's parts**: *Overview*, *Learning objectives* (lead-in
+  "After this module, the student should be able to:"), *Prerequisites*,
+  optionally *Reading*.
 - **Section headings in the appendices**: Method, Results, Discussion and
-  limitations, Conclusion, Further work, Hits bearing on the claim.
-  `assets/deck-template/sokprotokoll.tex` is Swedish: translate its
-  method chapter for an English deck.
+  limitations, Conclusion, Further work, Hits bearing on the claim; query
+  labels S (supporting query) and C (counter-query). The template's
+  `assets/deck-template/search-appendices.tex` is written in English, so
+  an English deck keeps its headings, its method chapter and its table
+  caption.
+- **The hit-list table**: `scholar sessions export … -f table --lang en`.
 
 ## Bilingual decks
 

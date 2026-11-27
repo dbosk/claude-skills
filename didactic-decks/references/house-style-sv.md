@@ -124,5 +124,20 @@ sentence in every chapter.
   `appendix` → "bilaga", `enumi` → "rad", `footnote` → "fotnot" in an
   `\AtBeginDocument` hook; the template's preamble already does, through
   `\ensv` (`bilingual.md`, "Reference names").
+- **The abstract's parts**: *Översikt*, *Lärandemål* (lead-in "Efter
+  denna modul ska studenten kunna:"), *Förkunskaper*, optionally
+  *Läsning*. The template's `abstract.tex` is English: translate its
+  `% PROJECT:` lines.
 - **Section headings in the appendices**: Metod, Resultat, Diskussion och
   begränsningar, Slutsats, Fortsatt arbete, Träffar som rör påståendet.
+  The method chapter (Appendix A): Att kontrollera ett påstående; Gör
+  påståendet till en fråga; Välj rätt sorts källa; Sök så att du kan ha
+  fel; Läs i fulltext, och skriv ner hur; Dra slutsatsen --- med
+  förbehåll; En anmärkning om språkmodeller. The template's
+  `search-appendices.tex` is English: translate its `% PROJECT:` lines
+  with these.
+- **The query table's caption**: "Sökfrågor och antal träffar per
+  databas, DATE, verktyget \texttt{scholar}. S = stödfråga, M =
+  motfråga. Databaser: OpenAlex (OA; inte
+  \foreignlanguage{english}{open access}), …"; the query labels are S and
+  M. The hit-list table: `scholar sessions export … -f table --lang sv`.

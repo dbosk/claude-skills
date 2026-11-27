@@ -89,9 +89,9 @@ for a margin or float problem.
 | `slides-sv.tex`, `notes-sv.tex` | yes | a bilingual deck's Swedish edition drivers (`references/bilingual.md`) |
 | `preamble.tex` | yes | shared by both drivers |
 | `abstract.tex` | yes | overview, learning objectives, prerequisites |
-| `sokprotokoll.tex` | yes | method appendix plus one chapter per backed claim |
+| `search-appendices.tex` | yes | method appendix plus one chapter per backed claim (`sokprotokoll.tex` in a deck made before 2026-11-27) |
 | `ltnotes.bib` | yes | sources, each with a provenance block |
-| `litteratursokning/*.tex` | yes | generated hit-list tables, `\input` by the appendices |
+| `literature-search/*.tex` | yes | generated hit-list tables, `\input` by the appendices (`litteratursokning/` in a deck made before 2026-11-27) |
 | `Makefile`, `.gitignore`, `figs/` | yes | |
 | `notes.pdf`, `slides.pdf`, `latexmkrc`, `ltxobj/` (and `-sv`) | **no** | build outputs |
 
@@ -122,8 +122,19 @@ cp -r ~/.claude/skills/didactic-decks/assets/deck-template <module>/slides
 `AUTHOR`, `INSTITUTE`, the module name in the learning-objective labels,
 the makefiles path) and the placeholder files it carries so that it
 builds as it is (`ltnotes.bib`, `figs/example.png`,
-`litteratursokning/claim-full.tex`). Lines marked `% PROJECT:` are
+`literature-search/claim-full.tex`). Lines marked `% PROJECT:` are
 language- or project-specific.
+
+**The deck's language is chosen, not inherited.** The template's
+headings, captions, example payload and file names are English; a deck
+in English keeps them, a deck in another language translates the
+`% PROJECT:` lines from that language's house style
+(`references/house-style-sv.md` has the Swedish ones) and deletes the
+edition drivers it does not need (the template README, "Two layouts").
+File names stay English whatever the language. The deck's prose,
+`\ltnote`s, chunk names and example data are written in the deck's
+language from the first line (a bilingual deck: `references/bilingual.md`):
+never carry another deck's language over by copying from it.
 
 When converting an existing deck, keep the old `contents.tex` only as a
 reading copy until `contents.nw` reproduces it, then delete it and add it
@@ -149,7 +160,7 @@ presentation.
    empirical claim to back two-sidedly. An appendix sentence saying the
    deck makes no claims that needed a search is itself a claim, and is
    tested the same way.
-6. `sokprotokoll.tex`: the method appendix, then one chapter per backed
+6. `search-appendices.tex`: the method appendix, then one chapter per backed
    claim, each opening with the project's `\chapterprecis` sentence, its
    title the question it answers, and its conclusion answering that
    question in its first sentence.
@@ -166,8 +177,10 @@ Each line points at the reference that explains it.
 - A chunk replaces every `\inputminted` line range, is named after the file
   it tangles to, and sits at its point of presentation. `chunk-authoring.md`
 - Frames holding a chunk or any minted output are `[fragile]`. `chunk-authoring.md`
-- A class file's tests are named test functions in `<<testfunktioner
-  för X>>`, called from `tests()` via `<<kör tester för X>>`; the output
+- A class file's tests are named test functions in `<<test functions
+  for X>>`, called from `tests()` via `<<run tests for X>>` (named in
+  the deck's language: `<<testfunktioner för X>>` and `<<kör tester för
+  X>>` in a Swedish deck); the output
   beside a test comes from running just that function. `runpython-and-output.md`
 - Avoid `\frametitle`: a frame is titled by its block (`example`,
   `exercise`, `solution`, `definition`, `block`, …) with the title as the

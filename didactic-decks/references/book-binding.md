@@ -130,8 +130,11 @@ running head).
 
 Each queued chapter is a `refsection` named after the deck, opening with
 one sentence pointing back to `\cref{book:<deck>}`, its
-`\localtableofcontents*`, then `sokprotokoll.tex` inside an environment
-that shifts the headings one level down, locally:
+`\localtableofcontents*`, then the deck's appendices file
+(`search-appendices.tex`, or `sokprotokoll.tex` in a deck made before
+2026-11-27: test with `\IfFileExists` when the book holds decks of both
+kinds) inside an environment that shifts the headings one level down,
+locally:
 
 - `subappendices` with `\renewcommand{\setthesection}{\Alph{section}}` and
   `\crefalias{section}{appendix}`, so the sections are lettered A, B, …
@@ -198,6 +201,8 @@ the deck, so the standalone build and the book agree:
   decks share (`sec:...`, `tab:...`). `restatable` names define macros
   and must be unique too. `check_labels.py` reads the `\deck` list, scans
   each deck's `abstract.tex`, woven `contents.tex` and `sokprotokoll.tex`
+  (its `SOURCES` list; a book with decks from the current template adds
+  `search-appendices.tex` there)
   for `\label`, `restatable` names and noweb `\sublabel`s, and fails on a
   name defined in two decks (LaTeX itself only warns).
 - **Bib keys**: the book merges the decks' `ltnotes.bib` with bibtool

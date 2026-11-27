@@ -72,9 +72,10 @@ NOTANGLEFLAGS.hs=
 
 The PDFs depend on `${SRC}` and `${EXAMPLES}`, so recaps and hit lists are
 always fresh. `SRC` includes `preamble.tex`, `abstract.tex`,
-`contents.tex`, `sokprotokoll.tex`, `ltnotes.bib` and
-`$(wildcard litteratursokning/*-full.tex)` — a regenerated hit-list table
-must trigger a rebuild even when no `.tex` source changed.
+`contents.tex`, `search-appendices.tex`, `ltnotes.bib` and
+`$(wildcard literature-search/*-full.tex)` (`sokprotokoll.tex` and
+`litteratursokning/` in a deck made before 2026-11-27) — a regenerated
+hit-list table must trigger a rebuild even when no `.tex` source changed.
 
 ## Running a build
 

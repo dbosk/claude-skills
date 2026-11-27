@@ -2,7 +2,7 @@
 
 Contents: [Files](#files) · [slides.tex](#slidestex) · [notes.tex](#notestex) ·
 [preamble.tex](#preambletex) · [abstract.tex](#abstracttex) ·
-[sokprotokoll.tex](#sokprotokolltex-the-search-appendices) ·
+[search-appendices.tex](#search-appendicestex-the-search-appendices) ·
 [ltnotes.bib](#ltnotesbib)
 
 ## Files
@@ -20,9 +20,9 @@ One deck directory builds two PDFs from one source.
 | `slides-sv.tex`, `notes-sv.tex` | yes | current template, bilingual deck: the Swedish edition's drivers |
 | `preamble.tex` | yes | shared by both drivers |
 | `abstract.tex` | yes | overview, learning objectives, prerequisites |
-| `sokprotokoll.tex` | yes | the appendices: method + one chapter per backed claim |
+| `search-appendices.tex` | yes | the appendices: method + one chapter per backed claim |
 | `ltnotes.bib` | yes | sources, each with a provenance block |
-| `litteratursokning/*.tex` | yes | generated hit-list tables, `\input` by the appendices |
+| `literature-search/*.tex` | yes | generated hit-list tables, `\input` by the appendices |
 | `figs/` | yes | figures the deck includes |
 | `Makefile` | yes | see `build-and-gotchas.md` |
 | `notes.pdf`, `slides.pdf` | **no** | symlinks into `ltxobj/` (`-sv` ones into `ltxobj-sv/`) |
@@ -37,6 +37,12 @@ call `slides.tex` and `notes.tex`; a bilingual deck adds `slides-sv.tex`
 and `notes-sv.tex` (`bilingual.md`). A deck made before has thick
 drivers, `slides.tex` and `notes.tex` holding the whole document, and
 keeps working as it is.
+
+**File names are English in every deck**, whatever its language. A deck
+made before 2026-11-27 calls the appendices `sokprotokoll.tex` and the
+hit-list directory `litteratursokning/`; it keeps those names (renaming
+means changing its `Makefile`, `notes.tex` or `notes-body.tex`, and every
+`\input` of a hit list), and `scripts/build_deck.sh` reads both.
 
 `.gitignore` must list the PDFs, `contents.tex`, `examples/`, `latexmkrc`
 and PythonTeX's `*.pytxcode`, `pythontex-files-*`, and didactic's
@@ -143,7 +149,7 @@ Body order: `\maketitle`, the `abstract` environment wrapping
 ```latex
 \appendix
 \crefalias{chapter}{appendix}
-\input{sokprotokoll.tex}
+\input{search-appendices.tex}
 \printbibliography
 ```
 
@@ -181,8 +187,9 @@ Requirements beyond the ordinary packages:
   `swedish,english,capitalise` for English); a deck made before has
   `\usepackage[swedish]{cleveref}` here, which stays right for it. Fix the
   names memoir and babel disagree about in an `\AtBeginDocument` hook
-  registered after cleveref's own, so yours wins (`appendix` → bilaga,
-  `enumi` → rad, `footnote` → fotnot); the template writes them as
+  registered after cleveref's own, so yours wins (in Swedish `appendix`
+  → bilaga, `enumi` → rad, `footnote` → fotnot; in English `enumi` →
+  Line); the template writes them as
   `\ensv{Appendix}{bilaga}` and so on, stamped, so they fit either
   edition (`bilingual.md`, "Reference names").
 - The `lo` environment for learning objectives:
@@ -201,23 +208,31 @@ Requirements beyond the ordinary packages:
 
 ## abstract.tex
 
-Three parts, marked with `\emph`, not `\section`:
+Three parts, marked with `\emph`, not `\section`, their headings in the
+deck's language (the house style lists them: English *Overview*,
+*Learning objectives*, *Prerequisites*; Swedish *Översikt*, *Lärandemål*,
+*Förkunskaper*):
 
-1. **Översikt** — one paragraph: what question the deck opens with, what
+1. **Overview** — one paragraph: what question the deck opens with, what
    it takes the student through, where it stops.
-2. **Lärandemål** — one `restatable` `lo` environment per objective,
-   labelled `<Module>LO<Aspect>` so the notes can restate the objective
-   where the prose meets it (`\ModuleLOFirst`). Objectives say what the
-   student can do, in plain words, without restating the mechanism. Keep
-   the course's own outcome codes in a LaTeX comment, not in the text.
-3. **Förkunskaper** — what the student should have met first, named by
+2. **Learning objectives** — one `restatable` `lo` environment per
+   objective, labelled `<Module>LO<Aspect>` so the notes can restate the
+   objective where the prose meets it (`\ModuleLOFirst`). Objectives say
+   what the student can do, in plain words, without restating the
+   mechanism. Keep the course's own outcome codes in a LaTeX comment, not
+   in the text.
+3. **Prerequisites** — what the student should have met first, named by
    deck title, never by week or lecture number.
 
-An optional **Läsning** part points at supporting material.
+An optional **Reading** part points at supporting material.
 
-## sokprotokoll.tex: the search appendices
+## search-appendices.tex: the search appendices
 
-Bilaga A is the method, written for the students: turn the claim into a
+(`sokprotokoll.tex` in a deck made before 2026-11-27.) The section names
+below are English; the house style of the deck's language gives them in
+that language.
+
+Appendix A is the method, written for the students: turn the claim into a
 question, choose the right kind of source, search so you can be wrong, read
 in full text and record how, draw the conclusion with its reservations.
 It opens by listing the deck's claims that cannot be checked at the
@@ -231,23 +246,24 @@ Then **one chapter per backed claim**, in this shape:
 3. An opening paragraph: where the claim is made, what exactly is claimed
    (often two claims, establishment and origin), the question, and a road
    map of the sections.
-4. `\section{Metod}` — date, which databases answered and which refused,
+4. `\section{Method}` — date, which databases answered and which refused,
    what the supporting and counter queries look for, then the query table
    (S-rows and M-rows, hits per database), then screening counts and how
    many sources were read in full text.
-5. `\section{Resultat}` — what the sources say, supporting and qualifying
+5. `\section{Results}` — what the sources say, supporting and qualifying
    alike, with quotes.
-6. `\section{Diskussion och begränsningar}`.
-7. `\section{Slutsats}` — the **first sentence** answers the chapter's
+6. `\section{Discussion and limitations}`.
+7. `\section{Conclusion}` — the **first sentence** answers the chapter's
    question.
-8. `\section{Fortsatt arbete}` — what this search left undone and what the
+8. `\section{Further work}` — what this search left undone and what the
    field would have to study for a surer answer.
-9. `\section{Träffar som rör påståendet}` with `\input` of the generated
-   hit list from `litteratursokning/`.
+9. `\section{Hits bearing on the claim}` with `\input` of the generated
+   hit list from `literature-search/`.
 
 A claim already backed in another deck is not searched again: cite the same
 source, copy its provenance block, add `% FOUND-VIA (here): backed in
-<deck>, bilaga <X>`, and point at it in prose. `\cref` cannot cross
+<deck>, Appendix <X>` (in the bibliography's language), and point at it
+in prose. `\cref` cannot cross
 documents, so the pointer names the other deck by title.
 
 ## ltnotes.bib
