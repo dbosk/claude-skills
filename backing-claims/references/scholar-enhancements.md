@@ -163,8 +163,8 @@ an older install):
 
 ## Delivered November 2026, later rounds (PRs #261–#354)
 
-Merged 2026-11-20 to 2026-11-27 (PRs #261–#354; installed via pipx from
-main at 9329fb4 on 2026-11-27; `scholar prov check --help` failing is the tell of
+Merged 2026-11-20 to 2026-11-27 (PRs #261–#358; installed via pipx from
+main at a35ad03 on 2026-11-27; `scholar prov check --help` failing is the tell of
 an older install). The screening procedure these serve is
 `agent-screening.md`, with `scripts/validate_screen.py`.
 
@@ -209,7 +209,8 @@ an older install). The screening procedure these serve is
 | [#345](https://github.com/dbosk/scholarcli/issues/345) | Download into the PDF cache without a viewer, one row per source (source, cache path, `OK` or `ERROR: …`, text path); `--text` writes the text beside the PDF; replaces the skill's `fetch_pdf.py` | `scholar pdf fetch [SOURCE ...] [--text] [-f tsv\|json]` |
 | [#346](https://github.com/dbosk/scholarcli/issues/346) | Check a `.bib`'s provenance blocks: a block per entry, required fields, placeholders, a field given twice, blocks without an entry, the header key; `--quotes` against the full texts scholar has cached (never downloading); `--metadata` title, surnames and year against Crossref (no DataCite); replaces the skill's `check_metadata.py` and the cache part of `check_provenance.py` | `scholar prov check FILE.bib... [--quotes] [--metadata] [--allow-unbacked] [-f table\|json]` |
 | [#347](https://github.com/dbosk/scholarcli/issues/347) | A whole sheet decided in one run, one verdict per row, for an agent, a classifier or a human; with `--sheet --strict` missing, repeated and extra rows are refused; a human's reason is stored (`human_reason`) | `sessions decide S --verdicts-file F [--sheet B.tsv] [--strict]`; `decide --source human --reason/--reasons-file` |
-| [#344](https://github.com/dbosk/scholarcli/issues/344) | The documentation's build check accepts references that alternate between two states, with a warning | `make -C doc check` |
+| [#344](https://github.com/dbosk/scholarcli/issues/344) | The documentation's build check accepts references that cycle through up to eight states, with a warning | `make -C doc check` |
+| [#349](https://github.com/dbosk/scholarcli/issues/349) (part A) | One procedure for every screener, data and commands: a batch id stored for a human's and a relayed classifier's decisions as for an agent's; decisions counted per source by reason (in words, tags only, none; a theme or motivation tag is a reason); `check-batches` reads a human's reasons; `reconcile` warns when a fold drops a human's reason | `sessions show` ("Reasons of the decisions: …"), `sessions check-batches S` |
 
 Behaviour changes to know: `scholar pdf quote` exits 1 with "Download
 failed" when no PDF could be had (it printed "No candidate passages

@@ -674,7 +674,11 @@ one that fits its verdict. With `--sheet`, the file answers the whole
 sheet: `--strict` refuses missing rows, rows given twice and rows not on
 the sheet. A human's line without a reason on an unreviewed agent or LLM
 decision confirms it (the machine's reason stays); with a reason, the
-human's is stored too (`human_reason`).
+human's is stored too (`human_reason`). A `# batch: ID` line is stored
+with the decisions of every source, and `sessions check-batches` lists
+those batches. `sessions show` counts the reasons per source ("Reasons of
+the decisions: human (3): 1 in words, 1 tags only, 1 without a reason"):
+a theme or motivation tag is a reason, a category alone is not.
 To redo a flawed machine screen in place, `sessions reset S --source agent
 --dry-run` (then without `--dry-run`) sets those decisions back to pending,
 keeping their history; human and reviewed decisions are refused. A relayed classifier verdict
