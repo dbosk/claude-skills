@@ -51,7 +51,10 @@ English edition lines), and the `Makefile`'s `TEX_OUTDIR` line
   loads babel with both languages and cleveref with none. `british` or
   `english` gives the English edition, `swedish` the Swedish one.
 - **One output directory per edition** (`notes-sv.pdf slides-sv.pdf:
-  TEX_OUTDIR=ltxobj-sv` in the `Makefile`). PythonTeX's `.stdout` files
+  export TEX_OUTDIR=ltxobj-sv` in the `Makefile`; without `export`, the
+  make that latexmk calls for `ltxobj-sv/notes-sv.pytxmcr` has no rule
+  for it, PythonTeX never runs for the `-sv` jobs and their transcripts
+  are empty). PythonTeX's `.stdout` files
   do not say which job wrote them: in a shared directory a job that
   latexmk rebuilds without a PythonTeX run prints the other edition's
   transcripts, with exit 0 and no warning (`python3 hello-sv.py` in the
@@ -95,7 +98,7 @@ A deck made before the current template has thick `slides.tex` and
    (`\usepackage{cleveref}`: the drivers pass it), and take the
    `\crefname` block with its stamps from the template's preamble.
 4. In the `Makefile`, take the template's `PDFS` lines, the body
-   prerequisites, the `TEX_OUTDIR=ltxobj-sv` line and the `clean` lines;
+   prerequisites, the `export TEX_OUTDIR=ltxobj-sv` line and the `clean` lines;
    in `.gitignore`, add `notes-sv.pdf`, `slides-sv.pdf` and `ltxobj-sv/`.
 5. Write the titles as `\ensv`, the prose in `onlyin` pairs, then build
    from clean and stamp each pair once both sides are written.

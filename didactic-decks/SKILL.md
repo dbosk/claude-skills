@@ -289,7 +289,8 @@ for the `##### all done` marker.
 | Notes show old output after a chunk changed | `rm -f ltxobj/*.pytx* ltxobj/*.fdb_latexmk ltxobj/didactic_output_*.txt; touch contents.nw` (the same for `ltxobj-sv/` in a bilingual deck; before didactic v2.18.1 the transcripts were `didactic_output_*.txt` in the deck directory) |
 | Transcripts gone after an incremental build (`check_transcripts.py` fails) | the same clean rebuild |
 | Notes transcripts belong to the wrong example | a `\pause` in a `\runpython` frame; split it |
-| One edition prints the other's transcripts | the editions share an output directory: `notes-sv.pdf slides-sv.pdf: TEX_OUTDIR=ltxobj-sv` in the `Makefile`, then rebuild from clean |
+| One edition prints the other's transcripts | the editions share an output directory: `notes-sv.pdf slides-sv.pdf: export TEX_OUTDIR=ltxobj-sv` in the `Makefile`, then rebuild from clean |
+| The `-sv` jobs' transcripts are empty, `make` has "No rule to make target 'ltxobj-sv/…pytxmcr'" | the same line lacks `export` |
 | "Nothing to do", nothing rebuilds | `rm ltxobj/notes.fdb_latexmk` |
 | `<MINTED>` in the notes, stray `notes.pytxmcr` beside the sources | PythonTeX ran from the deck directory; delete the strays and `ltxobj/notes.*`, rebuild |
 | Build hangs immediately | `rm -rf ltxobj/_minted` |

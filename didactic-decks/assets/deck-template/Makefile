@@ -70,7 +70,11 @@ slides.pdf slides-sv.pdf: slides-body.tex
 # rerunning PythonTeX prints the other edition's transcripts, without an
 # error.  So each edition has its own output directory; the two jobs of
 # one edition share it, as the two jobs of a single-language deck do.
-notes-sv.pdf slides-sv.pdf: TEX_OUTDIR=ltxobj-sv
+# Exported, because latexmk -use-make asks a new make for
+# ltxobj-sv/X.pytxmcr and .bbl; without the variable in its environment
+# that make knows only ltxobj/ rules, and PythonTeX never runs for the
+# -sv jobs (empty transcripts, exit 0).
+notes-sv.pdf slides-sv.pdf: export TEX_OUTDIR=ltxobj-sv
 
 ${PDFS}: ${SRC} ${EXAMPLES}
 
