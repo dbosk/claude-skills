@@ -373,7 +373,7 @@ repository can follow. `references/appendix-guide.md` is the authority
   low-confidence and every qualifying row; have the author review a
   seeded `scholar llm sample` and report its disagreement rate in the
   method (appendix guide, "Who screened"); then `scholar sessions export <session> -f table
-  --bearing-only --lang sv --label … --track … --theme TAG=NAME -o <base>`
+  --bearing-only --lang <en|sv: the document's language> --label … --track … --theme TAG=NAME -o <base>`
   (older scholar: `scripts/session_table.py --csv <export.csv>`). A
   discarded row never counts as evidence; the caption counts both sides.
 
@@ -483,7 +483,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy) and a place for future ideas | `shipped`, `PR`, `gh issue`, `future ideas` |
 | `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, known studies, the check by meaning, what to do about a missed study; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `must return`, `search by meaning`, `missed`, `Query table`, `session_table` |
 | `references/agent-screening.md` + `scripts/validate_screen.py` | AI agents screening a session through `sessions decide --source agent --reasons-file`: enrich first, batches of ≤100, the brief (no defaults, no shared reasons), one writer, rule 3 for records without an abstract, look-ups, blind second screen, adjudication, spot check, borderline band, who-read-what in the Method; the validator every batch must pass before it is written (ids, vocabulary, duplicate reasons, flat confidence, runs, placeholders, quote check) | `--source agent`, `--reasons-file`, `defaulted`, `shared reason`, `blind`, `borderline`, `validate_screen` |
-| `scripts/session_table.py` | Fallback for `scholar sessions export -f table`: classified session CSV → the same auditable `longtable` (`--bearing-only`, `--lang sv|en`, `--theme`) | `--csv`, `--label`, `--theme` |
+| `scripts/session_table.py` | Fallback for `scholar sessions export -f table`: classified session CSV → the same auditable `longtable` (`--bearing-only`, `--lang sv|en`: pass the document's language, the default is `sv`; `--theme`) | `--csv`, `--label`, `--theme` |
 
 ## Workflow checklist
 

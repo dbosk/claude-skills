@@ -49,11 +49,14 @@ records, gets both right.
 Fallback for a scholar without `sessions export -f table`; the rules
 above follow that command.
 
-Example:
-  session_table.py --csv litteratursokning/dry-principle.csv \
-      --label sok-dry --track "DRY-principen" --lang sv \
-      --theme clones-faults="klonfel vid inkonsekvent ändring" \
-      -o litteratursokning/dry-principle-full.tex
+Pass --lang with the document's language (en or sv): the default is sv,
+kept so that older calls without it print as before.
+
+Example (an English document):
+  session_table.py --csv literature-search/dry-principle.csv \
+      --label search-dry --track "The DRY principle" --lang en \
+      --theme clones-faults="clone faults after inconsistent changes" \
+      -o literature-search/dry-principle-full.tex
 """
 import argparse
 import csv
@@ -354,7 +357,8 @@ def main():
     ap.add_argument("--csv", required=True, help="session CSV from `scholar sessions export`")
     ap.add_argument("--label", required=True, help="LaTeX label suffix: \\label{tab:<label>}")
     ap.add_argument("--track", default="", help="free text for the caption, e.g. 'sökspår 1'")
-    ap.add_argument("--lang", choices=sorted(STRINGS), default="sv")
+    ap.add_argument("--lang", choices=sorted(STRINGS), default="sv",
+                    help="the document's language (default: sv)")
     ap.add_argument("--theme", action="append", default=[],
                     metavar="TAG=TEXT", help="readable reason for a cited source's theme tag")
     ap.add_argument("--bearing-only", action="store_true",

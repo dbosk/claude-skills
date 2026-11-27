@@ -30,9 +30,10 @@ was better violated.
 Run it over the finished text (prose, slides, learning objectives,
 summaries), not only over the sentences you planned to cite:
 
-1. Grep for imperatives and modals — Swedish *ska, bör, måste, följ, använd,
-   undvik, alltid, aldrig*; English *should, must, always, never, use,
-   avoid, follow* — and for *because / eftersom / därför att / så att*.
+1. Grep for imperatives and modals in the text's language — English
+   *should, must, always, never, use, avoid, follow*; Swedish *ska, bör,
+   måste, följ, använd, undvik, alltid, aldrig* — and for *because, so
+   that* (*eftersom, därför att, så att*).
 2. For each hit, write the benefit it asserts as one sentence with scope and
    strength ("consistent style makes code measurably easier for a novice
    reader to understand").

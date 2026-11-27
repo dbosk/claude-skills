@@ -6,6 +6,16 @@ judge the claim and to redo the search must be **in the compiled text**.
 Everything only the author needs — file paths, session exports, bib
 provenance fields — goes into **source comments**, never into the PDF.
 
+The appendix is written in the document's language: its headings,
+captions and the hit-list table (`--lang`) follow the text around it.
+Many quoted examples below come from Swedish course decks, where the
+author's review comments were made; they illustrate the rule, not the
+language. The templates are English. A didactic deck's house style
+gives the headings and the caption per language (`didactic-decks`,
+`references/house-style-sv.md` and `house-style-en.md`). File and
+directory names are English in a new document (`literature-search/`;
+older decks keep `litteratursokning/`).
+
 ## One chapter per backed claim, each a mini-paper
 
 1. **Intro** — point (`\cref`) to the main-text passage that makes the
@@ -182,7 +192,7 @@ is part of the claim, not an afterthought.
   ```latex
   % Author's note (verification and reproduction):
   %   scholar session : dry-principle
-  %   exports         : litteratursokning/dry-principle.{csv,bib,tex}
+  %   exports         : literature-search/dry-principle.{csv,bib,tex}
   %   searched        : 2026-09-02; providers openalex dblp wos scopus ieee
   %                     (s2: key rejected, HTTP 403 -- absent; dblp:
   %                     failed, anti-bot page, every query)
@@ -193,12 +203,13 @@ is part of the claim, not an afterthought.
   %   sample          : scholar llm sample dry-principle --discarded -n 50
   %                     --seed 20260902; --report: 3 of 50 changed
   %   hit-list table  : scholar sessions export dry-principle -f table
-  %                     --bearing-only --lang sv --label sok-dry
-  %                     --track "DRY-principen" --theme clones-faults="..." ...
-  %                     -o litteratursokning/dry-principle-full
+  %                     --bearing-only --lang en --label search-dry
+  %                     --track "The DRY principle"
+  %                     --theme clones-faults="..." ...
+  %                     -o literature-search/dry-principle-full
   %   provenance      : ltnotes.bib, keys HuntThomas1999 ThomasHunt2019
   %                     Juergens2009Clones ... (CLAIM/FOUND-VIA/QUOTE/VERIFIED)
-  \input{litteratursokning/dry-principle-full}
+  \input{literature-search/dry-principle-full}
   ```
 
   The compiled text may say, once, in the general method chapter, that
@@ -221,7 +232,7 @@ appendices), so we can keep that part").
 
 ### The method names its sources
 
-A Metod section that says the sources come from an earlier review ("hämtade
+A method section that says the sources come from an earlier review ("hämtade
 ur en systematisk genomgång … som kursens lärare gjort") cites that review
 (`\parencite{<key>}` with its own provenance block), or the appendix's whole
 method rests on a work the reader cannot reach (the author's "Ref to that
@@ -701,10 +712,11 @@ or reviewed (cookbook, "Notes and sessions"). Then generate the table with
 scholar:
 
 ```bash
-scholar sessions export dry-principle -f table --bearing-only --lang sv \
-  --label sok-dry --track "DRY-principen" \
-  --theme dry-origin="principens ursprung" --theme clones-faults="klonfel" \
-  -o litteratursokning/dry-principle-full        # writes …-full.tex
+scholar sessions export dry-principle -f table --bearing-only --lang en \
+  --label search-dry --track "The DRY principle" \
+  --theme dry-origin="origin of the principle" \
+  --theme clones-faults="clone faults" \
+  -o literature-search/dry-principle-full        # writes …-full.tex
 ```
 
 Cited = a kept row decided or confirmed by a human (source `human`,
@@ -783,33 +795,34 @@ not open access)", "Web of Science (WoS)". No session name.
 % Author's note (verification and reproduction): see the block above the
 % hit-list \input at the end of the chapter.
 \begin{table}[tbp]
-  \begin{sidecaption}{Sökfrågor och antal träffar per databas,
-    2026-09-02, verktyget \texttt{scholar}.  S = stödfråga, M = motfråga,
-    K = känt dokument.  Databaser: OpenAlex (OA; inte
-    \foreignlanguage{english}{open access}), DBLP, IEEE Xplore (IEEE),
-    Web of Science (WoS), Scopus.  Sökningarna har ingen övre gräns:
-    talen är alla träffar.  \enquote{--} betyder att sökningen
-    misslyckades: DBLP svarade på varje fråga med en sida som stoppar
-    automatiserade klienter i stället för med data, så DBLP kunde inte
-    genomsökas.  Web of Science fick nyckelorden som
-    \texttt{TS=(\dots)}, Scopus som \texttt{TITLE-ABS-KEY(\dots)},
-    OpenAlex och IEEE som boolesk fritext.}[tab:dry-queries]
+  \begin{sidecaption}{Queries and hits per database, 2026-09-02, the
+    tool \texttt{scholar}.  S = supporting query, C = counter-query,
+    K = known document.  Databases: OpenAlex (OA; not open access), DBLP,
+    IEEE Xplore (IEEE), Web of Science (WoS), Scopus.  The searches have
+    no upper limit: the numbers are all hits.  \enquote{--} means that
+    the search failed: DBLP answered every query with a page that stops
+    automated clients instead of with data, so DBLP could not be
+    searched.  Web of Science received the keywords as
+    \texttt{TS=(\dots)}, Scopus as \texttt{TITLE-ABS-KEY(\dots)},
+    OpenAlex and IEEE as Boolean free text.}[tab:dry-queries]
     \centering\footnotesize
     \begin{tabular}{@{}lp{0.5\linewidth}rrrrr@{}}
       \toprule
-      & Nyckelord & OA & DBLP & IEEE & WoS & Scopus \\
+      & Keywords & OA & DBLP & IEEE & WoS & Scopus \\
       \midrule
       S1 & \enquote{code clones} inconsistent changes faults & 212 & -- & 14 & 2 & 4 \\
       … \\
-      M1 & \enquote{code clones} (beneficial, harmless eller \enquote{considered harmful}) & 388 & -- & 61 & 19 & 31 \\
+      C1 & \enquote{code clones} (beneficial, harmless or \enquote{considered harmful}) & 388 & -- & 61 & 19 & 31 \\
       \bottomrule
     \end{tabular}
   \end{sidecaption}
 \end{table}
 ```
 
-Prefix support queries S, counter queries M (motsökning) or C, known-item
-retrievals K, and refer to them by label in the prose. A failed cell gets a
+Prefix support queries S, counter queries C (M, *motsökning*, in a
+Swedish document), known-item retrievals K, and refer to them by label
+in the prose. A Swedish caption is in `didactic-decks`,
+`references/house-style-sv.md`. A failed cell gets a
 mark the caption explains ("--" above), never 0; a cell answered only
 in part gets its lower bound and the same kind of explanation.
 
