@@ -16,6 +16,10 @@ This skill includes detailed references in `references/`:
 | `common-violations.md` | Generalization-before-example violations | `BAD`, `GOOD`, violation types |
 | `latex-examples.md` | Side-by-side contrast, semantic environments | `\textbytext`, `\ltnote`, Swedish |
 
+Many examples here come from Swedish course decks and are kept as they
+were reviewed; they illustrate the rule, not the language. Write the
+material, and the analysis, in the language of the document at hand.
+
 ## Core Theoretical Principles
 
 ### The Object of Learning
@@ -252,8 +256,9 @@ must hold from the *first* case — the first example performs exactly the task
 the last one does, or there is no invariant to generalize over. Three
 consequences:
 
-- **Each step asks how the new case relates to the previous one** ("Hur
-  förhåller sig detta till assembler?"). Without the relational question the
+- **Each step asks how the new case relates to the previous one** ("How
+  does this relate to assembly?"; in a Swedish deck "Hur förhåller sig
+  detta till assembler?"). Without the relational question the
   sequence is a list, and the learner experiences succession, not variation.
 - **Each case carries its own motivation in the body**, where it appears —
   why this language exists, what is special about this editor. A motivation
@@ -421,14 +426,19 @@ Capture generalizations in semantic environments AFTER examples:
 
 ## Language Consistency
 
-**CRITICAL**: When documenting variation theory in notes (e.g., `\ltnote`), match the document's instructional language.
+**CRITICAL**: When documenting variation theory in notes (e.g., `\ltnote`)
+or in a design appendix, write in the document's language, never in the
+language of an earlier document or of these examples.
 
-**Swedish terminology:**
-- "Variation Pattern" → "Variationsmönster"
-- "Contrast" → "Kontrast"
-- "What varies" → "Vad som varierar"
-- "What remains invariant" → "Vad som hålls invariant"
-- "Critical aspects" → "Kritiska aspekter"
+| English | Swedish |
+|---|---|
+| Learning objective | Lärandemål |
+| Relevant learning objectives | Relevanta lärandemål |
+| Critical aspects | Kritiska aspekter |
+| Variation pattern | Variationsmönster |
+| Contrast, generalisation, fusion | Kontrast, generalisering, fusion |
+| What varies | Vad som varierar |
+| What stays invariant | Vad som hålls invariant |
 
 ## When Applying This Skill
 

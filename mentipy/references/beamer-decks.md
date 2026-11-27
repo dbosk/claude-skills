@@ -25,9 +25,9 @@ mentipy_common = {
     "environment": "",                # the exercise is written by hand
     "show_url": False,                # no URL in the notes
     "layout": "auto",                 # QR columns on slides, flat in notes
-    "locale": "sv",                   # labels and web pages
+    "locale": "en",                   # the deck's language: "en", "sv"
 }
-def fraga(helper, *args, **kwargs):
+def poll(helper, *args, **kwargs):
     return helper(*args, **{**mentipy_common, **kwargs})
 \end{pycode}
 \mode*
@@ -42,10 +42,13 @@ def fraga(helper, *args, **kwargs):
 - **`environment=""`:** the deck writes the `exercise` environment
   around the call, so titles and `\label`s survive.
 - **`locale`:** the deck's language, for the slide labels and for
-  the question's web pages. A deck with a string-replacing wrapper
-  (`translate`, `_pa_svenska`, `re.sub` on `Choose exactly one:`) must
-  replace it with `"locale": "sv"`: on 1.0 it misses most labels without
-  any error, and the web pages stay English.
+  the question's web pages: `"en"` or `"sv"`, never copied from another
+  deck. A Swedish deck with a string-replacing wrapper (`translate`,
+  `_pa_svenska`, `re.sub` on `Choose exactly one:`) must replace it with
+  `"locale": "sv"`: on 1.0 it misses most labels without any error, and
+  the web pages stay English.
+- **The helper's name** is the deck's choice; the decks this pattern
+  comes from, which are Swedish, call it `fraga`.
 
 ## A question
 
@@ -55,7 +58,7 @@ def fraga(helper, *args, **kwargs):
     \label{ex:hello-run}
     <<the program, shown on the slide>>
     \begin{pycode}
-print(fraga(
+print(poll(
     mc,
     "What does hello.py print?",
     ["Only an error", "The first line, then an error", "All three lines"],
@@ -87,7 +90,7 @@ print(fraga(
 A `pycode` inside a frame is safe only if the frame has no overlays.
 To keep the overlays, register the question at top level, right before
 the frame and in `\mode<all>`, with
-`write_snippet("hello-run", fraga(mc, ...), directory="mentipy-obj")`.
+`write_snippet("hello-run", poll(mc, ...), directory="mentipy-obj")`.
 The `directory` defaults to the config's `qr_dir`, not to the deck's
 `qr_dir=`, so pass it. Then put `\mentipyinput{hello-run}` inside the
 exercise.

@@ -364,11 +364,12 @@ short name, which older versions ignored, now takes effect.
   through `\mentipyqrcaption` instead.
 - **Language.** Mentipy ships English and Swedish for the slide
   labels and the web pages.
-  - A deck sets its language once, with `"locale": "sv"` in the
-    shared keywords. The helper records it with the question, so the
-    server shows that question's pages in it.
+  - A deck sets its language once, with `"locale"` in the shared
+    keywords set to the deck's own language (`"en"` or `"sv"`). The
+    helper records it with the question, so the server shows that
+    question's pages in it.
   - Otherwise set `locale`
-    (`mentipy config locale --set sv`). `serve`/`present
+    (`mentipy config locale --set sv` for Swedish). `serve`/`present
     --locale` overrides both for one run, for every question.
   - A changed locale reaches the slides only when PythonTeX reruns,
     which is always with the deck Makefile's `--rerun=always`.

@@ -11,6 +11,10 @@ This skill applies the pedagogical principle of engaging learners' thinking **be
 
 **Ask students to think, predict, or attempt solutions BEFORE providing the answer or explanation.**
 
+Many quoted prompts below come from Swedish course decks and the
+author's reviews of them; each is glossed in English where it states
+the rule. Write the prompts in the language of the material at hand.
+
 This creates powerful learning through:
 - **Double contrast**: Students contrast known approaches with new problems, then contrast their thinking with expert knowledge
 - **Active engagement**: Learning happens through attempting, not just receiving
@@ -40,7 +44,7 @@ Try-first prompts serve a dual purpose:
 And the rule for the question itself (NCOL p. 91, on the physics-exam task whose aspects "all are pointed out in the question"):
 > "[T]he questions should not point out the relevant aspects of the problem to be solved, as this is exactly what the students are supposed to find out (discern)."
 
-(Pages 13, 89 and 91 verified against the printed book, 2026-09-06; cite them as `\parencite[s.~13 och 89]{Marton2015}` or with p. 91 when the prompt-design rule is the point.)
+(Pages 13, 89 and 91 verified against the printed book, 2026-09-06; cite them in the document's language, `\parencite[13 and 89]{Marton2015}` in English or `\parencite[s.~13 och 89]{Marton2015}` in Swedish, or with p. 91 when the prompt-design rule is the point.)
 
 **Use try-first prompts to diagnose**:
 - Which critical aspects students already discern
@@ -62,16 +66,18 @@ And the rule for the question itself (NCOL p. 91, on the physics-exam task whose
 - Which forces are relevant
 - That "engine pushes forward" alone is wrong
 
-**The reveal hides in three more places**: the example's *title* ("Ett program
-med ett stavfel" names the bug --- write "Ett program med ett fel"), the *lead-in*,
-and the program's own *payload*. A program printing "Den här raden hinner köras."
-narrates the answer before the student predicts it; print "Välkommen!" and let
-them discern what ran. Keep the question open --- "Vad skriver programmet ut?", not
-"Vad är felet?" --- so the critical aspect can surface in the answers without being
-pointed at. See `references/patterns.md`, "The payload must not narrate the answer".
+**The reveal hides in three more places**: the example's *title* ("A program
+with a typo" names the bug --- write "A program with an error"; Swedish "Ett
+program med ett stavfel" / "… med ett fel"), the *lead-in*, and the program's
+own *payload*. A program printing "This line gets to run." ("Den här raden
+hinner köras.") narrates the answer before the student predicts it; print
+"Welcome!" and let them discern what ran. Keep the question open --- "What
+does the program print?" ("Vad skriver programmet ut?"), not "What is the
+error?" ("Vad är felet?") --- so the critical aspect can surface in the
+answers without being pointed at. See `references/patterns.md`, "The payload must not narrate the answer".
 
 **Predict the output only to test a misconception (author, 2026-10-29).**
-A predict-the-output exercise ("Vad skriver programmet ut?") hands the
+A predict-the-output exercise ("What does the program print?") hands the
 student the program, so the student only reads it. Use one when the
 prediction is meant to expose a particular misconception, and name that
 misconception in its `\ltnote`. Otherwise the exercise has the student
@@ -79,7 +85,9 @@ write the program, applying what they already know to find out something
 new ("Skriv en funktion som …", "Undersök det i Python, med `vars` och
 `dir`"); it says what to find out and which tools to use, not the
 algorithm or the name of the answer, and the program that would have
-been given becomes the worked answer after the attempt. The author's ink
+been given becomes the worked answer after the attempt ("Write a
+function that …", "Find out in Python, with `vars` and `dir`" are the
+English forms). The author's ink
 beside such an exercise: "We don't want exercises like this unless it's
 for testing a particular misconception. Here we have a learning objective
 that they should be able to apply previous knowledge to discover new
@@ -95,8 +103,9 @@ name the very contrast the exercise asks the student to find — "the names
 make the discernment for the students". Name such programs neutrally
 (`greet1.py`, `greet2.py`; `return1.py`, `return2.py`) and let the
 `\ltnote` carry the rationale. And a contrast pair is *one* exercise
-holding both programs ("Vad skriver vart och ett av dem ut?"), never two
-consecutive exercises ("Vad skriver programmet ut?" / "Och det här?"):
+holding both programs ("What does each of them print?"), never two
+consecutive exercises ("What does the program print?" / "And this
+one?"):
 "we don't want to make the discernment for the student — merge into one
 exercise, since we want to compare them". The answer frame showing both
 outputs follows as before; the lead-in does not say what differs.
@@ -117,7 +126,7 @@ them crashes before the other runs, or lacks a definition the other has).
 Teacher's paradox: a predict-first question must be answerable from what
 has been shown. Hide the critical aspect, never a premise. A premise may
 sit on an earlier slide of the same section when the stem points at it
-("klassen Account från förra bilden"). What is never allowed is an
+("the class Account from the previous slide"). What is never allowed is an
 option, right or wrong, that rests on something shown nowhere before the
 question: a default parameter value, a base class's methods or a
 `__str__` revealed only in the answer or never, or a chunk defined later.
@@ -136,22 +145,22 @@ discern is
 
 1. **exercise** — a program or case to predict, whose lead-in presupposes
    nothing the definition would introduce and reveals nothing of the
-   answer ("Programmets två utskriftsrader ser nästan lika ut. Skriv ner
-   vad var och en av dem skriver ut."), not ("Lägg märke till att 5 och
-   "5" inte är samma sak: vad skriver programmet ut?");
+   answer ("The program's two print lines look almost the same. Write
+   down what each of them prints."), not ("Note that 5 and "5" are not
+   the same thing: what does the program print?");
 2. **output** — the real run, in the same example environment;
 3. **explanation** — what varied and what that reveals;
 4. **definition** — last, naming what the student has now met.
 
-A behavioural claim that stands only in prose ("ett anrop ovanför
-definitionen ger NameError", "en funktion utan return lämnar None") is
+A behavioural claim that stands only in prose ("a call above the
+definition gives NameError", "a function without return leaves None") is
 tell-only: give it the same exercise-then-run pair as everything else, and
 move the explaining sentence after the run (author, 2026-09-15: "Another
 exercise + example showing that!").
 
 Reordering an existing section usually breaks one paragraph: the lead-in
-that referred forward to the definition ("de två sista exemplen i
-definitionen") must be rewritten as the try-first prompt, not moved. Record
+that referred forward to the definition ("the last two examples in the
+definition") must be rewritten as the try-first prompt, not moved. Record
 the ordering decision in an `\ltnote` citing NCOL pp. 13, 89 and 91 (course
 author's request, 2026-09-06).
 
@@ -205,10 +214,10 @@ Use different prompt types to engage students before providing explanations:
 1. **Prediction Prompts**: "What do you think will happen if...?"
 2. **Design/Solution Prompts**: "How would you...?" or "How could you implement...?"
 3. **Conceptual Definition Prompts**: "What is...? Try to formulate your own definition before..."
-4. **Reasoning Prompts**: "Why do you think...?" or "Varför tror du...?"
-5. **Comparison Prompts**: "Jämför..." or "Which differences do you see...?"
-6. **Reflection Prompts**: "Reflektera över..." or "What advantages/disadvantages do you see...?"
-7. **Experimentation Prompts**: "Prova!" or "Write a program that..."
+4. **Reasoning Prompts**: "Why do you think...?"
+5. **Comparison Prompts**: "Compare..." or "Which differences do you see...?"
+6. **Reflection Prompts**: "Reflect on..." or "What advantages/disadvantages do you see...?"
+7. **Experimentation Prompts**: "Try it!" or "Write a program that..."
 
 **For detailed implementation guidance, examples, and LaTeX/Beamer templates, see `references/patterns.md`.**
 
@@ -397,8 +406,9 @@ anti-pattern and article-prose guidance.
 - Make critical aspects visible through the contrast
 - Say in the prose what a run has just exposed, especially a limitation
   of the tool being presented: after `"-5".isdigit()` and
-  `"1.75".isdigit()` print `False`, write "men vi ser här att det kan
-  vara svårt att testa rätt" (author, 2026-09-22) instead of leaving the
+  `"1.75".isdigit()` print `False`, write "but we see here that it can
+  be hard to test this right" (author, 2026-09-22, in Swedish: "men vi
+  ser här att det kan vara svårt att testa rätt") instead of leaving the
   reader to draw the conclusion
 
 **Never**:
@@ -431,7 +441,7 @@ This approach creates specific variation patterns:
 ## Key Principles Summary
 
 1. **Always ask before telling** - Engage prediction/attempt before explanation
-2. **Make thinking explicit** - Use phrases like "tänk igenom innan du fortsätter"
+2. **Make thinking explicit** - Use phrases like "think it through before you read on" ("tänk igenom innan du fortsätter")
 3. **Provide genuine answers** - Never leave prompts unresolved
 4. **Highlight the contrast** - Explicitly compare prediction with reality
 5. **Build on prior knowledge** - Ask questions students can partially answer

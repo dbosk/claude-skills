@@ -93,23 +93,26 @@ general rule"). `\ltnote` prints only in the article, so the beamer
 to an unnumbered environment still prints `??`, so check the build.
 
 **A variation-pattern note names every side it contrasts.** A note built
-on "Vad som varierar" / "Vad som hålls invariant" `\cref`s, in its first
+on "What varies" / "What stays invariant" (Swedish "Vad som varierar" /
+"Vad som hålls invariant") `\cref`s, in its first
 lines, the exercises, examples **and solutions** it contrasts, not only
 one side — and the solutions themselves need a `\label` to be reachable,
 since `solution` is otherwise unnumbered (`chunk-authoring.md`, "cref
 traps") (author, repeating an earlier comment, 2026-09-29: "What is this
 about? \cref to examples and exercises.").
 
-**Notes in the author's voice are Swedish prose, not quotes.** A review
-comment that motivated a design decision is paraphrased in the note's own
-language, without a date stamp in parentheses; do not paste the author's
-English review words into a published teacher edition (author,
-2026-09-28: "Paraphrase in Swedish").
+**Notes in the author's voice are prose in the document's language, not
+quotes.** A review comment that motivated a design decision is
+paraphrased in the note's own language, without a date stamp in
+parentheses; do not paste the author's review words into a published
+teacher edition (author, 2026-09-28, of a Swedish deck reviewed in
+English: "Paraphrase in Swedish").
 
 **Give the reason, not the revision history.** A note states why the
-material is as it is, not how it got there: no "i den tidigare
-versionen", "stod förr", "är struken/tillagd", "den gamla övningens …" —
-that history is in Git. Mention an earlier design only when the contrast
+material is as it is, not how it got there: no "in the earlier
+version", "used to say", "has been removed/added", "the old exercise's
+…" (Swedish "i den tidigare versionen", "stod förr", "är
+struken/tillagd") — that history is in Git. Mention an earlier design only when the contrast
 is itself a point for the teacher (e.g. it failed in class in a way worth
 knowing), and then state that point, not the edit (author, 2026-09-28:
 "only give the reasons without the history, we can find the history in
@@ -308,7 +311,7 @@ Use `restatable` environment for learning objectives that can be referenced thro
 
 ```latex
 \begin{restatable}{lo}{FilesLOPersistence}\label{FilesLOPersistence}%
-  Förklara skillnaden mellan primärminne och sekundärminne.
+  explain the difference between primary and secondary memory.
 \end{restatable}
 ```
 
@@ -322,12 +325,12 @@ Use `restatable` environment for learning objectives that can be referenced thro
 **Method 1: `\cref{}`** (Recommended for detailed notes):
 ```latex
 \ltnote{%
-  Relevanta lärandemål:
+  Relevant learning objectives:
   \cref{FilesLOPersistence}
 
-  \textbf{Kritiska aspekter för} \cref{FilesLOPersistence}:
+  \textbf{Critical aspects of} \cref{FilesLOPersistence}:
   \begin{itemize}
-    \item \textbf{Persistens}: Data överlever avstängning
+    \item \textbf{Persistence}: data survives a power-off
   \end{itemize}
 }
 ```
@@ -335,12 +338,16 @@ Use `restatable` environment for learning objectives that can be referenced thro
 **Method 2: Starred commands** (Compact):
 ```latex
 \ltnote{%
-  Relevanta lärandemål:
+  Relevant learning objectives:
   \FilesLOPersistence*
 
-  \textbf{Kontrast}: Typ av minne (primär vs sekundär).
+  \textbf{Contrast}: kind of memory (primary vs secondary).
 }
 ```
+
+The labels follow the document's language (Swedish: "Relevanta
+lärandemål", "Kritiska aspekter för", "Kontrast"; the
+`variation-theory` skill, "Language Consistency", has the table).
 
 **CRITICAL**: LO commands cannot be inside `\begin{itemize}` or other list environments.
 
@@ -372,18 +379,18 @@ Variation patterns must be tied to specific learning objectives:
 
 ```latex
 \ltnote{%
-  Relevanta lärandemål:
+  Relevant learning objectives:
   \cref{FilesLOPersistence}
 
-  \textbf{Variationsmönster}: Kontrast
+  \textbf{Variation pattern}: contrast
 
-  \textbf{Vad som varierar}: Typ av minne (primär vs sekundär)
-  \textbf{Vad som hålls invariant}: Behovet att lagra data
+  \textbf{What varies}: the kind of memory (primary vs secondary)
+  \textbf{What stays invariant}: the need to store the data
 
-  \textbf{Kritiska aspekter för} \cref{FilesLOPersistence}:
+  \textbf{Critical aspects of} \cref{FilesLOPersistence}:
   \begin{itemize}
-    \item \textbf{Persistens}: Studenten måste urskilja att filer
-      löser problemet med datapersistens.
+    \item \textbf{Persistence}: the student must discern that files
+      solve the problem of keeping data.
   \end{itemize}
 }
 ```
@@ -462,9 +469,9 @@ Document how material creates patterns of variation:
 
 ```latex
 \ltnote{%
-  \textbf{Mönster}: Generalisering
-  \textbf{Varierar}: Programmeringsspråk (Python vs Java)
-  \textbf{Invariant}: Algoritmisk princip
+  \textbf{Pattern}: generalisation
+  \textbf{Varies}: programming language (Python vs Java)
+  \textbf{Invariant}: the algorithmic principle
 }
 ```
 
