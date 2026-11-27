@@ -66,7 +66,9 @@ order, and write each one down before the next:
    sentence, a definition, one case: at most a fact to remember), or
    missing. Write this analysis down for the teacher, including the
    aspects that are only told and why that was accepted; in a didactic
-   deck it is the design appendix, `design.tex` (`didactic-decks`).
+   deck it is the design appendix, `design.tex` (`didactic-decks`),
+   where the analysis is body text, since the teaching design is that
+   appendix's subject ("Where the variation analysis goes", below).
 5. **Only then write the material**, with an `\ltnote` beside each
    activity that names its objective, the aspect and the pattern
    (`didactic-notes`).
