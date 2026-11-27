@@ -48,6 +48,16 @@ When you have labels followed by explanations, definitions, or descriptions, use
 - **Passes/Fails examples**: `\item[Passes] Correct implementation...`
 - **Feature descriptions**: `\item[Auto-save] Automatically saves every 5 minutes`
 
+### Long labels: a sentence is a `\paragraph`, not an `\item[...]`
+
+A `description` label is set as one box that LaTeX cannot break, so a
+label longer than the line runs past the margin (a 100-character label
+in memoir: `Overfull \hbox (92pt too wide)`, tested 2026-11-27). Keep
+labels to a few words. When each entry is headed by a whole sentence (a
+claim, a critical aspect, a requirement stated in full), use run-in
+`\paragraph{...}` headings instead: they break like prose. To refer to
+one such entry with `\cref`, label the enclosing (sub)section.
+
 ### Exception: Pedagogical Meta-Commentary
 
 Do not use a visible `description` list for instructor-facing pedagogical

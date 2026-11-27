@@ -105,7 +105,10 @@ didactic package's `remark`, `summary` and `solution` are unnumbered by design,
 and `\cref` to a label inside one renders `??` (the `\label` picks up whatever
 counter was last stepped, or none). Refer to such a block in prose by what it
 says, and reserve `\cref` for the numbered types (`example`, `exercise`,
-`definition`, figures, tables, sections).
+`definition`, figures, tables, sections). When the reference must be a
+`\cref`, put the `\label` on the (sub)section that holds the block and
+refer to that (tested 2026-11-27: `\cref` to a label in a `remark` printed
+`??`, to the enclosing `\subsection` "section 1.1.1").
 
 **A dual beamer/article build prints the wrong word on slides.** An environment
 that is a numbered theorem in the article is a beamer *block* in the slides, and
