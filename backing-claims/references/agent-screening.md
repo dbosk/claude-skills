@@ -172,18 +172,24 @@ failure, when every row in it is either a discard with category
 adjacent-subtopic or off-topic-false-hit and confidence 0.9 or more
 (`--template-accept-conf`), or a no-abstract discard of that kind
 whose record has no abstract (`--template-accept-exclusion`, default
-`no-abstract`; a `no_abstract: true` field counts too). A templated row
-with lower confidence, a bearing category or a keep fails, and the
-failure lists those rows (`unaccepted` in `--json`) for re-screening.
+`no-abstract`; a `no_abstract: true` field counts too), **and** the
+group's confidences vary: two values or more, the commonest on at most
+90% of its rows (`--template-max-mode-share`). A templated row with
+lower confidence, a bearing category or a keep fails, and so does a
+group with one confidence throughout; the failure lists the rows to
+re-screen (`unaccepted` in `--json`).
 The rule exists for batches already screened: the review samples of
 this project's screens found almost no misses among confident
 off-topic discards (book chapters: 3 of 258 of the model's discards;
 B and D's high-confidence strata: 0 of 50 and 0 of 33). New briefs still
-require every reason to say why (section 4, rules 3 and 5). The rule
-trusts the screener's own confidence, so a batch defaulted to one
-template at 0.9 passes with warnings only: read every WARN line (it
-gives the share of the batch) and re-screen a batch that is mostly one
-template.
+require every reason to say why (section 4, rules 3 and 5). The spread
+condition is there because a defaulted batch types one confidence on
+every row, so a threshold on the screener's own confidence vouches for
+nothing: in this project's batches every templated group of the book
+chapters (38 groups, 5 to 86 rows) held a single confidence value,
+while 19 of the 21 no-abstract groups of B and D held two to seven,
+the commonest on at most 86% of the rows. Read every WARN line too: it
+gives the group's share of the batch.
 
 **Which check runs where.** The validator runs on each screener batch
 of about 100 rows, before the writer, with a low threshold (more than 3

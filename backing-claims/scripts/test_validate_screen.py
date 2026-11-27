@@ -841,15 +841,19 @@ def test_scholar_call_that_cannot_start_is_a_failure(tmp_path):
 # ---- proportionate rule for templated groups (author, 2026-11-20) ----
 
 def templated_sheet(n=5, verdict="discard", cat="off-topic-false-hit",
-                    excl="off-question", conf="0.90", empty_abstract=False):
+                    excl="off-question", conf="0.90", empty_abstract=False,
+                    spread=True):
+    """n templated rows at confidence `conf`; with `spread`, every other row
+    is 0.05 surer (capped at 1), as a screener who read each row varies."""
     recs = batch(n + 1)
     for i, r in enumerate(recs):
-        r["title"] = f"{WORDS[i]} {WORDS[i + 9]} {WORDS[i + 17]} in practice"
+        r["title"] = f"{WORDS[i % 26]} {WORDS[(i + 9) % 26]} {WORDS[(i + 17) % 26]} {i} in practice"
         if empty_abstract and i < n:
             r["abstract"] = ""
     rows = good_rows(recs)
-    for r, rec in zip(rows[:n], recs):
-        r[1], r[2], r[3], r[5] = verdict, cat, excl, conf
+    for i, (r, rec) in enumerate(zip(rows[:n], recs)):
+        c = float(conf) + (0.05 if spread and i % 2 else 0)
+        r[1], r[2], r[3], r[5] = verdict, cat, excl, f"{min(c, 1.0):.2f}"
         r[4] = "-"
         r[6] = (f"no abstract; title: {rec['title']}" if empty_abstract
                 else f"Unrelated to the question; subject is {rec['title']}")
@@ -1131,3 +1135,58 @@ def test_jsonl_output_with_batch_line(tmp_path):
     o.write_text("# batch: x-001\n" + o.read_text())
     rc, rep, err = run(o, b)
     assert rc == 0, (err, rep)
+
+
+
+# ---- a defaulted batch must fail: spread of confidence (lead, 2026-11-27) ----
+
+def test_reviewer_h1_fully_defaulted_batch_fails(tmp_path):
+    """30 rows: discard / off-topic / 0.90 / 'subject is <title>'."""
+    recs, rows = templated_sheet(n=30, conf="0.90", spread=False)
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and "duplicates" in checks(rep)
+    f = next(f for f in rep["failures"] if f["check"] == "duplicates")
+    assert "one confidence" in f["message"] and len(f["unaccepted"]) == 30
+
+
+def test_templated_group_mode_share_boundary(tmp_path):
+    def sheet(n_mode):
+        recs, rows = templated_sheet(n=n_mode + 1, conf="0.95", spread=False)
+        rows[0][5] = "0.90"
+        return recs, rows
+    recs, rows = sheet(9)                          # mode on 9 of 10 = 0.9
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "50")
+    assert rc == 0, rep["failures"]
+    recs, rows = sheet(10)                         # 10 of 11 = 0.91
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "50")
+    assert rc == 1 and checks(rep) == ["duplicates"]
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-run", "50",
+                     "--template-max-mode-share", "0.95")
+    assert rc == 0, rep["failures"]
+
+
+def test_flat_templated_run_fails(tmp_path):
+    recs, rows = templated_sheet(n=8, conf="0.95", spread=False)
+    rc, rep, _ = run(*write(tmp_path, recs, rows), "--max-dup", "20")
+    assert rc == 1 and checks(rep) == ["runs"]
+
+
+def test_no_abstract_group_needs_spread_too(tmp_path):
+    recs, rows = templated_sheet(excl="no-abstract", conf="0.60",
+                                 empty_abstract=True, spread=False)
+    assert run(*write(tmp_path, recs, rows))[0] == 1
+
+
+def test_hash_header_gives_a_clear_error(tmp_path):
+    recs = batch(3)
+    o, b = write(tmp_path, recs, good_rows(recs))
+    o.write_text("#" + o.read_text())
+    rc, _, err = run(o, b)
+    assert rc == 2 and "a header name starts with #" in err
+
+
+def test_one_confidence_fails_whatever_the_mode_share_flag(tmp_path):
+    recs, rows = templated_sheet(conf="0.95", spread=False)
+    rc, rep, _ = run(*write(tmp_path, recs, rows),
+                     "--template-max-mode-share", "1.0")
+    assert rc == 1 and checks(rep) == ["duplicates"]

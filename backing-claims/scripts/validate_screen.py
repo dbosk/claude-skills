@@ -33,8 +33,10 @@ Checks (a failure of any one exits 1):
                not a keep category) and either has confidence >=
                --template-accept-conf (0.9) or carries the exclusion
                --template-accept-exclusion (no-abstract) with an empty
-               abstract; a keep, a bearing category or a less sure row
-               fails
+               abstract, and the group's confidences vary (two values or
+               more, the commonest on at most --template-max-mode-share,
+               0.9, of its rows); a keep, a bearing category, a less sure
+               row or one confidence throughout fails
   flat-conf    in a batch of --flat-min-rows (20) or more, the most common
                confidence below --flat-ignore-above (0.9) on more than
                --flat-share (0.6) of the rows (plainly off-topic batches
@@ -219,8 +221,10 @@ def normalise_rows(rows, fields_needed, path):
     cmap = _canon(keys)
     missing = [f for f in fields_needed if f not in cmap]
     if missing:
+        hint = ("; a header name starts with # (write the header without it)"
+                if any(k.startswith("#") for k in keys) else "")
         raise UsageError(f"{path}: no column for {', '.join(missing)} "
-                         f"(found: {', '.join(sorted(keys))})")
+                         f"(found: {', '.join(sorted(keys))}){hint}")
     out = []
     for r in rows:
         o = {c: r.get(src) for c, src in cmap.items()}
@@ -449,6 +453,32 @@ def check(out_rows, batch_rows, vocab, opts):
         except (TypeError, ValueError):
             return False
 
+    # ... and only when the group's confidences vary.  A defaulted batch
+    # types one confidence on every row, so a confidence threshold alone
+    # vouches for nothing (review round 3: 30 rows at 0.90, one template,
+    # passed).  Measured 2026-11-27 on every templated group the threshold
+    # accepted: the 38 book-chapter groups (5-86 rows, 5-86% of their
+    # batch) each hold exactly one confidence value; of the 21 no-abstract
+    # groups of B and D ("no abstract; title: <title>", 4-29 rows, at most
+    # 10% of a batch), 19 hold 2-7 values with the mode on 30-86% of their
+    # rows and 2 hold one value; of B's 3 groups with an abstract, the
+    # 28-row "title <title> and abstract concern another field" (in its
+    # batch and in the merged file) holds one value, the other 4 values.
+    # A group therefore needs two values or more and the mode on at most
+    # --template-max-mode-share (0.9) of its rows: above every varied
+    # group measured (0.86), below the flat ones (1.0).
+    def spread(rows):
+        cf = []
+        for r in rows:
+            try:
+                cf.append(round(float(r.get("confidence")), 4))
+            except (TypeError, ValueError):
+                continue          # such a row is not accepted anyway
+        if len(set(cf)) < 2:
+            return False
+        mode = collections.Counter(cf).most_common(1)[0][1]
+        return mode / len(cf) <= opts.template_max_mode_share
+
     def templated(key):
         return "<title>" in key.split() or "<id>" in key.split()
 
@@ -459,7 +489,10 @@ def check(out_rows, batch_rows, vocab, opts):
                 cf.append(round(float(r.get("confidence")), 4))
             except (TypeError, ValueError):
                 pass
+        mode = collections.Counter(cf).most_common(1)[0][1] if cf else 0
         return {"confidence": [min(cf), max(cf)] if cf else None,
+                "confidence_distinct": len(set(cf)),
+                "confidence_mode_share": round(mode / len(cf), 3) if cf else None,
                 "categories": dict(collections.Counter(
                     str(r.get("category") or "") for r in rows).most_common())}
 
@@ -469,15 +502,20 @@ def check(out_rows, batch_rows, vocab, opts):
             msg = (f"{len(rows)} rows ({len(titles)} distinct titles) share the "
                    f"reason {nr[:100]!r}")
             ids = [r.get("id") for r in rows]
-            if templated(nr) and all(accepted(r) for r in rows):
+            if templated(nr) and all(accepted(r) for r in rows) and spread(rows):
                 warns.append({"check": "duplicates", "ids": ids,
                               "message": "templated, accepted (confident or "
                                          f"no-abstract discards): {msg}",
                               **profile(rows)})
             elif templated(nr):
                 bad = [r.get("id") for r in rows if not accepted(r)]
-                fail("duplicates", f"{msg}; {len(bad)} row(s) not confident "
-                     "off-topic or no-abstract discards", ids, templated=True,
+                if bad:
+                    why = (f"{len(bad)} row(s) not confident off-topic or "
+                           "no-abstract discards")
+                else:
+                    bad, why = ids, ("one confidence on (nearly) every row, "
+                                     "as a defaulted batch types it")
+                fail("duplicates", f"{msg}; {why}", ids, templated=True,
                      unaccepted=bad, **profile(rows))
             else:
                 fail("duplicates", msg, ids, templated=False, **profile(rows))
@@ -519,7 +557,8 @@ def check(out_rows, batch_rows, vocab, opts):
             # below the share (book batch b042), counts as templated when
             # most of its rows are
             if (2 * sum(templated(x) for x in keys[k:j]) >= j - k
-                    and all(accepted(r) for r in run_rows)):
+                    and all(accepted(r) for r in run_rows)
+                    and spread(run_rows)):
                 warns.append({"check": "runs", "ids": ids,
                               "message": f"templated, accepted: {msg}",
                               **profile(run_rows)})
@@ -705,6 +744,10 @@ def parse_args(argv):
                    help="discards with this exclusion and an empty abstract "
                         "are accepted in a templated group at any confidence "
                         "(no-abstract; '' turns it off)")
+    p.add_argument("--template-max-mode-share", type=float, default=0.9,
+                   help="an accepted templated group needs two confidence "
+                        "values or more, the commonest on at most this share "
+                        "of its rows (0.9)")
     p.add_argument("--max-run", type=int, default=5,
                    help="longest allowed run of near-identical rows (5)")
     p.add_argument("--run-similarity", type=float, default=0.9,
