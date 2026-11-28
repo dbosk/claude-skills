@@ -169,6 +169,52 @@ done
 The `grep -v` strips the running head and foot, which appear on every
 slide; pass the deck's own author, institute and title.
 
+## Reading each box for what a reviewer will mark
+
+A page that renders well can still break rules that no script checks.
+Each of these came back as ink on one deck (2026-11-28), in several
+places each. Check every frame for all of them before the notes go to
+the author. When a review marks one of them, find the other places in
+the whole deck in the same round, also on pages the author has passed:
+a mark on one box is a mark on its kind.
+
+- **A box that states a finding, a number, an event or a quotation has
+  its source in the box.** Every `example`, `definition` and `remark`
+  that says what a study found, what happened or what somebody wrote
+  carries `\autocite` itself, whatever the prose after it cites
+  (`didactic-notes`, `references/footnotes-and-citations.md`).
+  `scripts/frames_without_source.py contents.nw` lists the frames that
+  quote, count or report and cite nothing; read each one. A box that
+  only sums up the boxes before it, or shows the deck's own program or
+  recording, needs none. A frame that overflows with references is
+  split into two frames.
+- **A table on a slide is no float, in the notes it is.** Sources in a
+  table go in its cells as `\only<presentation>{\autocite{key}}`, and
+  a quotation in a cell gets `\only<article>{... \parencite{key}}` in
+  the caption. A table shown before a vote takes no references when
+  their titles would give the answer away; say so in its `\ltnote`.
+- **A quotation in the prose has its own citation** when another source
+  was cited since its own was: the reader takes the nearest reference.
+- **The lead-in to an exercise does not answer it.** Read the sentences
+  before each `exercise` and `activity` as a student about to answer. A
+  lead-in that says what "the lecture is about", what "most people" do
+  or what was found has told the answer; it also tends to be a claim
+  without a source.
+- **What an activity showed comes right after that activity**, before
+  the next one: activity, recorded result, next activity, its result.
+- **A box title runs into a sentence, in the notes too.** `columns`, a
+  list, code or a figure directly after the title leaves the title
+  alone on its line in the notes: the lead-in sentence comes first, the
+  columns after it. A generic `block` always breaks after its title in
+  the notes; use the semantic environment that fits (`activity` for an
+  instruction to the room).
+- **Nothing that only makes sense in the room prints in the notes.** A
+  stand-in for a QR code or an address ("shown here at the lecture") is
+  defined empty outside beamer.
+- **An ellipsis in a quotation is ours or the source's.** Words we left
+  out are `\textelp{}`; an ellipsis the source itself prints stays as
+  it is. Check against the stored `QUOTE`.
+
 ## Margin notes
 
 Every margin footnote must print on the page that carries its marker:

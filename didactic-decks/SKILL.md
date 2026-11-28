@@ -404,7 +404,7 @@ pass read the output of another job's PythonTeX run that runs other
 code there (the other edition built into the same directory, or the
 slides' shifted instances), and reads the `-sv` jobs in `ltxobj-sv/`.
 
-**Four checks it does not run.** Do them yourself before calling a deck
+**Five checks it does not run.** Do them yourself before calling a deck
 reviewed:
 
 0. **Clipped and overflowing verbatim lines.** A long program or
@@ -432,6 +432,15 @@ reviewed:
 3. **Reading every slide and every notes page** — contact sheets with
    `pdftoppm -r 40` plus `montage`, then close reads of anything that
    looks wrong. No script replaces this.
+4. **Reading each box for what a reviewer will mark**: a source in
+   every box that states a finding or a quotation
+   (`scripts/frames_without_source.py contents.nw` lists the
+   candidates), no lead-in that answers its exercise, results right
+   after their activity, titles that run into a sentence, nothing
+   room-only in the notes. A mark on one box is a mark on its kind:
+   fix every other place in the same round.
+   `references/review-checklist.md`, "Reading each box for what a
+   reviewer will mark".
 
 `references/review-checklist.md` has every command in full, and the
 warnings that are known to be harmless.
