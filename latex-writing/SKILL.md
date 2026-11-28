@@ -436,7 +436,24 @@ the guideline states that \textcquote{key}{\textins*{o}ut-of-band authentication
 | words left out | `\textelp{}` | [...] |
 | words left out, then words added | `\textelp{and}` | [...] [and] |
 
-Check every embedded quotation for its first letter when reviewing. Where a
+A quotation is embedded whenever it is part of your sentence, whatever
+introduces it: `that`, a noun (`with the remark`), a semicolon, and also a
+comma (author's rule, 2026-11-28). Only a colon, or a quotation that is a
+sentence of its own, lets the capital stand:
+
+```latex
+% INCORRECT — a comma does not make the quotation a new sentence
+In Vakil's words, \enquote{It is all human, with no AI}.
+% CORRECT
+In Vakil's words, \enquote{\textins*{i}t is all human, with no AI}.
+He went on: \enquote{No human understands it yet.}
+```
+
+A capital that the word always has stays (a name, an acronym, `I`), and so
+does the capital of a quoted label or title (a button, a heading).
+
+Check every embedded quotation for its first letter when reviewing, against
+the source: the mark claims that the original had the other case. Where a
 mark would be clumsy, change your own sentence instead: end it with a colon
 and let the quotation stand as a sentence of its own.
 
@@ -739,7 +756,7 @@ Check for these common issues:
 - [ ] Manual cross-reference prefixes (`\S\ref`, `Section~\ref`, `Figure~\ref`) instead of `\cref`
 - [ ] Manual citation formatting instead of `\cite` commands
 - [ ] Manual quotes (`"..."`, `'...'`, `` `...` ``) instead of `\enquote{...}`
-- [ ] An embedded quotation that begins with a capital in mid-sentence, or was changed silently, instead of `\textins*{}`/`\textins{}`/`\textelp{}`
+- [ ] An embedded quotation that begins with a capital in mid-sentence (also after a comma; only a colon lets it stand), or was changed silently, instead of `\textins*{}`/`\textins{}`/`\textelp{}`
 - [ ] *Verbatim* source text written as `\enquote{...}` + a detached `\cite`/`\autocite` instead of `\textcquote`/`\blockcquote` (and, conversely, `\textcquote`/`\blockcquote` wrapping paraphrase that is not verbatim)
 - [ ] Images without `figure` environment
 - [ ] Code without proper formatting (listings/verbatim)
