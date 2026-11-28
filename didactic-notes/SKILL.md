@@ -31,7 +31,7 @@ This skill includes detailed references in `references/`:
 | `beamer-patterns.md` | Mode splits, overlays, verbose environments | `\mode<article>`, `uncoverenv`, `\textbytext` |
 | `semantic-environments.md` | Environment selection, generalizations | `definition`, `remark`, `example`, `block` |
 | `note-scope-and-visibility.md` | Note vs. prose (what students never see), where to anchor a note, the margin queue (no page breaks), no pre-announced `summary` | `\ltnoteoff`, `margin queue`, `sidecaption` |
-| `footnotes-and-citations.md` | Margin footnotes & verbose margin references in dual beamer/article builds; the fatal "Float(s) lost" from a citation inside a `<presentation>`-only frame and its `\only<presentation>` fix; mode-adaptive citation commands (`\autocite`, verbose style); a source on a slide as the full reference (`\footfullcite` in the frame) | `footnotesinmargin`, `Float(s) lost`, `\only<presentation>`, `\autocite`, `\footfullcite`, `style=verbose` |
+| `footnotes-and-citations.md` | Margin footnotes & verbose margin references in dual beamer/article builds; the fatal "Float(s) lost" from a citation inside a `<presentation>`-only frame and its `\only<presentation>` fix; mode-adaptive citation commands (`\autocite`, verbose style); a source on a slide (`\autocite` in the frame; `\footfullcite` where overlays would turn full into short on the same slide) | `footnotesinmargin`, `Float(s) lost`, `\only<presentation>`, `\autocite`, `\footfullcite`, `style=verbose` |
 
 **CRITICAL gotcha:** in a memoir article that also builds beamer slides, didactic
 puts footnotes (and `\autocite` verbose references) in the margin. Citations

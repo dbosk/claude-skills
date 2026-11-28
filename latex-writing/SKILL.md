@@ -697,13 +697,14 @@ in brief:
   above); article-only prose sits outside frames; don't let slide bullet
   lists duplicate adjacent article prose.
 - **Attribution travels with the claim, inside the frame.** A verbatim
-  quote or a finding shown on a slide must carry its source there, as the
-  full reference: `\footfullcite{key}` after the full stop. If the
-  attribution sits in the article-only prose after the frame, the slides
-  show the claim unattributed. In the frame it renders at the slide's
-  foot in beamer and as a margin footnote in the article: one command,
-  both jobs. Not `\footcite` or `\autocite` (short form on a later
-  slide), and not author and year only. Details: `didactic-notes`,
+  quote or a finding shown on a slide must carry its source there:
+  `\autocite{key}` inside the frame, the same command as in the prose.
+  If the attribution sits in the article-only prose after the frame, the
+  slides show the claim unattributed. In the frame it renders at the
+  slide's foot in beamer and as a margin footnote in the article: one
+  command, both jobs. Not author and year only. In a frame with
+  overlays a first citation turns from full to short between steps; use
+  `\footfullcite` there. Details: `didactic-notes`,
   `references/footnotes-and-citations.md`.
 - **Biber reruns** happen from the project root (`biber ltxobj/<jobname>`),
   never from inside the output directory.

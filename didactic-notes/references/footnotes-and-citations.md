@@ -105,9 +105,9 @@ For a shared beamer/article source, use citation commands that render
 **differently per mode** rather than hard-coding one form. `\autocite` is the key
 one: with didactic's memoir branch (`autocite=footnote`, `\SetCiteCommand{\autocite}`)
 it is a footnote citation — hence a margin footnote in the article — and a
-footnote at the slide's foot in beamer. That is right for prose **between**
-frames. For a source cited **inside** a frame, see the next section. Avoid
-`\footcite` (a footnote everywhere, and the short form on a repeat).
+footnote at the slide's foot in beamer. Use it between frames and inside
+them alike; the one exception, a frame with overlays, is the next section.
+Avoid `\footcite` (hard-codes a footnote everywhere).
 
 For **verbose references in the margin** (full bibliographic data as a margin
 footnote, à la the literate-programming book — full on first use, short on
@@ -143,48 +143,58 @@ Then drive citations with `\autocite`. Caveats:
   replacing all three with `\parencite` fixed it. The files deck's ltnotes
   use `\parencite` throughout for the same reason.)
 
-## A source on a slide: `\footfullcite`, the whole reference on the slide
+## A source on a slide: `\autocite` in the frame, and the overlay trap
 
-A claim on a slide carries its source on that slide, as the **full
-reference**, the same one the notes print in the margin (author's rule,
-2026-11-28: "We want to print the full reference there too, same as we
-would in the margin"). Not author and year, and no separate citation
-macro for slides. One command inside the frame serves both documents:
+A claim on a slide carries its source on that slide, cited with the same
+command as in the prose: `\autocite` inside the frame (author's rule,
+2026-11-28). The slide then prints the whole reference at its foot, the
+same one the notes print in the margin. Under `style=verbose` the first
+citation of a source is full and later ones are short, on slides as in
+the notes, and that is fine. Do not build an author-and-year macro for
+slides, and do not reach for `\footfullcite` by default.
 
 ```latex
 \begin{frame}
   \begin{example}[Where the least experienced gain most]
     \begin{itemize}
       \item In customer support the newest improved
-        most.\footfullcite{Brynjolfsson2025Generative}
+        most\autocite{Brynjolfsson2025Generative}.
       \item The same was found for writing and programming
-        tasks.\footfullcite{Noy2023Experimental,Cui2026Effects}
+        tasks\autocite{Noy2023Experimental,Cui2026Effects}.
     \end{itemize}
   \end{example}
 \end{frame}
 ```
 
-What each command prints under `style=verbose` (run in a beamer test
-document, 2026-11-28):
+`\autocite` moves its mark past the full stop that follows it, and
+several keys give one footnote each (marks `2,3`).
 
-| In a frame | First use | The same source on a later slide |
-|------------|-----------|----------------------------------|
-| `\footfullcite{key}` | full reference at the slide's foot | full reference again |
-| `\autocite{key}` | full reference at the slide's foot | short form only (author, title) |
+**The trap is a frame with overlays.** beamer typesets the frame once
+per step, and each step cites again. When the frame holds the *first*
+citation of a source, step 1 prints the full reference and every later
+step prints the short form: the reference changes on the same slide
+while the lecturer steps through it. Run in a beamer test document,
+2026-11-28:
 
-So `\autocite` leaves a later slide with a reference nobody can look up;
-`\footfullcite` does not. In the notes `\footfullcite` is a margin
-footnote like any other, and it counts as the first citation: an
-`\autocite` of the same source in the prose after the frame prints the
-short form with its link. Several keys in one `\footfullcite` give one
-footnote.
+| In a frame with `\pause` | Step 1 | Steps 2, 3, … |
+|--------------------------|--------|----------------|
+| `\autocite`, first citation of the source | full | **short** |
+| `\autocite`, source already cited on an earlier slide | short | short |
+| `\footfullcite` | full | full |
 
-Four things to get right:
+So in a frame with overlays, cite a source that has not been cited
+before with `\footfullcite{key}`. It prints the full reference on every
+step, counts as the first citation (a later `\autocite` is short), and
+is a margin footnote in the notes. It does not move its mark: write
+`most.\footfullcite{key}`, never `most\footfullcite{key}.`
 
-- **The mark goes after the full stop, and you put it there.**
-  `\autocite` moves its mark past the following punctuation;
-  `\footfullcite` does not. Write `most.\footfullcite{key}`, never
-  `most\footfullcite{key}.`
+A second effect of overlays: the footnote of an item that is still
+covered is already printed at the foot. To let a reference appear with
+its item, give it the item's overlay specification:
+`\only<2->{\footfullcite{key}}` (the notes print it as usual).
+
+Three things about room:
+
 - **Small footnotes on slides.** Several full references fit a frame only
   in the smallest size; the deck template sets
   `\setbeamerfont{footnote}{size=\tiny}` for beamer.

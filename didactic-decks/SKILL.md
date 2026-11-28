@@ -187,9 +187,9 @@ presentation.
    and critical aspect, the pattern (what varies and what stays
    invariant), which misconception the activity targets.
    `\parencite` appears only inside `\ltnote`s.
-   A claim on a slide carries its source on the slide: `\footfullcite`
-   inside the frame prints the full reference at the slide's foot and in
-   the notes' margin (rule below).
+   A claim on a slide carries its source on the slide: `\autocite`
+   inside the frame prints the reference at the slide's foot and in the
+   notes' margin (rule below).
 5. `ltnotes.bib` where every entry carries a provenance block, checked
    with the `backing-claims` scripts.
 6. A **claim audit** before the appendices are called done: every
@@ -252,13 +252,14 @@ Each line points at the reference that explains it.
 - Side captions only when the margin is free **and** the caption is not
   taller than the float; otherwise a normal caption with the same text. `floats-and-margins.md`
 - `\textcite` and `\autocite` never go inside a float. `floats-and-margins.md`
-- A source cited inside a frame is cited with `\footfullcite`, mark after
-  the full stop (`most.\footfullcite{key}`): the slide prints the whole
-  reference, as the notes do in the margin. Never author and year only,
-  and no slide-only citation macro. `\autocite` stays for the prose
-  between frames; in a frame it leaves a later slide with a short form.
-  A frame that overflows with references is split, not stripped of
-  sources. `didactic-notes`, `references/footnotes-and-citations.md`
+- A source cited inside a frame is cited with `\autocite`, as in the
+  prose: the slide prints the whole reference the first time and the
+  short form later, like the notes' margin. No author-and-year macro
+  for slides. **Overlays are the exception**: a frame stepped through
+  cites again on every step, so a first citation turns from full to
+  short on the same slide; there use `\footfullcite`, mark after the
+  full stop. A frame that overflows with references is split, not
+  stripped of sources. `didactic-notes`, `references/footnotes-and-citations.md`
 - Never scale a figure that holds text (`\resizebox`, `\scalebox`,
   `width=` on TikZ): its text is set at the size around it; tighten or
   move a figure that does not fit. `floats-and-margins.md`
