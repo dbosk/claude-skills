@@ -77,6 +77,14 @@
 \@ifclassloaded{beamer}
   {\relax}
   {\usepackage[colorlinks]{hyperref}}
+% A source inside a frame is cited with \footfullcite, so that the slide
+% prints the whole reference, as the notes do in the margin.  A slide has
+% room for several of them only in the smallest size, and the navigation
+% symbols sit where the last line of a long footnote ends and overprint it.
+\@ifclassloaded{beamer}{%
+  \setbeamerfont{footnote}{size=\tiny}%
+  \setbeamertemplate{navigation symbols}{}%
+}{}
 \makeatother
 % cleveref takes its language from its own options or the class
 % options, not from babel, and its names from the LAST language among

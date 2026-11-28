@@ -105,8 +105,9 @@ For a shared beamer/article source, use citation commands that render
 **differently per mode** rather than hard-coding one form. `\autocite` is the key
 one: with didactic's memoir branch (`autocite=footnote`, `\SetCiteCommand{\autocite}`)
 it is a footnote citation — hence a margin footnote in the article — and a
-slide-appropriate citation in beamer. Avoid `\footcite` (hard-codes a footnote
-everywhere).
+footnote at the slide's foot in beamer. That is right for prose **between**
+frames. For a source cited **inside** a frame, see the next section. Avoid
+`\footcite` (a footnote everywhere, and the short form on a repeat).
 
 For **verbose references in the margin** (full bibliographic data as a margin
 footnote, à la the literate-programming book — full on first use, short on
@@ -141,6 +142,64 @@ Then drive citations with `\autocite`. Caveats:
   `\textcite` + one `\autocite` inside `\ltnote`s → Float(s) lost;
   replacing all three with `\parencite` fixed it. The files deck's ltnotes
   use `\parencite` throughout for the same reason.)
+
+## A source on a slide: `\footfullcite`, the whole reference on the slide
+
+A claim on a slide carries its source on that slide, as the **full
+reference**, the same one the notes print in the margin (author's rule,
+2026-11-28: "We want to print the full reference there too, same as we
+would in the margin"). Not author and year, and no separate citation
+macro for slides. One command inside the frame serves both documents:
+
+```latex
+\begin{frame}
+  \begin{example}[Where the least experienced gain most]
+    \begin{itemize}
+      \item In customer support the newest improved
+        most.\footfullcite{Brynjolfsson2025Generative}
+      \item The same was found for writing and programming
+        tasks.\footfullcite{Noy2023Experimental,Cui2026Effects}
+    \end{itemize}
+  \end{example}
+\end{frame}
+```
+
+What each command prints under `style=verbose` (run in a beamer test
+document, 2026-11-28):
+
+| In a frame | First use | The same source on a later slide |
+|------------|-----------|----------------------------------|
+| `\footfullcite{key}` | full reference at the slide's foot | full reference again |
+| `\autocite{key}` | full reference at the slide's foot | short form only (author, title) |
+
+So `\autocite` leaves a later slide with a reference nobody can look up;
+`\footfullcite` does not. In the notes `\footfullcite` is a margin
+footnote like any other, and it counts as the first citation: an
+`\autocite` of the same source in the prose after the frame prints the
+short form with its link. Several keys in one `\footfullcite` give one
+footnote.
+
+Four things to get right:
+
+- **The mark goes after the full stop, and you put it there.**
+  `\autocite` moves its mark past the following punctuation;
+  `\footfullcite` does not. Write `most.\footfullcite{key}`, never
+  `most\footfullcite{key}.`
+- **Small footnotes on slides.** Several full references fit a frame only
+  in the smallest size; the deck template sets
+  `\setbeamerfont{footnote}{size=\tiny}` for beamer.
+- **No navigation symbols.** They sit where the last line of a long
+  footnote ends and overprint it; the template turns them off
+  (`\setbeamertemplate{navigation symbols}{}`).
+- **A frame that overflows is split, and keeps its sources.** About four
+  references fit under three short bullets; five were 36pt too tall in the
+  deck this comes from. `Overfull \vbox` in the slides' log says so. Give
+  one finding a frame of its own before shortening a reference or
+  dropping a source.
+
+The frame must be an ordinary one: in a `<presentation>`-only frame the
+footnote is lost in the notes (the pitfall above). A source inside a
+float's caption or an `\ltnote` still takes `\parencite` (above).
 
 ## Loading didactic (recap)
 
