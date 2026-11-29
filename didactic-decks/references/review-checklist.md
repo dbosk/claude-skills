@@ -211,9 +211,20 @@ a mark on one box is a mark on its kind.
 - **Nothing that only makes sense in the room prints in the notes.** A
   stand-in for a QR code or an address ("shown here at the lecture") is
   defined empty outside beamer.
-- **An ellipsis in a quotation is ours or the source's.** Words we left
-  out are `\textelp{}`; an ellipsis the source itself prints stays as
-  it is. Check against the stored `QUOTE`.
+- **No quotation prints a bare ellipsis.** Words we left out are
+  `\textelp{}`. An ellipsis the source itself prints reads as ours, and
+  the reviewer asks which it is: end the quotation before it
+  (`latex-writing`, "Changing a quotation"). Run `check_quotations.py`
+  of `backing-claims` over the deck and its appendix chapters and read
+  every quotation it lists: it finds silent omissions and hand-typed
+  brackets (2026-11-29: two in appendices nobody had marked).
+- **The citation mark stands where the text says whose finding it is**,
+  not at the end of a later sentence, where it seems to cover that
+  sentence only: "researchers showed^66 that ...", "In an
+  experiment^38 that ...", and the bullets or sentences after it need
+  none. When the cited source reports somebody else's work, the note
+  says so (`\autocite[Described in][]{key}`) and the prose names who
+  did the work.
 
 ## Margin notes
 

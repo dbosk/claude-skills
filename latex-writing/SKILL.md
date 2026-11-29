@@ -436,6 +436,20 @@ the guideline states that \textcquote{key}{\textins*{o}ut-of-band authentication
 | words left out | `\textelp{}` | [...] |
 | words left out, then words added | `\textelp{and}` | [...] [and] |
 
+Never type the marks by hand (`[\dots]`, `[were]`), and leave nothing out
+unmarked: compare the whole quotation with the source, not only its first
+letter. An ellipsis that **the source itself prints** (a journalist
+shortening a statement) looks like ours to the reader, who cannot tell
+which it is: end the quotation before it and go on in your own words, or
+say whose omission it is.
+
+```latex
+% INCORRECT — whose ellipsis? (it was the magazine's)
+it was \enquote{developed before generative AI capabilities \dots{} became available}
+% CORRECT
+it was \enquote{developed before generative AI capabilities} became available
+```
+
 A quotation is embedded whenever it is part of your sentence, whatever
 introduces it: `that`, a noun (`with the remark`), a semicolon, and also a
 comma (author's rule, 2026-11-28). Only a colon, or a quotation that is a

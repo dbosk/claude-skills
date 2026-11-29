@@ -312,10 +312,10 @@ Validate any `.bib` you touch:
 ```bash
 scholar prov check refs.bib --quotes --metadata  # structure; QUOTEs in cached full texts; metadata vs Crossref
 scripts/check_provenance.py [--quotes --text KEY=paper.pdf] refs.bib  # the skill's rules; QUOTEs in other texts
+scripts/check_quotations.py --bib refs.bib text.tex  # each \enquote of the text is in a stored QUOTE: read every one it lists
 ```
 
-"Not checked" is not a pass. A QUOTE without a cached full text is unverified: fetch the text
-(`scholar pdf fetch --text`, `scholar pdf import`) and run again, or check it by hand. A DOI
+"Not checked" is not a pass. A QUOTE without a cached full text is unverified: fetch the text (`scholar pdf fetch --text`, `scholar pdf import`) and run again, or check it by hand. A DOI
 Crossref does not know (no DataCite fallback) leaves its metadata to be checked by hand.
 
 **Self- and companion-references are references too.** Their author names come
