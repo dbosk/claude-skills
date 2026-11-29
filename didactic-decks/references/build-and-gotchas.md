@@ -264,6 +264,25 @@ a job's log did not change during the build (harmless when nothing changed:
 the log belongs to the PDF); after a failed run, `rm ltxobj/<job>.pdf` or
 touch a source before rerunning.
 
+### An optional input file that appears later
+
+A file read with `\InputIfFileExists` (an address that a server's
+launcher writes, say) is unknown to latexmk while it is missing: the
+run did not read it. When it appears, make runs latexmk (given
+`${PDFS}: $(wildcard file.tex)`), latexmk finds the PDF up to date and
+the old text stays, with no warning. Write the line that latexmk reads
+as a missing source file into the log:
+
+```latex
+\InputIfFileExists{bot-url.tex}{}{\typeout{No file bot-url.tex.}}
+```
+
+Under `-use-make` the log then has a harmless `No rule to make target
+'ltxobj/bot-url.tex'`. Check it both ways: build without the file, add
+it, build again, and look for its content with `pdftotext`. Two local
+servers started for one lecture need different ports (Mentipy's default
+is 8080): `mentipy present --port`.
+
 ### Stuck latexmk
 
 A run that "gave an error in previous invocation ... Nothing to do" needs
