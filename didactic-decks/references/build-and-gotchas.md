@@ -138,6 +138,7 @@ is 0.
 | "Too many unprocessed floats", pages after the cause | margin notes exhausted the float pool | `\extrafloats{200}` in `preamble.tex` |
 | "Float(s) lost", a `\label` gone with it | `\textcite`/`\autocite` inside a float | `\parencite` in floats; see `floats-and-margins.md` |
 | minted errors on `outputdir` | minted v3 rejects the package option | plain `\usepackage{minted}` |
+| Several frames that fitted are suddenly `Overfull \vbox` by a few points, frames nobody touched among them | a new `\subsection` added a row of dots to the navigation bar, so every frame lost that height | `\subsection<article>{...}` for a subsection that the notes need and the slides do not; see "A new subsection makes old frames overflow" |
 
 ## Each gotcha in full
 
@@ -282,6 +283,30 @@ Under `-use-make` the log then has a harmless `No rule to make target
 it, build again, and look for its content with `pdftotext`. Two local
 servers started for one lecture need different ports (Mentipy's default
 is 8080): `mentipy present --port`.
+
+### A new subsection makes old frames overflow
+
+With a theme that draws the frames as dots in the headline (miniframes,
+as in the deck template), each subsection is a row of dots under its
+section's name, and the headline is as tall as the section with the most
+rows. One more subsection in that section makes the headline one row
+taller on *every* frame. Frames that fitted with a point to spare then
+report `Overfull \vbox (1.5pt too high)`: six of them, in sections far
+from the edit, after one subsection was added (2026-11-30).
+
+When the notes need the heading and the slides do not, make it a
+subsection of the notes only:
+
+```latex
+\subsection<article>{Ten tries are not a proof}
+\label{sec:tries}
+```
+
+Its frames then join the row of the subsection before it. `\cref` to the
+label is right in the notes; do not use it inside a frame, where the
+label belongs to the earlier subsection. Check with
+`grep -c 'Overfull \\vbox' ltxobj/slides.log` before and after adding any
+sectioning command to a deck.
 
 ### Stuck latexmk
 
