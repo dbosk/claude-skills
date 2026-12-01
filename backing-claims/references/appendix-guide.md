@@ -255,12 +255,16 @@ reports.
 only reported after it: a quota resets, a provider that refused a long
 query takes it in two halves, a tunnel comes back. Read `sessions show`
 when the last query has run and repeat every cell marked `failed`,
-`skipped` or `incomplete` that is not a dead provider. A cell that stays
+`skipped` or `incomplete` that is not a dead provider: `scholar sessions
+retry <s> --dry-run` lists them, `scholar sessions retry <s>
+[--incomplete]` runs them again from their stored lines; retire a dead
+provider's cells (`sessions retire-search`). A cell that stays
 failed is then a fact about the provider, stated in the limitations.
 Observed 2026-12-01: of 54 cells of one search, 12 had failed (one
 provider dead for all nine queries, one out of quota for three) and two
 were incomplete, one of them holding 4,925 of 6,132 records; the screen
-was run on what there was, and none was repeated (scholar #376).
+was run on what there was, and none was repeated. scholar now says so
+on stderr when a screen starts with such cells left.
 
 ### Provider quirks that fake a negative
 
@@ -378,10 +382,9 @@ like any other. In order:
 
 1. Search through the tunnel, so that Scopus returns abstracts; a Scopus
    answer taken without it is a cell to run again, like a failed one.
-2. `scholar enrich <claim> --pending-only --fields abstract`. It takes
-   every pending record of the session, not the tier (scholar #373), and
-   looks up by DOI only. If the session is too large to enrich whole,
-   say so in the method and go to 3 for the tier.
+2. `scholar enrich <claim> --pending-only --top K --min-providers N
+   --fields abstract`, with the tier's own options: it takes the tier
+   only, and looks a record without a DOI up by its title.
 3. Export the tier and count its records without an abstract. Each one
    whose title does not place it in another field is looked up by hand,
    by DOI or exact title (`agent-screening.md`, section 7), **before**
@@ -389,7 +392,8 @@ like any other. In order:
 4. What still has none is discarded as `no-abstract` and counted. A
    title sorts such a record into two kinds only, another field or not:
    "adjacent" and "no evidence" are not read off a title, since that
-   guess is what keeps a record off the look-up list (scholar #374).
+   guess is what keeps a record off the look-up list. scholar refuses
+   an agent's verdict on a record nobody looked up (scholar #374).
 
 The method gives the four numbers: in the tier, without an abstract,
 looked up, left without.
@@ -656,6 +660,9 @@ hold, so every such group is a way to lose a study that is on the
 subject. A query requires what **defines the subject** (what is studied,
 with what, in whom) and nothing about what the study **found**.
 
+`scholar lint "<query>"` shows the groups a query requires and how many
+there are; what each group means is still read by a person.
+
 - **No required group for the finding.** Not its direction ("larger
   gains", "narrows the gap", "amplifies"), not its size, not its verdict.
   An abstract tells its result in its own words, or leaves it to the
@@ -702,7 +709,9 @@ queries had been written from.
 Write into the method, before the search is relied on, a few studies
 known to bear on the claim: the ones the user names, the claim's own
 citations, what a first run found. After the search, look each one up in
-the session by DOI or title. A query for a concept that returns none of
+the session by DOI or title: `scholar sessions known <s> --add <doi>
+--why "<why>"` stores the list in the session, and `scholar sessions
+known <s>` reports, per study, which query and database returned it. A query for a concept that returns none of
 the known studies on that concept is reworded (by concept, as in "A redo
 must not do worse") and run again on every provider. The list and the
 outcome go in the method, one sentence. Without such a list a gap cannot
@@ -774,9 +783,12 @@ that bears on the claim and is not cited. In order:
    whole abstracts (Web of Science) hold it, and did it return it?
 2. **Name the cause**: the wording of a query, a database that lacks the
    record or its abstract, a cap, a wrong exclusion by the classifier.
-   They have different repairs. For the wording, **ask the database,
-   group by group**: each AND-group of each query, joined to a phrase of
-   the study's title, and then the whole query the same way:
+   They have different repairs. `scholar sessions explain-miss <s>
+   --doi <doi>` names the cause per query for OpenAlex (not in the
+   index, returned now, the filters, or which group); for the other
+   databases, for the wording, **ask the database, group by group**:
+   each AND-group of each query, joined to a phrase of the study's
+   title, and then the whole query the same way:
 
    ```bash
    scholar search '(<one AND-group>) AND "<title phrase>"' \

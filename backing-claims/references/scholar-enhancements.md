@@ -229,6 +229,29 @@ requests; `sessions show` and `prov found-via` print `--limit 1000` for
 records made under the old default; a refused save exits 1 (130 on Ctrl-C)
 with one line naming the kept file.
 
+## Delivered December 2026 (PRs #381–#390)
+
+Merged 2026-12-01; installed via pipx from main at dda86f2 the same day
+(`scholar sessions chain --help` failing is the tell of an older
+install). They came out of the post-mortem of a search that missed five
+bearing studies; each replaces a work-around this skill had.
+
+| Issue | Now | Command |
+|---|---|---|
+| #373 | `enrich` takes the screening tier or named records, and looks a record without a DOI up by its title in OpenAlex (taken only when first author, title as spelt and year agree and exactly one work passes) | `scholar enrich S --pending-only --top K --min-providers N --fields abstract`; `--doi`, `--paper-id`; `--title-lookup/--no-title-lookup` (unasked: at most 50 such records per run) |
+| #374 | a machine's verdict on a record with no abstract and no completed lookup is refused, the whole batch, before anything is written; the message prints the `enrich` line that settles it | `sessions decide --source agent\|llm`, `sessions screen --as agent\|llm`; `--without-abstract` to record such verdicts all the same |
+| #375 | the session stores the studies its searches must return and reports them per query and provider (returned, failed, capped, not recorded) | `scholar sessions known S --add REF --why TEXT`, `--remove REF`, report with `--strict`, `-f json` |
+| #376 | failed and skipped searches are run again from their stored line; the screen sheet, `llm classify` and a machine's `sessions decide` say so on stderr while any is left | `scholar sessions retry S [-p P]... [--incomplete] [--dry-run]` |
+| #377 | citations and references are followed into the session without a cap; every answer is stored as a count, incomplete or failed, and every work says from which paper, in which direction and by which provider it came | `scholar sessions chain S --direction citations\|references\|both [--from kept \| --paper-id ID... \| --doi D...] [-p s2\|openalex\|wos]... [--min-sources N] [--dry-run]` |
+| #378 | why no search returned a work: not in the index, returned now, excluded by the filters, or excluded by group n of the query (OpenAlex only so far) | `scholar sessions explain-miss S (--doi D... \| --known) [--max-requests N] [--dry-run] [-f json]` |
+| #379 | a query's AND-ed groups and what each provider's row of `scholar syntax` does not list for it | `scholar lint "QUERY" [-p P]...`, `scholar lint -n SESSION` |
+| #380 | a work found by hand goes into the session with how it was found; `prov found-via` prints it as not reproducible | `scholar sessions add S (--doi D \| --title T [--author A]... [--year Y]) --found-via TEXT [--by NAME]` |
+
+What a lookup record now says (`sessions decide` reads it): `none-found`,
+`title-not-found` and `title-ambiguous` are completed lookups; `failed`,
+`none-asked` and `no-doi` (no DOI and no lookup by title made) are not.
+`llm classify` keeps the record of its own lookups.
+
 ## Future ideas (not yet built)
 
 When a new gap appears, offer to file it as a `gh issue`
@@ -245,20 +268,17 @@ Gaps seen on 2026-11-13 (MFA review), filed 2026-11-15 as #135, #136
 and #137: delivered, see "Delivered November 2026".
 
 Gaps seen on 2026-12-01 (post-mortem of a search that missed five
-bearing studies), filed the same day as #373 to #380; the skill's
-work-arounds name the issue that replaces them, and command names are
-not final until each is merged:
+bearing studies), filed the same day as #373 to #380: delivered, see
+"Delivered December 2026". What their reviews left open:
 
 | Issue | Gap | Work-around until then |
 |---|---|---|
-| #373 | `enrich` takes the whole session and looks up by DOI only | hand look-ups for the tier (`agent-screening.md`, sections 2 and 7) |
-| #374 | `sessions decide` accepts an agent's verdict on a record without an abstract that nobody looked up | rule 3 of the screening brief; the count of decisions without an abstract in `sessions show` |
-| #375 | a session has no place for the studies its searches must return | the list in the method, looked up per query and database by hand |
-| #376 | failed searches cannot be re-run in one step, and nothing warns when the screen starts | read `sessions show`, repeat each failed cell (appendix guide, "Same queries, all providers") |
-| #377 | no command follows citations into a session | the providers' own interfaces (`scholar-cookbook.md`, "Works that cite a source") |
-| #378 | nothing explains why no search returned a known work | the group-by-group test (appendix guide, "When a study turns out to have been missed") |
-| #379 | no check of a query's structure against what each provider supports | the rules of "What a query may require", applied by reading |
-| #380 | a work found by hand cannot be added with a note on how | `FOUND-VIA` in the bib; the chapter lists works cited and not in the session |
+| #386 | the IEEE lookup by DOI takes the top hit of a text search without comparing its DOI (it serves `enrich`) | read an abstract that `enrich` took from IEEE against the title before quoting it |
+| #391 | `llm synthesize` looks abstracts up without keeping a lookup record | run `scholar enrich` on the kept records first |
+| #392 | `sessions explain-miss` can ask only OpenAlex | the group-by-group test by hand for the other databases (appendix guide, "When a study turns out to have been missed") |
+| #393 | `scholar syntax` and `lint` lack what OpenAlex's search page states (precedence, a wildcard refused in the stemmed search) | read help.openalex.org/api/searching/ for a query that mixes AND and OR or uses a wildcard |
+| #394 | `sessions chain` gets one page of 100 from Web of Science (reported as incomplete) | take a much-cited source's citing works from OpenAlex or Semantic Scholar |
+| #332 | an OpenAlex search can stop near 10,000 records without an "incomplete" mark | compare each OpenAlex count with the total the provider reports |
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).

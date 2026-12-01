@@ -36,6 +36,7 @@ subcommands from an agent.
 - [Limits: never cap a search](#limits-never-cap-a-search)
 - [Known items](#known-items)
 - [Works that cite a source](#works-that-cite-a-source)
+- [What a search missed](#what-a-search-missed)
 - [Search by meaning](#search-by-meaning-a-check-not-the-record)
 - [Research-question search](#research-question-search)
 - [Reading the source (verification)](#reading-the-source-verification)
@@ -336,10 +337,33 @@ scholar search 'ti:"visual program simulation"' -p arxiv                     # a
 ## Works that cite a source
 
 For following a cited source forward (`appendix-guide.md`, "Follow each
-cited source forward"). scholar has no command for it yet (scholar #377:
-only the TUI follows citations, capped at 100 and without a record of
-the seed), so until then it is done on the providers' own interfaces and
-documented as a complement. Run and checked 2026-12-01:
+cited source forward"). Since the build of 2026-12-01 scholar does it
+into the session and records it:
+
+```bash
+scholar sessions chain <s> --direction citations --dry-run   # names sources and providers, asks nothing
+scholar sessions chain <s> --direction citations             # from the kept records, no cap
+scholar sessions chain <s> --direction both --doi <doi> -p openalex -p s2
+scholar sessions chain <s> --direction citations --min-sources 2   # add only works linked to 2+ sources
+```
+
+- Every answer (provider, source, direction) is printed and stored as a
+  count, `incomplete (reason)` or `failed (reason)`: copy a failed one
+  as failed. A paper the provider does not know counts as failed.
+- New works come in pending; a work the session holds only gets the
+  entry. `scholar prov found-via <id>` prints the `sessions chain` line
+  that repeats it: that is its `FOUND-VIA`.
+- With `--min-sources` the round stores how many works were returned,
+  added and left out: give those numbers in the method.
+- Web of Science answers one page of 100 (reported as incomplete,
+  scholar #394). A work that shares only a title with another record is
+  set apart and listed, not added: look at those by hand.
+- The command changes the session (a round and entries) each time it
+  runs; it asks the providers afresh.
+
+What it does not do is filter: the same authors' citing works and the
+words for a repeat are still asked on the provider's own interface, as
+a complement. Run and checked 2026-12-01:
 
 ```bash
 K="${OPENALEX_API_KEY:+&api_key=$OPENALEX_API_KEY}"
@@ -372,6 +396,43 @@ curl -s "https://api.openalex.org/works/<W>?select=referenced_works$K"
 - A follow-up on a web site is in none of these lists: search the web
   for the study's name with "update", "follow-up", "replication", and
   look at the authors' or the institute's publication page.
+
+## What a search missed
+
+Commands of the build of 2026-12-01 (`scholar-enhancements.md`,
+"Delivered December 2026"):
+
+```bash
+scholar lint "<query>" -p openalex -p wos        # the AND-ed groups, and what a provider's row does not list
+scholar lint -n <s>                               # every stored query, for the providers it went to
+scholar sessions known <s> --add <doi|title> --why "<why it is named>"
+scholar sessions known <s> --strict               # per study: which query x provider returned it; exit 1 if one was not returned
+scholar sessions retry <s> --dry-run              # the failed and skipped searches, with their lines
+scholar sessions retry <s> [--incomplete]         # run them again from the stored line
+scholar sessions explain-miss <s> --known --dry-run   # how many requests, what would be asked
+scholar sessions explain-miss <s> --doi <doi>     # not in the index / returned now / the filters / group n
+scholar sessions add <s> --doi <doi> --found-via "<how it was found>"
+```
+
+- `lint` states facts about the query's structure; it cannot see that a
+  group encodes the finding (`appendix-guide.md`, "What a query may
+  require"). A query it calls unreadable (AND and OR at one level
+  without parentheses) is one to parenthesise.
+- `sessions known` is the record of "Studies that the queries must
+  return": add the list before the search is relied on, read the report
+  before the screen. A failed, capped or unrecorded cell is shown as
+  such, never as "not returned".
+- `retry` repeats the stored line: a search that hit a provider's
+  ceiling (Scopus answered HTTP 400 "Exceeds the number of search
+  results" at 5,000 records on 2026-12-01) hits it again, so split that one by
+  year by hand and retire the unsplit record (`sessions retire-search`).
+  A search that stopped short without an error is not listed (#332).
+- `explain-miss` asks the provider itself, so stemming and phrases are
+  the provider's; it can ask only OpenAlex so far (#392), prints the
+  number of requests first and never writes the session.
+- A work added with `sessions add` is pending like any other;
+  `prov found-via` prints "Not reproducible: added by hand (...)": that
+  line, with a date, is its `FOUND-VIA`.
 
 ## Search by meaning: a check, not the record
 
@@ -446,6 +507,9 @@ not reproduce the search; those `scholar search` commands do (see
 scholar enrich "<session>"             # fill missing abstracts via DOI lookup
 scholar enrich "<session>" --pending-only --fields abstract \
   --enrich-providers openalex,s2,arxiv,ieee,wos,scopus   # before screening
+scholar enrich "<session>" --pending-only --top 200 --min-providers 2 \
+  --fields abstract                       # only the screening tier (same options as the screen sheet)
+scholar enrich "<session>" --fields abstract --paper-id <id>   # named records (also --doi)
 scholar search "..." --enrich -f bibtex  # enrich inline during a search
 scholar pdf fetch --text "<url-or-doi>" ...  # download into the cache, no viewer; per source
                                        # <source>\t<cache pdf>\tOK|ERROR: ...\t<text file>

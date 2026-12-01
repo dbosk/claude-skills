@@ -38,13 +38,20 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
 ## 2. Before screening
 
 - Run `scholar enrich S --fields abstract` first (`--pending-only` to
-  leave decided records alone). It takes the whole session and looks up
-  by DOI only (scholar #373). When the session is too large for that,
-  the tier still gets its abstracts before the first batch goes out:
-  count the records without one in the exported sheets and look each up
-  by hand as in section 7, except those whose title places them in
-  another field (appendix guide, "Screening in tiers", "Tier 1 has its
-  abstracts").
+  leave decided records alone). For a large session enrich the tier
+  only, with the options of the screen sheet: `scholar enrich S
+  --pending-only --top K --min-providers N --fields abstract`. A record
+  without a DOI is looked up by its title (unasked for up to 50 such
+  records in a run; `--title-lookup` above that). What is still without
+  an abstract in the exported sheets is looked up by hand as in
+  section 7, except records whose title places them in another field
+  (appendix guide, "Screening in tiers", "Tier 1 has its abstracts").
+- `sessions decide --source agent` and `sessions screen --as agent`
+  refuse a batch that holds a record with no abstract and no completed
+  lookup (a failed lookup is not one), and print the `scholar enrich`
+  line for those records: run it, do not reach for
+  `--without-abstract` unless the review's rule is to decide such
+  records on their titles.
 - An abstract that is only disclosure, funding or keyword text (scholar
   #287) counts as no abstract: blank it in the batch.
 - Screen in tiers, not every pending record (appendix guide,
@@ -303,7 +310,9 @@ bearing category):
   S --doi … --file abstract.txt --from "<where, date>"` (or
   `--abstracts-file`), then screen the record like any other.
 - A record without a DOI (Scopus returns such) is looked up by its exact
-  title; `enrich` cannot do it (scholar #373).
+  title. `enrich` does that in OpenAlex and takes a work only when
+  nothing is in doubt; what it leaves as `title-ambiguous` or
+  `title-not-found` is looked up by hand.
 
 The list is every no-abstract discard that is not off-topic, so its
 length is known before the screen is reported: the method gives it, and
