@@ -251,6 +251,17 @@ search is never written as 0: scholar records it as `failed (reason)`
 (`sessions show`, the CSV's `# Results:` line), and that is what the cell
 reports.
 
+**Failed and incomplete cells are run again before the screen**, not
+only reported after it: a quota resets, a provider that refused a long
+query takes it in two halves, a tunnel comes back. Read `sessions show`
+when the last query has run and repeat every cell marked `failed`,
+`skipped` or `incomplete` that is not a dead provider. A cell that stays
+failed is then a fact about the provider, stated in the limitations.
+Observed 2026-12-01: of 54 cells of one search, 12 had failed (one
+provider dead for all nine queries, one out of quota for three) and two
+were incomplete, one of them holding 4,925 of 6,132 records; the screen
+was run on what there was, and none was repeated (scholar #376).
+
 ### Provider quirks that fake a negative
 
 - **Test a zero before recording it.** A cell of 0 is only a negative if
@@ -360,6 +371,39 @@ several queries is screened once):
    for the first 100, and its repair queries brought back the key
    studies the keyword queries had missed;
 3. the named studies that the queries must return.
+
+**Tier 1 has its abstracts before anyone screens it.** A record without
+one cannot be judged, and a judgement made anyway looks in the session
+like any other. In order:
+
+1. Search through the tunnel, so that Scopus returns abstracts; a Scopus
+   answer taken without it is a cell to run again, like a failed one.
+2. `scholar enrich <claim> --pending-only --fields abstract`. It takes
+   every pending record of the session, not the tier (scholar #373), and
+   looks up by DOI only. If the session is too large to enrich whole,
+   say so in the method and go to 3 for the tier.
+3. Export the tier and count its records without an abstract. Each one
+   whose title does not place it in another field is looked up by hand,
+   by DOI or exact title (`agent-screening.md`, section 7), **before**
+   the screen, and its abstract stored with `sessions set-abstract`.
+4. What still has none is discarded as `no-abstract` and counted. A
+   title sorts such a record into two kinds only, another field or not:
+   "adjacent" and "no evidence" are not read off a title, since that
+   guess is what keeps a record off the look-up list (scholar #374).
+
+The method gives the four numbers: in the tier, without an abstract,
+looked up, left without.
+
+Observed 2026-12-01: a search made while the tunnel was down held Scopus
+records without abstracts; `enrich` was not run because it would have
+taken all 25,000 pending records; 114 of 1,854 decisions were made on a
+record without an abstract. Twenty with a promising title were looked up
+by hand. A randomised trial of AI assistance for law students was not
+among them: its record had a title and no DOI, and the screener,
+discarding it for lack of an abstract, guessed "adjacent" because the
+title, "in a law review, … gives no sign of empirical evidence or a
+skill split". Its abstract says "the lowest-skilled participants saw the
+largest improvements".
 
 Not part of the tier: records that several databases returned. Measured
 twice, it found nothing that was cited. In the literature search, beyond
@@ -534,6 +578,27 @@ without an abstract is not discarded: it is read in full instead.
     from its DOI or other identifier.
 ```
 
+**A criterion about what a paper reports needs the paper.** Criteria are
+of two kinds. One is about the subject (another field, machines only):
+an abstract settles it. The other is about what the study did or reports
+(no split by subgroup, no control group, no measured outcome): an
+abstract that is silent on it settles nothing, because abstracts leave
+out secondary analyses. Mark each criterion of the second kind in the
+list, and apply it from the abstract only when the abstract says so
+("we did not …", a design that cannot have it). Otherwise a study on the
+claim's subject is **kept for a full-text check**, its reason beginning
+"full text needed:", and decided when its text has been fetched and
+searched for the thing (the words for the split, the group, the
+measure): `sessions reset`, then decide. When they are too many to read,
+the experiments on the claim's own population are read and a seeded
+sample of the others, and the method gives the share that the full text
+overturned. That share has not been measured yet: report it.
+
+Observed 2026-12-01: 383 of 1,750 discards of one search carried the
+criterion "no split by skill", applied from abstracts. One of them, a
+field experiment discarded twice (preprint and published version),
+reports the split by experience in its text.
+
 The research context given to `llm context` states each criterion with its
 tag, and asks for the criterion tag on every record that is not kept. The
 flow counts in the results are then given per criterion, the session
@@ -584,6 +649,54 @@ Before running, tick each concept off against the queries. A concept
 with no term at all is named in the limitations; a concept with one
 phrase is reworded now.
 
+### What a query may require
+
+Every group joined with AND is a word that the title or abstract must
+hold, so every such group is a way to lose a study that is on the
+subject. A query requires what **defines the subject** (what is studied,
+with what, in whom) and nothing about what the study **found**.
+
+- **No required group for the finding.** Not its direction ("larger
+  gains", "narrows the gap", "amplifies"), not its size, not its verdict.
+  An abstract tells its result in its own words, or leaves it to the
+  paper. The support and the counter direction are then told apart in
+  the screen, not by the query. Where a direction group is wanted (it
+  ranks the claim's own literature first), it is one query beside the
+  bare one, never part of all of them.
+- **At least one bare query per claim:** the two or three groups that
+  define the subject and no other. It returns more records. Tier 1 reads
+  the first 100 of each of its answers like any other list, the rest is
+  counted and sampled, so what it costs to read is bounded; what it gives
+  is that an on-subject study is *in the session*, where the sample and
+  the check by meaning can meet it.
+- **A list of kinds is not required.** A group that names the population
+  by its members (`worker OR employee OR developer OR consultant OR …`)
+  loses the member nobody listed. Use the general words, or leave the
+  group out of the bare query. The same holds for a group of study
+  designs (`"randomized controlled trial" OR "field experiment" OR …`)
+  and of outcome words: narrower queries beside the bare one.
+- **Count the required groups.** More than three is a query that needs a
+  reason in the method. A repair query is held to the same count: a
+  repair that swaps one extra group for another has the fault it repairs.
+- **Stemming is not relied on.** Write the variants: hyphenated and
+  open, comparative and plain (`"low-skilled" OR "lower-skilled" OR "less
+  skilled"`), the noun beside the adjective (`senior OR seniority`).
+
+Observed 2026-12-01 (a search on who gains from AI assistance, nine
+queries, each a subject of four groups AND a fifth group of direction
+words; found by asking OpenAlex group by group, "When a study turns out
+to have been missed"): an experiment whose abstract says "gains were four
+times larger for lower-skilled workers" matched all four subject groups
+and none of the seven direction groups, so no query returned it. The two
+repair queries missed it too: both on `"low-skilled"` against
+"lower-skilled", one also on its list of study designs, which lacked the
+abstract's "preregistered online experiment". A study of clinicians
+failed the population list, and one whose abstract says "seniority"
+failed `senior` on a provider that stems. All three bore on the claim
+and surfaced only in a later search. The six studies named beforehand
+had all come back: they were the well-known ones, whose words the
+queries had been written from.
+
 ### Studies that the queries must return
 
 Write into the method, before the search is relied on, a few studies
@@ -595,6 +708,14 @@ must not do worse") and run again on every provider. The list and the
 outcome go in the method, one sentence. Without such a list a gap cannot
 show: the query table and the counts of a search that missed a study look
 exactly like those of one that did not.
+
+The well-known studies are the easy test, because the queries were
+written with their words in mind. Put on the list at least one study
+that was found another way (a citing work, a hit of the check by
+meaning, a study from another field of the same population), and look
+the list up **per query and database, before the screen**: a study that
+only one of nine queries returns shows which groups the others require
+in vain.
 
 ### Check the keyword search with a search by meaning
 
@@ -653,7 +774,20 @@ that bears on the claim and is not cited. In order:
    whole abstracts (Web of Science) hold it, and did it return it?
 2. **Name the cause**: the wording of a query, a database that lacks the
    record or its abstract, a cap, a wrong exclusion by the classifier.
-   They have different repairs.
+   They have different repairs. For the wording, **ask the database,
+   group by group**: each AND-group of each query, joined to a phrase of
+   the study's title, and then the whole query the same way:
+
+   ```bash
+   scholar search '(<one AND-group>) AND "<title phrase>"' \
+       -p openalex --in title-abstract -l 0 -f json   # returned: the group matches
+   ```
+
+   The groups that return nothing are the cause, and they are often not
+   the ones a reader of the abstract would guess (stemming, a hyphen, a
+   list that lacks one member). Keep the table of answers with the
+   deviation. Several dozen small searches take minutes through scholar:
+   run them in the background.
 3. **Repair by concept** (see "A redo must not do worse"): reword the
    concept's query from the claim's own statement of the concept, not from
    the study. A word taken from the missed study may be added, as a query
@@ -665,6 +799,84 @@ that bears on the claim and is not cited. In order:
    prompt was another tool's report that the paper compares itself with,
    the comparison keeps describing the review as it stood before the
    repair, and the repair is told separately.
+
+### A claim about something that changes: date the evidence
+
+Some claims are about a thing that is replaced every year: a piece of
+software, a language model, a price, a law, how common something is. For
+such a claim **when the data were collected and with which version** is
+part of the scope (SKILL.md, step 1), and the search asks it of every
+source, because no source is asked a question the method never wrote
+down.
+
+- **State it in the question.** "Who gains from AI assistance?" becomes
+  "…, and does the answer hold for the AI of today?". One sub-question,
+  one check question for the search by meaning and one line of the
+  research context given to the screeners carry the words for version,
+  generation, repeat and follow-up.
+- **A "when, with what" entry per source**, read from the full text: the
+  period of the data and the product or version used. Where a paper
+  gives no version, give the period and what was available to the public
+  then, from the vendor's own dated pages (known items, verified like
+  any other). The entries form a table in the chapter; a claim on a
+  slide or in running text carries the year.
+- **Read each source for its own limit.** Authors often say it: "before
+  models like … were released", "these results contrast with our
+  \<earlier\> experiment". Quote it in the provenance block; it is the
+  sentence that sends the search forward.
+- **Then follow the source forward** (next section), and word the
+  conclusion by what was repeated, what changed on repeating and what
+  nobody has repeated.
+
+Observed 2026-12-01: a search of 27 November asked who gains and never
+when. Two of its cited sources, read in full, said that the result was
+of its year; neither sentence was acted on, because no line of the
+method asked for it. One finding stood on a slide as a present-tense
+fact although its authors had since repeated the trial and no longer
+found it.
+
+### Follow each cited source forward
+
+A keyword search looks sideways, at works that share words. A source
+that carries a claim in the text is also followed **forward**, to what
+came after it, before the claim is written in the present tense. For
+each such source, in this order (the commands: `scholar-cookbook.md`,
+"Works that cite a source"):
+
+1. **Its citing works by the same authors.** A repeat, an extension or a
+   withdrawal by the people who ran the study is the likeliest follow-up
+   and a short list (three of 27 citing works in the measured case, the
+   follow-up among them).
+2. **Its other citing works**, all of them when they are few, else
+   filtered by the words for a repeat (replication, follow-up, revisit,
+   "earlier study") and, for a claim that changes, the words for version
+   and date. Ask two sources: one study had 273 citing works on Semantic
+   Scholar and 473 on OpenAlex on the same day.
+3. **The authors' or the institute's own site**, by a web search for the
+   study's name with "update", "follow-up", "replication". A follow-up
+   published as a web post is in no database and no list of citing
+   works.
+4. **Backward, when a later source is found:** its reference list names
+   the earlier studies of the same design, and one of them may be a
+   record that the screen discarded.
+
+`scholar verify` does not do this: it reports what Crossref records
+about the work itself (a retraction, a correction, a new version), not a
+new study.
+
+This is anchored on a work, not on an expected name, so it is not the
+author-driven discovery that step 2 of the protocol rules out; but it is
+a complement, and it is documented as one: seed, direction, source, the
+filter verbatim, date, how many citing works and how many were read.
+`FOUND-VIA` says "forward chaining from \<key\> (…)". What it finds
+that no query returned is also a missed study: name the cause as in the
+section before this one.
+
+Observed 2026-12-01: in the search that followed the one above, chaining
+gave four of 16 new sources (three forward, one backward: a trial that
+the first screen had discarded on its title), and a web search for
+follow-ups gave the repeat of the slide's study, a research update on
+its institute's site.
 
 ### Redo, don't narrate
 
@@ -857,7 +1069,17 @@ in part gets its lower bound and the same kind of explanation.
 - [ ] Every concept of the claim has several wordings in the queries (none
       searched by one phrase), taken from passages read before the queries
       were written; the studies that the queries must return are named in
-      the method and were returned
+      the method and were returned, one of them found another way
+- [ ] No query requires a group for the finding, a list of kinds or more
+      than three groups without a reason; one bare query per claim
+- [ ] A claim about something that changes: the question asks when and
+      with what; a "when, with what" entry per source; each source that
+      carries a claim followed forward (citing works by its authors, its
+      other citing works, the authors' site), documented as a complement
+- [ ] Failed and incomplete cells run again before the screen; tier 1
+      given its abstracts first (in the tier, without, looked up, left
+      without); no criterion about what a paper reports applied from an
+      abstract's silence
 - [ ] A search by meaning (or another tool's report) was held against the
       sessions, one question per concept; what it returned that the records
       lack is screened or named in the limitations; a repair after a missed

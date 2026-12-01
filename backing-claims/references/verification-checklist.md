@@ -22,7 +22,12 @@ Run each test against the candidate source and its supporting quote:
 1. **Scope match.** Does the source's population/domain/setting cover the claim?
    A result about *expert* programmers does not back a claim about *novices*; a
    lab study does not automatically back a field claim. Narrow the claim or find
-   a source whose scope contains it.
+   a source whose scope contains it. **Time and version are scope** when the
+   claim is about something that is replaced (software, a model, a price, a
+   law): note when the data were collected and with which version, and
+   whether the authors tie the result to it. A result of the 2023 version
+   backs "in 2023, with …", not a sentence in the present tense
+   (`appendix-guide.md`, "A claim about something that changes").
 
 2. **Strength match.** Does the evidence support the verb? *Correlated* is not
    *causes*; *can improve* is not *improves*; *in one trial* is not *robustly*.
@@ -41,6 +46,10 @@ Run each test against the candidate source and its supporting quote:
 5. **Currency.** Has the finding been superseded, replicated, or contested?
    Prefer the most recent authoritative statement; if the claim is contested,
    say so in the prose and cite both sides, or escalate to `deep-research`.
+   For a source that carries a claim in the text, this is a search, not a
+   recollection: its citing works by the same authors, its other citing
+   works, the authors' own site (`appendix-guide.md`, "Follow each cited
+   source forward"). `scholar verify` (test 6) does not find a repeat.
 
 6. **Retraction / correction.** Check the source is not retracted or corrected
    in a way that affects the claim (publisher page, Retraction Watch, Crossref

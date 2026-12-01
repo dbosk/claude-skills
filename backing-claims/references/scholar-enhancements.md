@@ -243,3 +243,22 @@ gh issue create --repo dbosk/scholarcli --label enhancement \
 
 Gaps seen on 2026-11-13 (MFA review), filed 2026-11-15 as #135, #136
 and #137: delivered, see "Delivered November 2026".
+
+Gaps seen on 2026-12-01 (post-mortem of a search that missed five
+bearing studies), filed the same day as #373 to #380; the skill's
+work-arounds name the issue that replaces them, and command names are
+not final until each is merged:
+
+| Issue | Gap | Work-around until then |
+|---|---|---|
+| #373 | `enrich` takes the whole session and looks up by DOI only | hand look-ups for the tier (`agent-screening.md`, sections 2 and 7) |
+| #374 | `sessions decide` accepts an agent's verdict on a record without an abstract that nobody looked up | rule 3 of the screening brief; the count of decisions without an abstract in `sessions show` |
+| #375 | a session has no place for the studies its searches must return | the list in the method, looked up per query and database by hand |
+| #376 | failed searches cannot be re-run in one step, and nothing warns when the screen starts | read `sessions show`, repeat each failed cell (appendix guide, "Same queries, all providers") |
+| #377 | no command follows citations into a session | the providers' own interfaces (`scholar-cookbook.md`, "Works that cite a source") |
+| #378 | nothing explains why no search returned a known work | the group-by-group test (appendix guide, "When a study turns out to have been missed") |
+| #379 | no check of a query's structure against what each provider supports | the rules of "What a query may require", applied by reading |
+| #380 | a work found by hand cannot be added with a note on how | `FOUND-VIA` in the bib; the chapter lists works cited and not in the session |
+
+Not filed: storing in the session that `sessions check -s` was run and
+with which questions (today only the report says so).

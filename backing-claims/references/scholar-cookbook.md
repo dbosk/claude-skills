@@ -35,6 +35,7 @@ subcommands from an agent.
 - [Searching](#searching)
 - [Limits: never cap a search](#limits-never-cap-a-search)
 - [Known items](#known-items)
+- [Works that cite a source](#works-that-cite-a-source)
 - [Search by meaning](#search-by-meaning-a-check-not-the-record)
 - [Research-question search](#research-question-search)
 - [Reading the source (verification)](#reading-the-source-verification)
@@ -331,6 +332,46 @@ scholar search 'TI=(language-independent conceptual bugs)' -p wos            # W
 scholar search 'TITLE("Language-Independent Conceptual Bugs")' -p scopus     # Scopus: TITLE() AUTH()
 scholar search 'ti:"visual program simulation"' -p arxiv                     # arXiv: ti: au:
 ```
+
+## Works that cite a source
+
+For following a cited source forward (`appendix-guide.md`, "Follow each
+cited source forward"). scholar has no command for it yet (scholar #377:
+only the TUI follows citations, capped at 100 and without a record of
+the seed), so until then it is done on the providers' own interfaces and
+documented as a complement. Run and checked 2026-12-01:
+
+```bash
+K="${OPENALEX_API_KEY:+&api_key=$OPENALEX_API_KEY}"
+# 1. the seed: its OpenAlex id (W…) and its authors' ids (A…; some are null)
+curl -s "https://api.openalex.org/works/doi:<doi>?select=id,title,cited_by_count,authorships$K"
+# 2. citing works by the same authors: a short list, the likeliest follow-ups
+curl -s "https://api.openalex.org/works?filter=cites:<W>,authorships.author.id:<A1>|<A2>&select=id,title,publication_date,doi$K"
+# 3. all citing works, newest first (meta.count is the total; cursor=* pages past 200)
+curl -s "https://api.openalex.org/works?filter=cites:<W>&sort=publication_date:desc&per-page=200&cursor=*&select=id,title,publication_date,doi$K"
+# 4. citing works whose title or abstract holds the words for a repeat
+curl -s --get "https://api.openalex.org/works" \
+  --data-urlencode "filter=cites:<W>,title_and_abstract.search:(replication OR \"follow-up\" OR revisit OR revisiting OR \"earlier study\")" \
+  --data-urlencode "select=id,title,publication_date,doi" ${OPENALEX_API_KEY:+--data-urlencode "api_key=$OPENALEX_API_KEY"}
+# 5. Semantic Scholar's list (another count: 273 where OpenAlex had 473)
+curl -s "https://api.semanticscholar.org/graph/v1/paper/DOI:<doi>/citations?fields=title,year,externalIds&limit=1000" \
+  ${S2_API_KEY:+-H "x-api-key: $S2_API_KEY"}        # also arXiv:<id>; page with offset=
+# backward: the works a source cites
+curl -s "https://api.openalex.org/works/<W>?select=referenced_works$K"
+```
+
+- A preprint and its published version are two OpenAlex works with two
+  lists: look up every version of the seed (step 1 by each DOI).
+- An author without an id (step 1 prints null) is not in filter 2:
+  check that author's name in list 3 by eye.
+- Send no contact address in these requests (no `mailto=`).
+- Look each work of a list up in the session before reading it
+  (`scholar sessions show <s> -f json`, by DOI or title): one already
+  screened is not screened again, and one that bears on the claim and
+  is in no session is a missed study (appendix guide).
+- A follow-up on a web site is in none of these lists: search the web
+  for the study's name with "update", "follow-up", "replication", and
+  look at the authors' or the institute's publication page.
 
 ## Search by meaning: a check, not the record
 
@@ -973,6 +1014,11 @@ FOUND-VIA: WebSearch "cognitive load theory original paper" -> WebFetch <url>
 
 # Crossref / DOI metadata lookup
 FOUND-VIA: Crossref DOI 10.1023/A:1022193728205 (metadata + verification)
+
+# Followed from a cited source (seed key, direction, source, filter, count, date)
+FOUND-VIA: forward chaining from Caplin2026ABCs (OpenAlex filter=cites:W4415513885,
+             authorships.author.id:<ids>; 3 of 27 citing works, 2026-12-01);
+             in no session: <the cause, e.g. which group of the queries it fails>
 
 # deep-research skill (hard/contested claims)
 FOUND-VIA: deep-research "<question>" (report cited <source>)

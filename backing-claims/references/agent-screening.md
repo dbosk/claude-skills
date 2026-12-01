@@ -38,7 +38,13 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
 ## 2. Before screening
 
 - Run `scholar enrich S --fields abstract` first (`--pending-only` to
-  leave decided records alone).
+  leave decided records alone). It takes the whole session and looks up
+  by DOI only (scholar #373). When the session is too large for that,
+  the tier still gets its abstracts before the first batch goes out:
+  count the records without one in the exported sheets and look each up
+  by hand as in section 7, except those whose title places them in
+  another field (appendix guide, "Screening in tiers", "Tier 1 has its
+  abstracts").
 - An abstract that is only disclosure, funding or keyword text (scholar
   #287) counts as no abstract: blank it in the batch.
 - Screen in tiers, not every pending record (appendix guide,
@@ -101,15 +107,22 @@ Rules
    script that sorts or decides records; a script may only read the batch
    and check your file.
 3. A record without an abstract: decide from the title only where the
-   title settles the case (another field). Otherwise discard it with
-   exclusion no-abstract, keeping the bearing category the title
-   suggests (supports-claim or qualifies-claim) when it may bear on the
-   claim; such records go on a look-up list. Never keep a record without
-   an abstract. Its reason starts "no abstract; title: ..." and then
-   says why the title settles or suggests the category; the title
-   alone is not a reason.
+   title places it in another field (off-topic-false-hit). Otherwise
+   discard it with exclusion no-abstract and a bearing category
+   (supports-claim or qualifies-claim, whichever the title suggests);
+   such records go on a look-up list. A title on the claim's subject is
+   never called adjacent-subtopic: a venue or a title that "gives no
+   sign" of evidence is no finding. Never keep a record without an
+   abstract. Its reason starts "no abstract; title: ..." and then says
+   why the title places it in another field or suggests the category;
+   the title alone is not a reason.
 4. A record that bears on the claim but meets an exclusion criterion is
    discarded and keeps its bearing category.
+4a. These criteria are about what the paper reports: <tags>. Apply one
+   only when the abstract says so, never because the abstract does not
+   mention it. A study on the claim's subject whose abstract is silent
+   is kept, exclusion "-", its reason starting "full text needed: ..."
+   and naming the criterion that the full text must settle.
 5. Every row gets its own reason, and every reason says why: the title
    alone is not a reason. One sentence, at most about 300
    characters, naming what decides it and quoting the deciding words.
@@ -289,6 +302,18 @@ bearing category):
 - Record an abstract found this way with `scholar sessions set-abstract
   S --doi … --file abstract.txt --from "<where, date>"` (or
   `--abstracts-file`), then screen the record like any other.
+- A record without a DOI (Scopus returns such) is looked up by its exact
+  title; `enrich` cannot do it (scholar #373).
+
+The list is every no-abstract discard that is not off-topic, so its
+length is known before the screen is reported: the method gives it, and
+how many look-ups found an abstract.
+
+**Keeps marked "full text needed:"** (rule 4a) are a second list. Fetch
+each text (`scholar pdf fetch --text`), search it for the words of the
+criterion, then `sessions reset` and decide with a reason that quotes
+the text. Too many to read: appendix guide, "Exclusion criteria", "A
+criterion about what a paper reports needs the paper".
 
 ## 8. Check the screen
 
