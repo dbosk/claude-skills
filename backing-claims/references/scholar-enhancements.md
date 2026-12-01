@@ -163,9 +163,10 @@ an older install):
 
 ## Delivered November 2026, later rounds (PRs #261–#354)
 
-Merged 2026-11-20 to 2026-11-27 (PRs #261–#358; installed via pipx from
-main at a35ad03 on 2026-11-27; `scholar prov check --help` failing is the tell of
-an older install). The screening procedure these serve is
+Merged 2026-11-20 to 2026-12-01 (PRs #261–#372; installed via pipx from
+main at e5a4521 on 2026-12-01; `scholar prov check --help` failing is the tell of
+an install older than 2026-11-27, and its text lacking "failed Crossref
+lookup" of one older than 2026-12-01). The screening procedure these serve is
 `agent-screening.md`, with `scripts/validate_screen.py`.
 
 | Issue | Capability | Command |
@@ -211,6 +212,9 @@ an older install). The screening procedure these serve is
 | [#347](https://github.com/dbosk/scholarcli/issues/347) | A whole sheet decided in one run, one verdict per row, for an agent, a classifier or a human; with `--sheet --strict` missing, repeated and extra rows are refused; a human's reason is stored (`human_reason`) | `sessions decide S --verdicts-file F [--sheet B.tsv] [--strict]`; `decide --source human --reason/--reasons-file` |
 | [#344](https://github.com/dbosk/scholarcli/issues/344) | The documentation's build check accepts references that cycle through up to eight states, with a warning | `make -C doc check` |
 | [#349](https://github.com/dbosk/scholarcli/issues/349) (part A) | One procedure for every screener, data and commands: a batch id stored for a human's and a relayed classifier's decisions as for an agent's; decisions counted per source by reason (in words, tags only, none; a theme or motivation tag is a reason); `check-batches` reads a human's reasons; `reconcile` warns when a fold drops a human's reason | `sessions show` ("Reasons of the decisions: …"), `sessions check-batches S` |
+| [#349](https://github.com/dbosk/scholarcli/issues/349) (part B) | The same rules for every screener, a human included: at most one category per record, and it must fit the status (keep: supports, qualifies, adjacent; discard: adjacent, off-topic); a discard may carry an exclusion criterion and no category ("bears on the claim but excluded"); a changed category is a change, not a confirmation; confirming a stored record whose category does not fit, or that holds two, is refused. In the TUI, `r` gives or changes the reviewer's reason (refused on another reviewer's decision) and `K` on a record already kept leaves its tags | `sessions decide … --verdicts-file`; `sessions resume S --by NAME`, key `r` |
+| [#353](https://github.com/dbosk/scholarcli/issues/353), [#355](https://github.com/dbosk/scholarcli/issues/355), [#356](https://github.com/dbosk/scholarcli/issues/356), [#359](https://github.com/dbosk/scholarcli/issues/359) | Provenance commands: a quoted `<template>` counts as a placeholder; a Crossref lookup that fails is its own outcome and makes `prov check --metadata` exit 1 (it is not "not known to Crossref"); `prov import` refuses a block with a field given twice, imports the others and exits 1; `prov export --in-place` keeps such a block as written and names it on stderr | `scholar prov check refs.bib --quotes --metadata`; `scholar prov import refs.bib` |
+| [#367](https://github.com/dbosk/scholarcli/issues/367) | Models served by a local Ollama work with the classifier and `rq`: `llm-ollama` is installed with scholar. The server must be running; without it the model, or an alias to it, reads as "Unknown model" ([#371](https://github.com/dbosk/scholarcli/issues/371)) | `scholar llm classify S -m <alias or ollama/NAME>` |
 
 Behaviour changes to know: `scholar pdf quote` exits 1 with "Download
 failed" when no PDF could be had (it printed "No candidate passages

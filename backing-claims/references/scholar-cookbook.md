@@ -519,7 +519,11 @@ Crossref. What it could not check is printed and counted, not an error,
 and is still unverified: a QUOTE "not checked" (no cached full text) waits
 for `scholar pdf fetch --text` or `scholar pdf import`, or a check by hand;
 a DOI "not known to Crossref" (no DataCite fallback) has its metadata
-checked by hand. Titles must be equal after folding case, accents and
+checked by hand. A Crossref lookup that failed is neither: it is counted
+apart and the exit status is 1, so run the check again. `prov import`
+refuses a block that gives a field twice (the other blocks are imported,
+exit 1), and `prov export --in-place` leaves such a block as written and
+names it on stderr. Titles must be equal after folding case, accents and
 punctuation; a subtitle Crossref lacks is a note.
 
 Find a paper's ID with `scholar notes list` or `scholar sessions`. The `.bib`
@@ -669,12 +673,17 @@ the reasons options. `--source agent` needs `--by` and stores the reasons
 as a reasons file does; `--source llm` needs `--by` (the model), and each
 category must fit its verdict; `--source human` takes the reason as
 optional (empty or `-`) and ignores a confidence with a note. Once the
-session uses categories, every line, a human's included, needs exactly
-one that fits its verdict. With `--sheet`, the file answers the whole
+session uses categories, a `kept` line, a human's included, needs exactly
+one that fits its verdict; a `discarded` line needs one that fits, or no
+category and an exclusion criterion as its tag (a record that bears on
+the claim and is excluded all the same). With `--sheet`, the file answers the whole
 sheet: `--strict` refuses missing rows, rows given twice and rows not on
 the sheet. A human's line without a reason on an unreviewed agent or LLM
 decision confirms it (the machine's reason stays); with a reason, the
-human's is stored too (`human_reason`). A `# batch: ID` line is stored
+human's is stored too (`human_reason`). Another category is a change,
+not a confirmation, and a stored record whose category does not fit its
+status, or that holds two categories, cannot be confirmed: decide it
+anew. A `# batch: ID` line is stored
 with the decisions of every source, and `sessions check-batches` lists
 those batches. `sessions show` counts the reasons per source ("Reasons of
 the decisions: human (3): 1 in words, 1 tags only, 1 without a reason"):
@@ -782,6 +791,13 @@ taken whole); `--max-confidence`, `--no-confidence` and `--census`
 select otherwise. `--report` gives each band's rate with its interval,
 and for the whole a weighted estimate without an interval, only once
 every band is fully reviewed.
+
+**A local model.** `-m` takes any model or alias the `llm` package knows,
+a model served by a local Ollama included (`llm-ollama` comes with
+scholar; `ollama/NAME`, or an alias to it). The server must be running:
+without it the name reads as "Unknown model". Try a new model on a few
+records that another screener has decided before trusting it with a
+screen (`--second-screen`, then `sessions agreement`).
 
 **What a classifier run cost.** `llm classify` (and `rq`) end with a line
 such as `Requests: 1 batch + 1 retry of 9 papers; left pending: 1;
