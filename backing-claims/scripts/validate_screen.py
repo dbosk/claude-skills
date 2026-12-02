@@ -20,7 +20,10 @@ Checks (a failure of any one exits 1):
   ids          every batch id exactly once, in batch order
   columns      required columns present; verdict, category, exclusion and
                theme in their vocabularies; keep only with a keep category
-               and a record that has an abstract
+               and a record that has an abstract; a discard never with a
+               keep category: a record that bears on the claim but is
+               excluded has its exclusion and an empty category ("-"),
+               as `scholar sessions decide` requires
   confidence   a number in [0, 1]
   reasons      no empty or placeholder reason
   duplicates   more than --max-dup rows (default 3) with one normalised
@@ -29,13 +32,14 @@ Checks (a failure of any one exits 1):
                <id> and a run of 75% or more of its title's words by
                <title>, so "subject is <title>." templates count as one
                reason.  A templated group (or run) is only a warning when
-               every row is a discard that bears on nothing (category
-               not a keep category) and either has confidence >=
-               --template-accept-conf (0.9) or carries the exclusion
-               --template-accept-exclusion (no-abstract) with an empty
-               abstract, and the group's confidences vary (two values or
-               more, the commonest on at most --template-max-mode-share,
-               0.9, of its rows); a keep, a bearing category, a less sure
+               every row is a discard that bears on nothing (a discard
+               category) and has confidence >= --template-accept-conf
+               (0.9), or carries the exclusion --template-accept-exclusion
+               (no-abstract) with an empty abstract (with a discard
+               category or with none), and the group's confidences vary
+               (two values or more, the commonest on at most
+               --template-max-mode-share, 0.9, of its rows); a keep, an
+               excluded record without a category, a less sure
                row or one confidence throughout fails, and so does a
                group on more than --template-max-batch-share (0.5) of a
                batch of --template-share-min-rows (20) or more ("mostly
@@ -390,10 +394,20 @@ def check(out_rows, batch_rows, vocab, opts):
         no_abs = not str(b.get("abstract") or "").strip()
         if v not in ("keep", "discard"):
             bad["verdict not keep/discard"].append(i)
-        if c not in cats:
+        # A record that bears on the claim but is excluded carries its
+        # exclusion and no category: scholar's `sessions decide` refuses a
+        # bearing category on a discard (the author's decision, #349).
+        excluded = v == "discard" and c in EMPTY and (
+            e not in EMPTY or (not has_excl and
+                               r.get("no_abstract") in (True, "true", "True")))
+        if c not in cats and not excluded:
             bad["category not in vocabulary"].append(i)
         if v == "keep" and c in cats and c not in keep_cats:
             bad["keep with a discard category"].append(i)
+        if v == "discard" and c in keep_cats:
+            bad["discard with a bearing category (leave the category "
+                "empty: the exclusion is its tag, the reason says what it "
+                "bears on)"].append(i)
         if v == "keep" and b and no_abs:
             bad["keep of a record without an abstract"].append(i)
         if has_excl:
@@ -403,8 +417,6 @@ def check(out_rows, batch_rows, vocab, opts):
                 bad["discard without an exclusion"].append(i)
             if v == "discard" and excl and e not in EMPTY and e not in excl:
                 bad["exclusion not in vocabulary"].append(i)
-        elif v == "discard" and c in keep_cats and r.get("no_abstract") not in (True, "true", "True"):
-            bad["discard with a keep category, no exclusion or no_abstract"].append(i)
         if has_theme:
             if v == "discard" and t not in EMPTY:
                 bad["discard with a theme"].append(i)
@@ -442,15 +454,20 @@ def check(out_rows, batch_rows, vocab, opts):
     def accepted(r):
         v = str(r.get("verdict") or "").strip().lower()
         c = str(r.get("category") or "").strip()
-        if v != "discard" or c not in cats or c in keep_cats:
+        if v != "discard" or c in keep_cats:
             return False
         e = str(r.get("exclusion") or "").strip()
         if e in EMPTY and r.get("no_abstract") in (True, "true", "True"):
             e = "no-abstract"                 # a sheet without exclusions
         b = rec.get(str(r.get("id")), {})
+        # a no-abstract discard has only its title to go on, with a category
+        # (another field) or without one (a title on the subject: look-up list)
         if (opts.template_accept_exclusion and e == opts.template_accept_exclusion
-                and not str(b.get("abstract") or "").strip()):
+                and not str(b.get("abstract") or "").strip()
+                and (c in cats or c in EMPTY)):
             return True
+        if c not in cats:                     # excluded although it bears
+            return False
         try:
             return float(r.get("confidence")) >= opts.template_accept_conf
         except (TypeError, ValueError):
@@ -663,7 +680,8 @@ def scholar_dry_run(out_rows, session, by, timeout=600, batch_id=None):
         # an id `other-session|paper-id` belongs to that session
         rid = str(r.get("id"))
         sess, pid = rid.rsplit("|", 1) if "|" in rid else (session, rid)
-        key = (sess, v, str(r.get("category") or "").strip(),
+        cat = str(r.get("category") or "").strip()
+        key = (sess, v, "" if cat in EMPTY else cat,
                "" if second in EMPTY else second)
         groups.setdefault(key, []).append((pid, r))
     results = []
