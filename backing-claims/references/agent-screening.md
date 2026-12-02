@@ -320,6 +320,17 @@ those records. Records stored under the earlier rule (a bearing category
 beside an exclusion on a discard) stay as they are and are counted with
 them.
 
+**What scholar does not enforce.** scholar lets `adjacent-subtopic` stand
+on a keep as well as on a discard (a neighbouring work kept as context),
+and through the first batch of a session it does not yet check that a
+category fits its verdict (scholar #403). The brief's mapping is
+stricter (adjacent-subtopic is a discard), so `validate_screen.py` is
+what catches such a row from an agent; run it on every batch, the first
+too. A classifier (`llm classify`) is checked against scholar's table
+only: after a run, list its keeps under `adjacent-subtopic` and its
+verdicts on records without an abstract (with `--no-enrich` it judges
+those on the title, scholar #404) and decide them by hand.
+
 ## 7. Look-ups for bearing records without an abstract
 
 For each record on the look-up list (discarded as no-abstract with no
