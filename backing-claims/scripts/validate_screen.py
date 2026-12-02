@@ -397,9 +397,12 @@ def check(out_rows, batch_rows, vocab, opts):
         # A record that bears on the claim but is excluded carries its
         # exclusion and no category: scholar's `sessions decide` refuses a
         # bearing category on a discard (the author's decision, #349).
-        excluded = v == "discard" and c in EMPTY and (
-            e not in EMPTY or (not has_excl and
-                               r.get("no_abstract") in (True, "true", "True")))
+        # (in a sheet without an exclusion column, `no_abstract: true`
+        # stands for the exclusion, and only where the batch record really
+        # has no abstract)
+        flagged = (not has_excl and no_abs and
+                   r.get("no_abstract") in (True, "true", "True"))
+        excluded = v == "discard" and c in EMPTY and (e not in EMPTY or flagged)
         if c not in cats and not excluded:
             bad["category not in vocabulary"].append(i)
         if v == "keep" and c in cats and c not in keep_cats:
@@ -677,6 +680,9 @@ def scholar_dry_run(out_rows, session, by, timeout=600, batch_id=None):
         if v not in ("keep", "discard"):
             continue
         second = str(r.get("exclusion" if v == "discard" else "theme") or "").strip()
+        if (v == "discard" and second in EMPTY
+                and r.get("no_abstract") in (True, "true", "True")):
+            second = "no-abstract"            # scholar wants a tag on a discard
         # an id `other-session|paper-id` belongs to that session
         rid = str(r.get("id"))
         sess, pid = rid.rsplit("|", 1) if "|" in rid else (session, rid)

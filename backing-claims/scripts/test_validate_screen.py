@@ -317,11 +317,13 @@ def test_each_column_rule_alone(tmp_path):
 
 def test_discard_with_keep_category_without_exclusion_column(tmp_path):
     recs = batch(3)
+    recs[0]["abstract"] = ""                      # the flag below is true
     o, b = write(tmp_path, recs, good_rows(recs), fmt="jsonl")
     lines = [json.loads(x) for x in o.read_text().splitlines()]
     for x in lines:
         del x["exclusion"], x["theme"]
     lines[0]["verdict"] = "discard"
+    lines[0]["reason"] = "no abstract; title: the title is on the subject, zulu yankee"
     o.write_text("".join(json.dumps(x) + "\n" for x in lines))
     rc, rep, _ = run(o, b)
     assert rc == 1 and "discard with a bearing category" in messages(rep)
@@ -1302,7 +1304,8 @@ def test_templated_no_abstract_discards_without_category_warn(tmp_path):
 
 def test_templated_excluded_bearing_discards_fail(tmp_path):
     recs, rows = templated_sheet(cat="-", excl="off-question", conf="0.95")
-    assert run(*write(tmp_path, recs, rows))[0] == 1
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
 
 
 def test_scholar_dry_run_sends_the_exclusion_alone(tmp_path):
@@ -1316,3 +1319,66 @@ def test_scholar_dry_run_sends_the_exclusion_alone(tmp_path):
                 if l.startswith("sessions decide") and "--discard" in l)
     assert "-t off-question" in disc and "-t -" not in disc
     assert disc.count(" -t ") == 1
+
+
+# ---- found by the independent review of the tests above (2026-12-02) ----
+
+def flagged_sheet(tmp_path, abstract=""):
+    """A JSONL sheet without exclusion and theme columns whose first row is
+    a discard with no category and `no_abstract: true`."""
+    recs = batch(3)
+    recs[0]["abstract"] = abstract
+    o, b = write(tmp_path, recs, good_rows(recs), fmt="jsonl")
+    lines = [json.loads(x) for x in o.read_text().splitlines()]
+    for x in lines:
+        del x["exclusion"], x["theme"]
+    lines[0].update(verdict="discard", category="", no_abstract=True,
+                    reason="no abstract; title: the title is on the subject, zulu yankee")
+    o.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    return o, b
+
+
+def test_no_abstract_flag_is_checked_against_the_batch(tmp_path):
+    o, b = flagged_sheet(tmp_path, abstract="An abstract that is there.")
+    rc, rep, _ = run(o, b)
+    assert rc == 1 and "category not in vocabulary" in messages(rep)
+    o, b = flagged_sheet(tmp_path)
+    rc, rep, _ = run(o, b)
+    assert rc == 0, rep["failures"]
+
+
+def test_flagged_no_abstract_discard_is_sent_with_a_tag(tmp_path):
+    # scholar: "Discarding requires at least one --tag as motivation"
+    o, b = flagged_sheet(tmp_path)
+    env = stub_env(tmp_path)
+    rc, rep, err = run_env(o, b, env, "--scholar", "my-session")
+    assert rc == 0, (err, rep)
+    log = (tmp_path / "stub.log").read_text()
+    disc = next(l for l in log.splitlines()
+                if l.startswith("sessions decide") and "--discard" in l)
+    assert "-t no-abstract" in disc
+
+
+def test_empty_category_without_exclusion_or_flag_fails(tmp_path):
+    recs = batch(3)
+    o, b = write(tmp_path, recs, good_rows(recs), fmt="jsonl")
+    lines = [json.loads(x) for x in o.read_text().splitlines()]
+    for x in lines:
+        del x["exclusion"], x["theme"]
+    lines[0].update(verdict="discard", category="")
+    o.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    rc, rep, _ = run(o, b)
+    assert rc == 1 and "category not in vocabulary" in messages(rep)
+
+
+def test_empty_category_does_not_excuse_an_unknown_exclusion(tmp_path):
+    recs = batch(4)
+    rows = excluded_bearing_rows(recs, excl="out-of-period")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and "exclusion not in vocabulary" in messages(rep)
+
+
+def test_templated_no_abstract_without_category_needs_an_empty_abstract(tmp_path):
+    recs, rows = templated_sheet(cat="-", excl="no-abstract", conf="0.95")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and checks(rep) == ["duplicates"]
