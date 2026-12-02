@@ -355,8 +355,10 @@ scholar sessions chain <s> --direction citations --min-sources 2   # add only wo
   that repeats it: that is its `FOUND-VIA`.
 - With `--min-sources` the round stores how many works were returned,
   added and left out: give those numbers in the method.
-- Web of Science answers one page of 100 (reported as incomplete,
-  scholar #394). A work that shares only a title with another record is
+- Web of Science's answer is followed to its end; one of more than ten
+  requests says so once on stderr ("about P requests"), and an answer
+  is "incomplete" with its reason when records were left out. A work
+  that shares only a title with another record is
   set apart and listed, not added: look at those by hand.
 - The command changes the session (a round and entries) each time it
   runs; it asks the providers afresh.
@@ -428,8 +430,10 @@ scholar sessions add <s> --doi <doi> --found-via "<how it was found>"
   year by hand and retire the unsplit record (`sessions retire-search`).
   A search that stopped short without an error is not listed (#332).
 - `explain-miss` asks the provider itself, so stemming and phrases are
-  the provider's; it can ask only OpenAlex so far (#392), prints the
-  number of requests first and never writes the session.
+  the provider's; it can ask OpenAlex and Web of Science, prints the
+  number of requests first and never writes the session. In a session
+  completed by year splits, name the searches to explain with
+  `--record ID` (ids as `sessions show` prints them).
 - A work added with `sessions add` is pending like any other;
   `prov found-via` prints "Not reproducible: added by hand (...)": that
   line, with a date, is its `FOUND-VIA`.

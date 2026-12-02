@@ -229,12 +229,13 @@ requests; `sessions show` and `prov found-via` print `--limit 1000` for
 records made under the old default; a refused save exits 1 (130 on Ctrl-C)
 with one line naming the kept file.
 
-## Delivered December 2026 (PRs #381–#402)
+## Delivered December 2026 (PRs #381–#416)
 
 Merged 2026-12-01 and 2026-12-02; installed via pipx from main at
-ca32d42 on 2026-12-02 (`scholar sessions chain --help` failing is the
-tell of an install older than 2026-12-01, and `sessions decide --help`
-not naming `bears-on-claim` of one older than 2026-12-02). They came out of the post-mortem of a search that missed five
+fa056c2 on 2026-12-02 (`scholar sessions chain --help` failing is the
+tell of an install older than 2026-12-01, and `scholar sessions
+explain-miss --help` not naming `--record` of one older than the
+evening of 2026-12-02). They came out of the post-mortem of a search that missed five
 bearing studies; each replaces a work-around this skill had.
 
 | Issue | Now | Command |
@@ -244,7 +245,7 @@ bearing studies; each replaces a work-around this skill had.
 | #375 | the session stores the studies its searches must return and reports them per query and provider (returned, failed, capped, not recorded) | `scholar sessions known S --add REF --why TEXT`, `--remove REF`, report with `--strict`, `-f json` |
 | #376 | failed and skipped searches are run again from their stored line; the screen sheet, `llm classify` and a machine's `sessions decide` say so on stderr while any is left | `scholar sessions retry S [-p P]... [--incomplete] [--dry-run]` |
 | #377 | citations and references are followed into the session without a cap; every answer is stored as a count, incomplete or failed, and every work says from which paper, in which direction and by which provider it came | `scholar sessions chain S --direction citations\|references\|both [--from kept \| --paper-id ID... \| --doi D...] [-p s2\|openalex\|wos]... [--min-sources N] [--dry-run]` |
-| #378 | why no search returned a work: not in the index, returned now, excluded by the filters, or excluded by group n of the query (OpenAlex only so far) | `scholar sessions explain-miss S (--doi D... \| --known) [--max-requests N] [--dry-run] [-f json]` |
+| #378 | why no search returned a work: not in the index, returned now, excluded by the filters, or excluded by group n of the query (OpenAlex; Web of Science since #392) | `scholar sessions explain-miss S (--doi D... \| --known) [--max-requests N] [--dry-run] [-f json]` |
 | #379 | a query's AND-ed groups and what each provider's row of `scholar syntax` does not list for it | `scholar lint "QUERY" [-p P]...`, `scholar lint -n SESSION` |
 | #380 | a work found by hand goes into the session with how it was found; `prov found-via` prints it as not reproducible | `scholar sessions add S (--doi D \| --title T [--author A]... [--year Y]) --found-via TEXT [--by NAME]` |
 
@@ -260,7 +261,27 @@ Merged 2026-12-02, from the first run of that build on a large session:
 What a lookup record now says (`sessions decide` reads it): `none-found`,
 `title-not-found` and `title-ambiguous` are completed lookups; `failed`,
 `none-asked` and `no-doi` (no DOI and no lookup by title made) are not.
-`llm classify` keeps the record of its own lookups.
+`llm classify` and `llm synthesize` keep the record of their own
+lookups, and save it before the model is asked.
+
+Merged 2026-12-02, later the same day (what the reviews of the above
+had left open):
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #386 | a lookup by DOI answers with the work under that DOI or with nothing: IEEE, Web of Science and Scopus compare the answer's DOI, and IEEE and Scopus look through 25 hits for it | `scholar enrich`; the source record of `sessions chain` on Web of Science |
+| #391 | `llm synthesize` keeps a lookup record for the abstracts it looks up | `sessions show`, the line on records decided without an abstract |
+| #394 | Web of Science's citing works and references are followed to the end of the answer; an answer is "failed" only when a request failed, "incomplete" with its reason otherwise; an answer of more than ten requests says so once on stderr | `scholar sessions chain S -p wos` |
+| #403 | a category that does not fit its verdict is refused in every session, from the first batch on, by every way in | `sessions decide`, `sessions screen`, the TUI's blind screening, `llm classify` |
+| #404 | `llm classify` leaves pending a record with no abstract and no completed lookup, and prints the `enrich` line for it; its own lookups include the lookup by title (at most 50 unasked per run, as `enrich`); a run with nothing it can send exits 1 | `scholar llm classify S`; `--without-abstract` sends such records all the same |
+| #392 | `explain-miss` explains chosen searches (ids as `sessions show` prints them), a dry run is never refused and names the `--max-requests` a run passes with, a one-group query says whether the filters exclude the work too, and Web of Science can be asked beside OpenAlex (Expanded tier tested on recorded answers; Starter only on a page written by hand) | `scholar sessions explain-miss S --doi D --record ID... [-p P] [--dry-run]` |
+| #393 | the OpenAlex rows state what its search page says (precedence NOT, AND, OR; words side by side are one AND group; a minus sign does not exclude; stemming); the lint reads each `*` and `?` sent to OpenAlex as a wildcard (refused, 400), as what the page calls punctuation, as a question mark, or as unsettled, on three recorded refusals | `scholar syntax`; `scholar lint "QUERY" -p openalex` |
+| #395 | `-t bears-on-claim` alone adds the mark to a stored discard that holds its criterion; `sessions retry` says once that it saved; records whose lookup by title took no work have their own part in the line on records decided without an abstract; classify looks up as many further records as it set apart | `sessions decide --discard -t bears-on-claim --paper-id ID`; `sessions show`; `llm classify` |
+
+A query with `*` or `?` cannot be run on OpenAlex as scholar sends it
+(#412, open): the search is recorded as failed with OpenAlex's reason.
+Write the OpenAlex query without wildcards (it stems), and say in the
+method that the strings differ.
 
 ## Future ideas (not yet built)
 
@@ -283,14 +304,12 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 
 | Issue | Gap | Work-around until then |
 |---|---|---|
-| #386 | the IEEE lookup by DOI takes the top hit of a text search without comparing its DOI (it serves `enrich`) | read an abstract that `enrich` took from IEEE against the title before quoting it |
-| #391 | `llm synthesize` looks abstracts up without keeping a lookup record | run `scholar enrich` on the kept records first |
-| #392 | `sessions explain-miss` can ask only OpenAlex | the group-by-group test by hand for the other databases (appendix guide, "When a study turns out to have been missed") |
-| #393 | `scholar syntax` and `lint` lack what OpenAlex's search page states (precedence, a wildcard refused in the stemmed search) | read help.openalex.org/api/searching/ for a query that mixes AND and OR or uses a wildcard |
-| #394 | `sessions chain` gets one page of 100 from Web of Science (reported as incomplete) | take a much-cited source's citing works from OpenAlex or Semantic Scholar |
 | #332 | an OpenAlex search can stop near 10,000 records without an "incomplete" mark (seen again 2026-12-01: 9,914 of 39,288) | compare each OpenAlex count with the total the provider reports; complete by year splits, and mind that each split adds its own first places to the tier of `--top K` |
-| #395 | small points left by reviews, among them: the tag `bears-on-claim` can be added to a stored discard only with its criterion given again | give `-t <criterion> -t bears-on-claim`, or a verdicts-file line that repeats the stored reason and confidence |
-| #403 | the rule that a category fits its status is not applied to the first batch of a session without categories | run `scripts/validate_screen.py` on every batch, the first too |
+| #412 | a query with a wildcard is refused by OpenAlex (400) and recorded as failed | a second query without wildcards for OpenAlex; `scholar lint -p openalex` says which characters are at stake |
+| #414 | a year filter is appended to a Web of Science query without parentheses, so a query written with field tags and OR at its top level (`TI=a OR TI=b`) may get the years on its last alternative only (read in the code, not tried live) | put such a query in parentheses yourself: `(TI=a OR TI=b)` |
+| #415 | `scholar lint` gives the preprint-server providers (ssrn, biorxiv ...) none of OpenAlex's findings, though they send its search | lint the query with `-p openalex` as well |
+| #410 | `pdf fetch --text` once stored a one-page translation as a paper's full text and said OK (reported, not reproduced) | check the page count and language of a fetched text before quoting from it |
+| #417 | `llm classify --second-screen` does not save its abstract lookups before the model is asked | none needed: a failed run repeats the lookups |
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).
