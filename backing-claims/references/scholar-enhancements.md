@@ -229,11 +229,12 @@ requests; `sessions show` and `prov found-via` print `--limit 1000` for
 records made under the old default; a refused save exits 1 (130 on Ctrl-C)
 with one line naming the kept file.
 
-## Delivered December 2026 (PRs #381–#390)
+## Delivered December 2026 (PRs #381–#402)
 
-Merged 2026-12-01; installed via pipx from main at dda86f2 the same day
-(`scholar sessions chain --help` failing is the tell of an older
-install). They came out of the post-mortem of a search that missed five
+Merged 2026-12-01 and 2026-12-02; installed via pipx from main at
+ca32d42 on 2026-12-02 (`scholar sessions chain --help` failing is the
+tell of an install older than 2026-12-01, and `sessions decide --help`
+not naming `bears-on-claim` of one older than 2026-12-02). They came out of the post-mortem of a search that missed five
 bearing studies; each replaces a work-around this skill had.
 
 | Issue | Now | Command |
@@ -246,6 +247,15 @@ bearing studies; each replaces a work-around this skill had.
 | #378 | why no search returned a work: not in the index, returned now, excluded by the filters, or excluded by group n of the query (OpenAlex only so far) | `scholar sessions explain-miss S (--doi D... \| --known) [--max-requests N] [--dry-run] [-f json]` |
 | #379 | a query's AND-ed groups and what each provider's row of `scholar syntax` does not list for it | `scholar lint "QUERY" [-p P]...`, `scholar lint -n SESSION` |
 | #380 | a work found by hand goes into the session with how it was found; `prov found-via` prints it as not reproducible | `scholar sessions add S (--doi D \| --title T [--author A]... [--year Y]) --found-via TEXT [--by NAME]` |
+
+Merged 2026-12-02, from the first run of that build on a large session:
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #396 | a search's record is still its latest run; where more papers of the session are linked to the search than the record counts, both numbers are given ("1,000 of about 14,652, incomplete (...); 6,992 papers of this session are linked to this search") | `sessions show` (JSON `linked_papers`), the lines of `sessions retry`, the report's table of searches; quote the linked number in a method when the two differ |
+| #348 | a quote whose first or last word is run together with its neighbour in the stored text is "joined": a note, counted apart, not refused under `--strict`; a join that would cut a prefix or suffix stays a miss, and its message gives the record's text as stored, which, quoted, passes | `sessions decide`, `sessions screen`, `llm classify`; a mark and `joined_quotes` in `sessions show`; a count in the report's sentence on quotes |
+| #399 | the tag `bears-on-claim` beside the exclusion criterion of a discard marks a work that bears on the claim; refused on a keep, beside a category, alone, and beside a criterion that means "not judged" (`no-abstract`, `insufficient-information`, a version note); not read by the agreement between screeners | `-t <criterion> -t bears-on-claim`, the TAGS column of a verdicts file; "Excluded although bearing on the claim: N" in `sessions show`; the audit caption and rows; `--bearing-only` |
+| #397 | the Web of Science lookup by DOI no longer logs "has no attribute 'last_total'" on every call, and a DOI it does not hold on the Expanded tier is "none found", not "failed" | `scholar enrich` |
 
 What a lookup record now says (`sessions decide` reads it): `none-found`,
 `title-not-found` and `title-ambiguous` are completed lookups; `failed`,
@@ -278,7 +288,9 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 | #392 | `sessions explain-miss` can ask only OpenAlex | the group-by-group test by hand for the other databases (appendix guide, "When a study turns out to have been missed") |
 | #393 | `scholar syntax` and `lint` lack what OpenAlex's search page states (precedence, a wildcard refused in the stemmed search) | read help.openalex.org/api/searching/ for a query that mixes AND and OR or uses a wildcard |
 | #394 | `sessions chain` gets one page of 100 from Web of Science (reported as incomplete) | take a much-cited source's citing works from OpenAlex or Semantic Scholar |
-| #332 | an OpenAlex search can stop near 10,000 records without an "incomplete" mark | compare each OpenAlex count with the total the provider reports |
+| #332 | an OpenAlex search can stop near 10,000 records without an "incomplete" mark (seen again 2026-12-01: 9,914 of 39,288) | compare each OpenAlex count with the total the provider reports; complete by year splits, and mind that each split adds its own first places to the tier of `--top K` |
+| #395 | small points left by reviews, among them: the tag `bears-on-claim` can be added to a stored discard only with its criterion given again | give `-t <criterion> -t bears-on-claim`, or a verdicts-file line that repeats the stored reason and confidence |
+| #403 | the rule that a category fits its status is not applied to the first batch of a session without categories | run `scripts/validate_screen.py` on every batch, the first too |
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).
