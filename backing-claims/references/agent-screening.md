@@ -104,7 +104,8 @@ Research context (verbatim from the session):
 
 Category -> verdict: supports-claim, qualifies-claim -> keep;
 adjacent-subtopic, off-topic-false-hit -> discard. A record that bears on
-the claim and is excluded all the same gets NO category (rules 3 and 4).
+the claim and meets an exclusion criterion -> discard, with bears-on-claim
+in the category column (rule 4). No category ("-") only under rule 3.
 Exclusion tags (every discard gets exactly one): <tags>, no-abstract.
 Themes (keeps only): <theme = meaning, ...>.
 
@@ -124,9 +125,11 @@ Rules
    ..." and then says why the title places it in another field or on
    the subject; the title alone is not a reason.
 4. A record that bears on the claim but meets an exclusion criterion is
-   discarded with that criterion as its exclusion and no category
-   (category "-"); its reason says what it bears on and why it is
-   excluded. Never write supports-claim or qualifies-claim on a discard.
+   discarded with that criterion as its exclusion and bears-on-claim in
+   the category column; its reason says what it bears on, in which
+   direction, and why it is excluded. Never write supports-claim or
+   qualifies-claim on a discard, and never bears-on-claim on a record
+   without an abstract (rule 3).
 4a. These criteria are about what the paper reports: <tags>. Apply one
    only when the abstract says so, never because the abstract does not
    mention it. A study on the claim's subject whose abstract is silent
@@ -147,7 +150,8 @@ Rules
 Output: <output path>, a TSV with the header
 id  verdict  category  exclusion  theme  confidence  reason
 and one line per record in batch order (exclusion "-" for a keep, theme
-"-" for a discard, category "-" for a discard under rule 3 or 4). Check that every id appears once.
+"-" for a discard, category "-" for a discard under rule 3,
+bears-on-claim for one under rule 4). Check that every id appears once.
 Batch: <batch path> (a screen sheet: # lines, then a tab-separated
 header id, title, year, venue, abstract and one record per line).
 Reply with one line: the output path, the row count, the counts per
@@ -200,8 +204,8 @@ group's confidences vary: two values or more, the commonest on at most
 at most half of a batch of 20 rows or more (`--template-max-batch-share`,
 `--template-share-min-rows`). A no-abstract discard without a category
 (rule 3: a title on the subject) is accepted in the same way. A
-templated row with lower confidence, an excluded record that bears on
-the claim (no category, another exclusion) or a keep fails, and so does a group with one
+templated row with lower confidence, a bears-on-claim row or a keep
+fails, and so does a group with one
 confidence throughout or one that is "mostly one template"; the failure
 lists the rows to re-screen (`unaccepted` in `--json`).
 The rule exists for batches already screened: the review samples of
@@ -302,13 +306,19 @@ reasons hold 1 to 2000 characters and are stored as written. An agent decision n
 
 **One category per record, and none on an excluded record that bears on
 the claim.** `sessions decide` refuses supports-claim or qualifies-claim
-on a discard ("discard it with the exclusion criterion as its tag and no
-category"; the author's decision, scholar #349), for every source. The
-sheet follows the same rule (rules 3 and 4 of the brief), so the
-validator and scholar agree, and `--scholar` sends such a row with its
-exclusion as the only tag. Records stored under the earlier rule (a
-bearing category beside an exclusion on a discard) stay as they are; a
-new decision on one of them is judged by the new rule.
+on a discard (the author's decision, scholar #349), for every source.
+Such a record is stored with its exclusion criterion and the tag
+`bears-on-claim` (scholar #399): `sessions decide --discard -t
+<criterion> -t bears-on-claim`. scholar refuses that tag on a keep,
+beside a category, without a criterion, and beside a criterion that
+means "not judged" (`no-abstract`, `insufficient-information`). The
+sheet says the same with `bears-on-claim` in its category column (rule
+4), the validator checks it, and `--scholar` sends the two tags.
+`sessions show` then gives "Excluded although bearing on the claim: N",
+and the audit table, `--bearing-only` and the tier-sample counts include
+those records. Records stored under the earlier rule (a bearing category
+beside an exclusion on a discard) stay as they are and are counted with
+them.
 
 ## 7. Look-ups for bearing records without an abstract
 
@@ -354,9 +364,10 @@ criterion about what a paper reports needs the paper".
   (category, and bearing vs not bearing), with the strata.
 - **Report the bearing counts in two parts:** firm, and borderline (a
   ruling below 0.6 that nobody re-read). Records that bear on the claim
-  but are excluded are the discards with an exclusion other than
-  no-abstract and no category: count them by criterion, apart from the
-  keeps.
+  but are excluded carry `bears-on-claim`: give their count by
+  criterion, apart from the keeps (`sessions show`: "Excluded although
+  bearing on the claim"). The agreement between two screens does not
+  read that tag: compare those rows by hand.
 - **Model decisions** (`llm classify`): draw stratified seeded samples of
   keeps and discards, `scholar llm sample S --kept -n N --seed X` and
   `--discarded`, and report them with `scholar llm sample S --report`.

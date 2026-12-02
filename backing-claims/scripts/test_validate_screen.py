@@ -1259,10 +1259,11 @@ def test_templated_run_over_half_the_batch_fails(tmp_path):
 
 
 # ---- a record that bears on the claim but is excluded carries the
-# ---- exclusion and no category (scholar's `sessions decide` refuses a
-# ---- category on such a discard; author's decision, scholar #349) ----
+# ---- exclusion and, in the category column, `bears-on-claim`: scholar
+# ---- refuses supports/qualifies on a discard (#349) and takes the tag
+# ---- bears-on-claim beside the criterion instead (#399) ----
 
-def excluded_bearing_rows(recs, cat="-", excl="off-question"):
+def excluded_bearing_rows(recs, cat="bears-on-claim", excl="off-question"):
     rows = good_rows(recs)
     rows[0][1:5] = ["discard", cat, excl, "-"]
     rows[0][6] = ('bears on the claim, "found 0 invented references", but '
@@ -1270,10 +1271,37 @@ def excluded_bearing_rows(recs, cat="-", excl="off-question"):
     return rows
 
 
-def test_excluded_bearing_discard_without_category_passes(tmp_path):
+def test_excluded_bearing_discard_tagged_bears_on_claim_passes(tmp_path):
     recs = batch(4)
     rc, rep, _ = run(*write(tmp_path, recs, excluded_bearing_rows(recs)))
     assert rc == 0, rep["failures"]
+
+
+def test_excluded_discard_without_category_fails_unless_no_abstract(tmp_path):
+    recs = batch(4)
+    rows = excluded_bearing_rows(recs, cat="-")
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and "discard with an exclusion and no category" in messages(rep)
+    recs[0]["abstract"] = ""
+    rows = excluded_bearing_rows(recs, cat="-", excl="no-abstract")
+    rows[0][6] = "no abstract; title: the title is on the subject, zulu yankee"
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 0, rep["failures"]
+
+
+def test_bears_on_claim_only_on_a_discard_with_a_judged_criterion(tmp_path):
+    recs = batch(4)
+    msg = "bears-on-claim only on a discard"
+    rows = good_rows(recs)
+    rows[0][2] = "bears-on-claim"                 # on a keep
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and msg in messages(rep)
+    rows = excluded_bearing_rows(recs, excl="-")  # without a criterion
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and msg in messages(rep)
+    rows = excluded_bearing_rows(recs, excl="no-abstract")  # not judged
+    rc, rep, _ = run(*write(tmp_path, recs, rows))
+    assert rc == 1 and msg in messages(rep)
 
 
 def test_discard_with_a_bearing_category_fails(tmp_path):
@@ -1289,7 +1317,7 @@ def test_missing_category_is_only_for_excluded_discards(tmp_path):
     rows[0][2] = "-"                              # a keep without a category
     rc, rep, _ = run(*write(tmp_path, recs, rows))
     assert rc == 1 and "category not in vocabulary" in messages(rep)
-    rows = excluded_bearing_rows(recs, excl="-")  # a discard with neither
+    rows = excluded_bearing_rows(recs, cat="-", excl="-")  # a discard with neither
     rc, rep, _ = run(*write(tmp_path, recs, rows))
     assert rc == 1 and "discard without an exclusion" in messages(rep)
 
@@ -1303,12 +1331,13 @@ def test_templated_no_abstract_discards_without_category_warn(tmp_path):
 
 
 def test_templated_excluded_bearing_discards_fail(tmp_path):
-    recs, rows = templated_sheet(cat="-", excl="off-question", conf="0.95")
+    recs, rows = templated_sheet(cat="bears-on-claim", excl="off-question",
+                                 conf="0.95")
     rc, rep, _ = run(*write(tmp_path, recs, rows))
     assert rc == 1 and checks(rep) == ["duplicates"]
 
 
-def test_scholar_dry_run_sends_the_exclusion_alone(tmp_path):
+def test_scholar_dry_run_sends_criterion_and_bears_on_claim(tmp_path):
     recs = batch(4)
     env = stub_env(tmp_path)
     o, b = write(tmp_path, recs, excluded_bearing_rows(recs))
@@ -1317,8 +1346,23 @@ def test_scholar_dry_run_sends_the_exclusion_alone(tmp_path):
     log = (tmp_path / "stub.log").read_text()
     disc = next(l for l in log.splitlines()
                 if l.startswith("sessions decide") and "--discard" in l)
-    assert "-t off-question" in disc and "-t -" not in disc
-    assert disc.count(" -t ") == 1
+    assert "-t off-question -t bears-on-claim" in disc and "-t -" not in disc
+    assert disc.count(" -t ") == 2
+
+
+def test_scholar_dry_run_sends_no_abstract_alone(tmp_path):
+    recs = batch(4)
+    recs[0]["abstract"] = ""
+    rows = excluded_bearing_rows(recs, cat="-", excl="no-abstract")
+    rows[0][6] = "no abstract; title: the title is on the subject, zulu yankee"
+    env = stub_env(tmp_path)
+    rc, rep, err = run_env(*write(tmp_path, recs, rows), env,
+                           "--scholar", "my-session")
+    assert rc == 0, (err, rep)
+    log = (tmp_path / "stub.log").read_text()
+    disc = next(l for l in log.splitlines()
+                if l.startswith("sessions decide") and "--discard" in l)
+    assert "-t no-abstract" in disc and disc.count(" -t ") == 1
 
 
 # ---- found by the independent review of the tests above (2026-12-02) ----

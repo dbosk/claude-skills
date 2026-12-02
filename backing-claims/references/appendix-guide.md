@@ -572,10 +572,11 @@ excluded for lack of an abstract", "…, 12 excluded by the criterion
 new-scheme". A discard is counted by its criterion only when it carries no
 category tag and no note tag (the criterion is its last other tag); one
 with a category tag counts under the category. A record that bears on
-the claim and meets a criterion is therefore discarded with the
-criterion alone, no category (`sessions decide` refuses supports-claim
-or qualifies-claim on a discard); the caption's "excluded although
-classified as bearing" counts only records stored before that rule. The flow counts give the records
+the claim and meets a criterion is discarded with the criterion and the
+tag `bears-on-claim`, no category (`sessions decide` refuses
+supports-claim or qualifies-claim on a discard); the caption counts
+these as "excluded although judged to bear on the claim", together with
+records stored before that rule. The flow counts give the records
 without an abstract, the ones enrichment rescued and the ones removed, and
 the limitations paragraph says that older or grey-literature work indexed
 without an abstract can be missed this way. A known item that comes back

@@ -21,9 +21,10 @@ Checks (a failure of any one exits 1):
   columns      required columns present; verdict, category, exclusion and
                theme in their vocabularies; keep only with a keep category
                and a record that has an abstract; a discard never with a
-               keep category: a record that bears on the claim but is
-               excluded has its exclusion and an empty category ("-"),
-               as `scholar sessions decide` requires
+               keep category: a record that bears on the claim but meets
+               an exclusion criterion has `bears-on-claim` in the category
+               column (sent to scholar as the criterion and that tag),
+               and only a no-abstract discard has no category ("-")
   confidence   a number in [0, 1]
   reasons      no empty or placeholder reason
   duplicates   more than --max-dup rows (default 3) with one normalised
@@ -38,8 +39,8 @@ Checks (a failure of any one exits 1):
                (no-abstract) with an empty abstract (with a discard
                category or with none), and the group's confidences vary
                (two values or more, the commonest on at most
-               --template-max-mode-share, 0.9, of its rows); a keep, an
-               excluded record without a category, a less sure
+               --template-max-mode-share, 0.9, of its rows); a keep, a
+               bears-on-claim row, a less sure
                row or one confidence throughout fails, and so does a
                group on more than --template-max-batch-share (0.5) of a
                batch of --template-share-min-rows (20) or more ("mostly
@@ -101,6 +102,11 @@ ALIASES = {
 }
 REQUIRED = ["id", "verdict", "category", "confidence", "reason"]
 EMPTY = {"", "-"}
+# scholar's tag for a discard that bears on the claim and meets an exclusion
+# criterion (#399); in the sheet it stands in the category column.  scholar
+# refuses it beside a criterion that means "not judged".
+BEARS = "bears-on-claim"
+NOT_JUDGED = {"no-abstract", "insufficient-information"}
 PLACEHOLDER = re.compile(
     r"^\s*(placeholder|todo|tbd|xxx+|lorem ipsum|n/?a|none|same( as above)?"
     r"|see above|ditto|as above|\.\.\.|…|reason)\b[\s.!:]*$|<[^>]*sentence[^>]*>",
@@ -394,23 +400,32 @@ def check(out_rows, batch_rows, vocab, opts):
         no_abs = not str(b.get("abstract") or "").strip()
         if v not in ("keep", "discard"):
             bad["verdict not keep/discard"].append(i)
-        # A record that bears on the claim but is excluded carries its
-        # exclusion and no category: scholar's `sessions decide` refuses a
-        # bearing category on a discard (the author's decision, #349).
-        # (in a sheet without an exclusion column, `no_abstract: true`
-        # stands for the exclusion, and only where the batch record really
-        # has no abstract)
+        # scholar's `sessions decide` refuses supports/qualifies on a
+        # discard (#349).  A record that bears on the claim but meets an
+        # exclusion criterion has BEARS in the category column and the
+        # criterion as its exclusion (#399).  Only a discard that nobody
+        # could judge, for lack of an abstract, has no category at all;
+        # in a sheet without an exclusion column `no_abstract: true`
+        # stands for that exclusion, where the batch record really has no
+        # abstract.
         flagged = (not has_excl and no_abs and
                    r.get("no_abstract") in (True, "true", "True"))
-        excluded = v == "discard" and c in EMPTY and (e not in EMPTY or flagged)
-        if c not in cats and not excluded:
+        unjudged = v == "discard" and c in EMPTY and (e in NOT_JUDGED or flagged)
+        if c == BEARS:
+            if v != "discard" or e in EMPTY or e in NOT_JUDGED:
+                bad["bears-on-claim only on a discard with a judged "
+                    "exclusion criterion"].append(i)
+        elif v == "discard" and c in EMPTY and e not in EMPTY and not unjudged:
+            bad["discard with an exclusion and no category (bears-on-claim "
+                "if it bears on the claim, else its discard category)"].append(i)
+        elif c not in cats and not unjudged:
             bad["category not in vocabulary"].append(i)
         if v == "keep" and c in cats and c not in keep_cats:
             bad["keep with a discard category"].append(i)
         if v == "discard" and c in keep_cats:
-            bad["discard with a bearing category (leave the category "
-                "empty: the exclusion is its tag, the reason says what it "
-                "bears on)"].append(i)
+            bad["discard with a bearing category (write bears-on-claim in "
+                "the category column: the criterion is its exclusion, the "
+                "reason says what it bears on)"].append(i)
         if v == "keep" and b and no_abs:
             bad["keep of a record without an abstract"].append(i)
         if has_excl:
@@ -687,6 +702,8 @@ def scholar_dry_run(out_rows, session, by, timeout=600, batch_id=None):
         rid = str(r.get("id"))
         sess, pid = rid.rsplit("|", 1) if "|" in rid else (session, rid)
         cat = str(r.get("category") or "").strip()
+        if cat == BEARS:                      # criterion first, then the tag
+            cat, second = second, BEARS
         key = (sess, v, "" if cat in EMPTY else cat,
                "" if second in EMPTY else second)
         groups.setdefault(key, []).append((pid, r))
