@@ -274,8 +274,9 @@ Put the sheet's `# batch: ID` line at the top: scholar stores the batch
 id with each decision, and `sessions reset --batch ID` selects a bad
 batch's decisions. With `--sheet … --strict` the file answers its whole
 sheet: a missing row, a row given twice or a row not on the sheet refuses
-it. In a session that uses categories every row needs exactly one that
-fits its verdict. Rows with an id `other-session|paper-id` go, without
+it. A category that does not fit its verdict is refused in every
+session; where the session or the file uses categories, every row needs
+exactly one. Rows with an id `other-session|paper-id` go, without
 the prefix, into that session's own verdicts file. The author confirms
 or changes a whole sheet the same way with `--source human --by NAME`: a
 row without a reason (empty or `-`) on an unreviewed agent decision
@@ -290,8 +291,8 @@ as third column:
 ```bash
 scholar sessions decide S --source agent --keep -t supports-claim -t <theme> \
     --by <screener-name> --reasons-file keep-supports-<theme>.tsv
-scholar sessions decide S --source agent --discard -t qualifies-claim -t no-abstract \
-    --by <screener-name> --reasons-file discard-qualifies-noabs.tsv
+scholar sessions decide S --source agent --discard -t <criterion> -t bears-on-claim \
+    --by <screener-name> --reasons-file discard-bears-<criterion>.tsv
 ```
 
 Give each call the screen sheet's batch id (`--batch ID`, or keep the
@@ -321,15 +322,15 @@ beside an exclusion on a discard) stay as they are and are counted with
 them.
 
 **What scholar does not enforce.** scholar lets `adjacent-subtopic` stand
-on a keep as well as on a discard (a neighbouring work kept as context),
-and through the first batch of a session it does not yet check that a
-category fits its verdict (scholar #403). The brief's mapping is
-stricter (adjacent-subtopic is a discard), so `validate_screen.py` is
-what catches such a row from an agent; run it on every batch, the first
-too. A classifier (`llm classify`) is checked against scholar's table
-only: after a run, list its keeps under `adjacent-subtopic` and its
-verdicts on records without an abstract (with `--no-enrich` it judges
-those on the title, scholar #404) and decide them by hand.
+on a keep as well as on a discard (a neighbouring work kept as context).
+The brief's mapping is stricter (adjacent-subtopic is a discard), so
+`validate_screen.py` is what catches such a row from an agent; run it on
+every batch. A classifier (`llm classify`) is checked against scholar's
+table only: after a run, list its keeps under `adjacent-subtopic` and
+decide them by hand. It leaves a record with no abstract and no
+completed lookup pending and prints the `scholar enrich` line for it; a
+record whose lookup was completed without an abstract it still judges,
+on the title, so list those verdicts and decide them by hand too.
 
 ## 7. Look-ups for bearing records without an abstract
 
