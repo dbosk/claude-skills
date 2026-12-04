@@ -69,7 +69,10 @@ scholar syntax          # per-provider query operators (AND/OR/NOT, phrases, fie
 **Use all configured providers, not just the keyless ones.** On this
 machine the WoS, Scopus, IEEE and S2 keys are set (check with
 `env | grep -E '^(WOS|SCOPUS|IEEE|S2)'`) — "key required" in the table
-means *a key*, not *no access*. Gap/negative-result claims are only as
+means *a key*, not *no access*. Until scholarcli #441 is fixed (seen
+2026-12-04), S2's citation, enrich and DOI lookups answer 429 at once
+with the key while they work without it: run those with
+`env -u S2_API_KEY scholar ...`. Gap/negative-result claims are only as
 strong as the databases searched: WoS and Scopus index the education
 venues the CS-specific indexes miss. Their relevance ranking is poor for
 natural-language queries — prefer their field-tagged syntax (see
@@ -271,7 +274,10 @@ What to expect, and what to do with it:
   record, run the full-text search under a companion session
   (`-n <session>-fulltext`). A study that matches only in its full text
   then goes unscreened (one stood 121st of 1 954 full-text matches),
-  which is one more reason for the check below. Sessions built with the
+  which is one more reason for the check below. For a sub-question
+  about named things, screen the companion's narrowest named query, not
+  only count it: the names are often only in the method (appendix
+  guide, "A sub-question about named things"). Sessions built with the
   former `scripts/openalex_title_abstract.py` hold such searches under
   the query prefixed `title_and_abstract.search:`, which no command
   reproduces: re-run them with `--in title-abstract -n <session>`.

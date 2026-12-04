@@ -447,6 +447,17 @@ records was expected to hold 1.38 of them and held none. The one study
 the named query kept was not in the broad session at all: its abstract
 says "accuracy", which no broad output group held.
 
+**Forward chaining checks without a list of names.** A cited-by step
+from the keeps (`scholar sessions chain <s> --direction citations -p
+openalex --paper-id ...`, the keeps of the last year as seeds) finds
+recent work that cites what was kept, whatever words its abstract uses.
+Measured 2026-12-04 (scholarcli #440): from 153 seeds, 487 new records
+classified, 40 bearing studies confirmed by a reviewing agent, among
+them 2 of the 5 studies the tier had missed, and 5 studies of the named
+models that no title-abstract query returned. It cannot reach a work
+whose references the index has not parsed (two preprints had none in
+OpenAlex), and Semantic Scholar added no target.
+
 **Tier 1 and the sample are the default; the rest is asked about.**
 Screening or classifying all of tier 2 is the author's decision, never
 an agent's (author, 2026-11-27, after an agent had started a 17-hour
@@ -716,13 +727,24 @@ there are; what each group means is still read by a person.
   it may answer the question at a fraction of the screening.
   Many studies name the models only in the method or a figure: their
   abstract says "current models" or names the tool. So also send the
-  named query to OpenAlex without `--in title-abstract` (it then matches
-  full text), screen its tier, and never exclude a record for lacking
-  the names on its abstract alone: read the full text first. Measured
-  2026-12-04: 5 such studies, found by forward chaining from the broad
-  keeps, were in no title-abstract answer; the full-text run returned
-  all 5 (places 11 to 816) and 2 more, and the language model had
-  discarded 4 of the 5 as naming no listed model.
+  narrowest named query (the names and the outcome words, nothing else)
+  to OpenAlex without `--in title-abstract` (it then matches full text);
+  screen its answer whole when it is a few hundred records, else its
+  tier and a sample of the rest. A wider full-text query is noisy.
+  Never exclude a record for lacking the names on its abstract alone:
+  give the classifier no exclusion criterion that names things an
+  abstract may omit (`no-recent-model`), or, if the criterion is needed,
+  have an agent read the full text of every record discarded under it
+  before the count is reported (`llm classify --full-text` adds passages
+  when a PDF is cached; scholar does not list such discards yet,
+  scholarcli #444). The full text is also needed because a stored title
+  or abstract can belong to another work (two records in the case
+  below). Measured 2026-12-04: 5 such studies, found by forward chaining
+  from the broad keeps, were in no title-abstract answer. The narrowest
+  full-text query (204 records) held all 5, at places 12 to 92; a wider
+  one (9,551 records, against 236 for the whole title-abstract run) held
+  them at 11 to 816, only 2 in its first 100; the language model had
+  discarded 4 of the 5 from their abstracts as naming no listed model.
 - **Abstracts in other languages.** Groups of English words miss a work
   whose indexed abstract is in another language. When the check by
   meaning returns such a work, add a repair query with the subject's
