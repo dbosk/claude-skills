@@ -183,8 +183,8 @@ Eight rules that reviews added (details: `references/appendix-guide.md`):
 - **Check by meaning.** The record shows what was found, not what was missed: per concept,
   `scholar sessions check <sessions> -s "<question>"`; a relevant work in no session is a gap.
   A ranked list has no honest stopping point: it informs and checks, never counts or says "none found".
-- **Search without a limit; screen in tiers; sample the rest; say what was not screened.** Always `-l 0`; tier 1 screened, the rest counted
-  and sampled ("Screening in tiers"). A sample cannot find rare works: named models or products get a query requiring the names.
+- **Search without a limit; screen in tiers; sample the rest; say what was not screened.** Always `-l 0`, one session per claim; tier 1
+  screened, the rest counted and sampled ("Screening in tiers"). A sample cannot find rare works: named models or products get a query requiring the names.
 
 **No `scholar` in the environment?** Run the same two-sided searches with
 WebSearch and verify existence and content directly (`api.crossref.org/works/<doi>`,
