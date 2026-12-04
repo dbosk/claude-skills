@@ -426,6 +426,18 @@ remaining unseen documents"]. For a claim's counter-queries the sample
 is drawn and reported separately, since "no work against the claim was
 found" rests on it.
 
+**A sample cannot find what is rare.** It estimates a share of the
+rest; a kind of work that is a few records in tens of thousands is
+expected in it a hundredth of a time or less, so a sample with none
+bearing says nothing about that kind. When a sub-question concerns such
+a kind (named models or products, one population, one country), it is
+not answered from the tier and the sample of the broad question: it gets
+a query that requires its own words ("What a query may require"), whose
+answer is short enough to screen whole. Measured 2026-12-04: four
+relevant studies among 39,786 unscreened records, expected 0.006 times
+in a sample of 60, ranked 116 to 525 in the broad answers and 23 to 97
+in the answers of the named query.
+
 **Tier 1 and the sample are the default; the rest is asked about.**
 Screening or classifying all of tier 2 is the author's decision, never
 an agent's (author, 2026-11-27, after an agent had started a 17-hour
@@ -679,8 +691,24 @@ there are; what each group means is still read by a person.
   define the subject and no other. It returns more records. Tier 1 reads
   the first 100 of each of its answers like any other list, the rest is
   counted and sampled, so what it costs to read is bounded; what it gives
-  is that an on-subject study is *in the session*, where the sample and
-  the check by meaning can meet it.
+  is that an on-subject study is *in the session*, where the check by
+  meaning can meet it. The sample meets it only if such studies are
+  common (Screening in tiers, "A sample cannot find what is rare").
+- **A sub-question about named things gets its own query that requires
+  the names.** When the claim turns on particular models, versions,
+  products, laws or events ("the newest models", "since the 2026
+  rules"), write the names out (every version and the spellings authors
+  use, from a source opened for the list) and require them, beside the
+  bare query of the broad question, with the outcome words and nothing
+  else. A broad query ranks such a work by its generic words, so it lands
+  below the first 100; the named query puts it at the top of a short
+  answer. Run it first when the author's interest is the named things:
+  it may answer the question at a fraction of the screening.
+- **Abstracts in other languages.** Groups of English words miss a work
+  whose indexed abstract is in another language. When the check by
+  meaning returns such a work, add a repair query with the subject's
+  words in that language, and say in the limitations which languages the
+  queries cover.
 - **A list of kinds is not required.** A group that names the population
   by its members (`worker OR employee OR developer OR consultant OR …`)
   loses the member nobody listed. Use the general words, or leave the
@@ -708,6 +736,24 @@ failed `senior` on a provider that stems. All three bore on the claim
 and surfaced only in a later search. The six studies named beforehand
 had all come back: they were the well-known ones, whose words the
 queries had been written from.
+
+Observed 2026-12-04 (how secure is the code of the models of late 2026;
+a broad run of 11 queries, 42,141 records, tier 1 of 2,354 screened, a
+rest sample of 60 of 39,786; then, at the author's request, a run
+requiring the names of the models, 236 records, all screened): of the 9
+studies of those models that the named run kept, 4 were in the broad
+tier, 4 were in the broad session at places 116 to 525 of answers of
+2,800 records and more, never screened (in the named run: places 23 to
+97), and 1 was not in it. The expected number of the 4 in the rest
+sample was 0.006; its "0 of 59 bearing, at most 6.1 %" was true and said
+nothing about them. Of the 107 named-run records missing from the broad
+session, none had the words of every group of any broad query (97 had no
+word of the security group; 70 none of a verb-of-writing group that two
+queries required); 6 had abstracts in Portuguese or Spanish, among them
+the one kept study, which the check by meaning found. No database fault
+(cap, quota, failed cells) caused any of these misses. The broad run's
+chapter had said that no paper tests the newest model; one in its own
+tier did.
 
 ### Studies that the queries must return
 
@@ -805,6 +851,17 @@ that bears on the claim and is not cited. In order:
    list that lacks one member). Keep the table of answers with the
    deviation. Several dozen small searches take minutes through scholar:
    run them in the background.
+
+   When a whole later run is held against an earlier one (many works,
+   not one), sort each of its works first into: screened in the earlier
+   tier; in the earlier session but outside the tier (with its best
+   place); only in unordered answers; not in the earlier session (then
+   the group test above, or a word match of the stored title and abstract
+   against each group, said to be an approximation). **Merge the copies
+   of a work** (a DOI and a title hash, a preprint and its version)
+   before sorting: counted apart, one work lands in two classes (on
+   2026-12-04 a first pass without the merge put two kept studies in the
+   wrong class).
 3. **Repair by concept** (see "A redo must not do worse"): reword the
    concept's query from the claim's own statement of the concept, not from
    the study. A word taken from the missed study may be added, as a query
