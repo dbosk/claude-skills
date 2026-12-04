@@ -700,9 +700,10 @@ there are; what each group means is still read by a person.
   rules"), write the names out (every version and the spellings authors
   use, from a source opened for the list) and require them, beside the
   bare query of the broad question, with the outcome words and nothing
-  else. A broad query ranks such a work by its generic words, so it lands
-  below the first 100; the named query puts it at the top of a short
-  answer. Run it first when the author's interest is the named things:
+  else. In a broad query's answer such works can rank better than
+  average and still below the first 100, since the cut is at a place,
+  not at relevance to the sub-question; the named query puts them at the
+  top of a short answer. Run it first when the author's interest is the named things:
   it may answer the question at a fraction of the screening.
 - **Abstracts in other languages.** Groups of English words miss a work
   whose indexed abstract is in another language. When the check by
@@ -751,7 +752,11 @@ session, none had the words of every group of any broad query (97 had no
 word of the security group; 70 none of a verb-of-writing group that two
 queries required); 6 had abstracts in Portuguese or Spanish, among them
 the one kept study, which the check by meaning found. No database fault
-(cap, quota, failed cells) caused any of these misses. The broad run's
+(cap, quota, failed cells) caused any of these misses, and the ranking
+did not penalise the model names: the 148 broad records naming a model
+of the list had a median best place of 630 against 1,571 for all
+records, and 11.5 % of them were in the tier against 5.6 %, but the
+tier's keeps stood at a median of 23.5. The broad run's
 chapter had said that no paper tests the newest model; one in its own
 tier did.
 
