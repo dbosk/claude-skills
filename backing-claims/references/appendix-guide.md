@@ -440,7 +440,12 @@ estimate (in the case below, 131 records named a model of the list).
 Measured 2026-12-04: four
 relevant studies among 39,786 unscreened records, expected 0.006 times
 in a sample of 60, ranked 116 to 525 in the broad answers and 23 to 97
-in the answers of the named query.
+in the answers of the named query. A second case the same day (who gains
+from AI assistance; 92,551 records): 130 records named a model of the
+list, 5 of them in the tier; a sample of 500 of the 45,264 recent
+records was expected to hold 1.38 of them and held none. The one study
+the named query kept was not in the broad session at all: its abstract
+says "accuracy", which no broad output group held.
 
 **Tier 1 and the sample are the default; the rest is asked about.**
 Screening or classifying all of tier 2 is the author's decision, never
