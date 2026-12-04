@@ -433,7 +433,11 @@ bearing says nothing about that kind. When a sub-question concerns such
 a kind (named models or products, one population, one country), it is
 not answered from the tier and the sample of the broad question: it gets
 a query that requires its own words ("What a query may require"), whose
-answer is short enough to screen whole. Measured 2026-12-04: four
+answer is short enough to screen whole. Until scholar warns of it,
+count such records by hand: a word match of the sub-question's names
+over the pending records outside the tier, reported beside the sample's
+estimate (in the case below, 131 records named a model of the list).
+Measured 2026-12-04: four
 relevant studies among 39,786 unscreened records, expected 0.006 times
 in a sample of 60, ranked 116 to 525 in the broad answers and 23 to 97
 in the answers of the named query.
@@ -739,14 +743,15 @@ had all come back: they were the well-known ones, whose words the
 queries had been written from.
 
 Observed 2026-12-04 (how secure is the code of the models of late 2026;
-a broad run of 11 queries, 42,141 records, tier 1 of 2,354 screened, a
+a broad run of 15 queries, 42,141 records, tier 1 of 2,354 screened, a
 rest sample of 60 of 39,786; then, at the author's request, a run
 requiring the names of the models, 236 records, all screened): of the 9
 studies of those models that the named run kept, 4 were in the broad
 tier, 4 were in the broad session at places 116 to 525 of answers of
-2,800 records and more, never screened (in the named run: places 23 to
+740 to 2,801 records, never screened (in the named run: places 23 to
 97), and 1 was not in it. The expected number of the 4 in the rest
-sample was 0.006; its "0 of 59 bearing, at most 6.1 %" was true and said
+sample was 0.006; its "0 of 59 bearing, at most 6.1 %" was a fair
+estimate of the share and said
 nothing about them. Of the 107 named-run records missing from the broad
 session, none had the words of every group of any broad query (97 had no
 word of the security group; 70 none of a verb-of-writing group that two
@@ -758,7 +763,10 @@ of the list had a median best place of 630 against 1,571 for all
 records, and 11.5 % of them were in the tier against 5.6 %, but the
 tier's keeps stood at a median of 23.5. The broad run's
 chapter had said that no paper tests the newest model; one in its own
-tier did.
+tier did. The full case, with its scripts, is scholar's methods chapter
+"The measured tier miss" (`doc/methods/tier-miss.tex`, dbosk/scholarcli
+8dfd01f); the data are in the deck's report (dbosk/introagents 68034d8,
+`security/literature-search/insecure-code-newer-report.md`).
 
 ### Studies that the queries must return
 
