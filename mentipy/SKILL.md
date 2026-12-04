@@ -1,6 +1,6 @@
 ---
 name: mentipy
-description: Author, build and run live classroom polls with Mentipy (self-hosted, QR codes on Beamer slides, PythonTeX helpers in mentipy.latex). Use proactively when (1) writing or editing a poll with mc, open_text, scale, ranking, word_cloud, pin_text or pin_image, or a deck or handout that imports mentipy, (2) giving a poll its program or data with context=, file_snippet or file_download, (3) a build fails on `import mentipy`, a stale venv, or QR codes or prefixes that changed, (4) running a poll in a lecture with mentipy present, serve, slides_command, --public, Skip, /active, or reading answers with mentipy list, view, watch or export, (5) the user mentions Mentipy, mentipy.json, mentipy-answers.jsonl, mentipy-obj, \mentipybasedir or live polls, or upgrades to 1.0. Load BEFORE writing the first poll. Owns the API, the build and the lecture; why and when to poll stays in try-first-tell-later and variation-theory, and the frame layout of a didactic deck is in references/beamer-decks.md here.
+description: Author, build and run live classroom polls with Mentipy (self-hosted, QR codes on Beamer slides, PythonTeX helpers in mentipy.latex). Use proactively when (1) writing or editing a poll with mc, open_text, scale, ranking, word_cloud, pin_text or pin_image, or a deck or handout that imports mentipy, (2) giving a poll its program or data with context=, file_snippet or file_download, (3) a build fails on `import mentipy`, a stale venv, or QR codes or prefixes that changed, (4) running a poll in a lecture with mentipy present, serve, slides_command, --public, Skip, /active, or reading answers with mentipy list, view, watch or export, (5) the user mentions Mentipy, mentipy.json, mentipy-answers.jsonl, mentipy-obj, \mentipybasedir, live polls, poll results in notes, or upgrades. Load BEFORE writing the first poll. Owns the API, the build and the lecture; why and when to poll stays in try-first-tell-later and variation-theory, and the frame layout of a didactic deck is in references/beamer-decks.md here.
 ---
 
 # Mentipy
@@ -12,7 +12,7 @@ from the lecturer's machine, and the slides are built while it runs.
 The questions live in the store, `mentipy.json`, and the answers beside
 it in the log `mentipy-answers.jsonl`.
 
-This describes Mentipy 1.0. Install the tool with
+This describes Mentipy 1.1; what needs 1.1 says so. Install the tool with
 `uv tool install --python 3.11 'mentipy[public,wordcloud]'`, which
 brings Python 3.11 along. If pipx has `mentipy`, run
 `pipx uninstall mentipy` first, since uv refuses to replace the
@@ -75,6 +75,48 @@ poll goes in an `\ltnote` (`didactic-notes`).
 - A file read by `file_snippet` must exist before PythonTeX runs. In a
   literate deck that is a tangled example, so the PDFs must depend on
   it in the Makefile.
+
+## Results in the notes (needs mentipy ≥ 1.1)
+
+The notes (the article side: `article`, `article+qr`, `auto`) show a poll
+as its prompt alone. Four rendering keywords on every helper, each also a
+`mentipy render` flag (`--notes-results` …), add to that; none changes
+the slide, the web pages or the QR code:
+
+- `notes_results=True`: the class's answers after the prompt (tables
+  with bars, statistics, the drawn word cloud, the heat map on a pin
+  image or under a pin text's characters). Only at a question's first
+  ask in a build, and nothing while it has no answers. Config key
+  `notes_results`.
+- `notes_since="2026-08-25"` (a date, a datetime or ISO text): only the
+  answers since then, for a store reused across years. No config key:
+  pass it with the deck's shared keywords.
+- `notes_answers=True`: the respondents' own words too (open answers,
+  pin comments, a word cloud of whole answers or split at custom
+  separators). Off by default because notes are handed out: read the
+  answers before turning it on. Config key `notes_answers`.
+- `notes_options=True`: a choice or ranking poll's options, or a scale's
+  range, after the prompt, for readers who cannot try the poll; left out
+  where the results show. Config key `notes_options`.
+
+To keep try-first-tell-later in the notes, place the results after the
+explanation instead: `q = mc(...)`, `print(q)`, and later, inside
+`\mode<article>{...}`, `print(poll_results(q))`. `poll_results` also
+takes a prefix, or nothing for the poll this build asked last. `q` is a
+`Poll`, a `str` carrying `prefix`, `hash` and `question`; `q + "…"` is a
+plain `str` without them.
+
+- **Files:** pictures and code listings go into the QR directory
+  (`Q-<prefix>-cloud.png`, `-heat.png`, `-code.tex`,
+  `mentipy-pygments.tex`); gitignore them with the QR codes.
+- **Packages:** load `graphicx` in the notes' preamble (`beamerarticle`
+  does not); without it the notes print text where the pictures go.
+- **Freshness:** the notes read the answers when PythonTeX runs, so
+  rebuild with `--rerun=always` or cleaned output after a lecture.
+- **Outside a deck:** `mentipy export PREFIX --format latex [--since D]
+  [--answers] > answers.tex` freezes one question's results for
+  `\input`.
+- Raise the deck's `MENTIPY_VERSION` to 1.1 before using any of this.
 
 ## Identity: what a change does to the QR code
 
