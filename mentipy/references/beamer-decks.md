@@ -78,7 +78,10 @@ print(poll(
   is transparent. The notes show the prompt alone, in the running
   text's weight: no options, no "Choose exactly one", no type, limit or
   range, no bold. So a prompt that only works with its options
-  ("which one is right?") must be rephrased for both surfaces.
+  ("which one is right?") must be rephrased for both surfaces, or
+  (mentipy ≥ 1.1) given `notes_options=True`, which lists the options
+  in the notes, or `notes_results=True` (SKILL.md, "Results in the
+  notes").
 - **Pacing flags:**
   - `lock=True` (the default) paces a question with the slides.
   - `lock=False` is for a second question on the same slide.
