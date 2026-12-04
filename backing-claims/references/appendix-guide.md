@@ -714,6 +714,15 @@ there are; what each group means is still read by a person.
   not at relevance to the sub-question; the named query puts them at the
   top of a short answer. Run it first when the author's interest is the named things:
   it may answer the question at a fraction of the screening.
+  Many studies name the models only in the method or a figure: their
+  abstract says "current models" or names the tool. So also send the
+  named query to OpenAlex without `--in title-abstract` (it then matches
+  full text), screen its tier, and never exclude a record for lacking
+  the names on its abstract alone: read the full text first. Measured
+  2026-12-04: 5 such studies, found by forward chaining from the broad
+  keeps, were in no title-abstract answer; the full-text run returned
+  all 5 (places 11 to 816) and 2 more, and the language model had
+  discarded 4 of the 5 as naming no listed model.
 - **Abstracts in other languages.** Groups of English words miss a work
   whose indexed abstract is in another language. When the check by
   meaning returns such a work, add a repair query with the subject's
