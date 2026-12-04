@@ -763,8 +763,8 @@ of the list had a median best place of 630 against 1,571 for all
 records, and 11.5 % of them were in the tier against 5.6 %, but the
 tier's keeps stood at a median of 23.5. The broad run's
 chapter had said that no paper tests the newest model; one in its own
-tier did. The full case, with its scripts, is scholar's methods chapter
-"The measured tier miss" (`doc/methods/tier-miss.tex`, dbosk/scholarcli
+tier did. The full case, with its scripts, is scholar's methods section
+"What a tier and its sample did not find" (`doc/methods/tier-miss.tex`, dbosk/scholarcli
 8dfd01f); the data are in the deck's report (dbosk/introagents 68034d8,
 `security/literature-search/insecure-code-newer-report.md`).
 
