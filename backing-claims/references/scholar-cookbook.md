@@ -286,7 +286,7 @@ What to expect, and what to do with it:
   quota runs out, IEEE may answer 0 before it refuses, and scholar caches
   that empty answer; `sessions retry` reruns only failed cells. Before
   rerunning IEEE the next day, `scholar cache clear --provider ieee`
-  (seen 2026-12-04/05: three zeros served from the cache on the rerun,
+  (until scholarcli #453 is fixed; seen 2026-12-04/05: three zeros served from the cache on the rerun,
   live answers 1, 0, 0).
 - **Screen in tiers.** The search has no limit; the screening has a first
   tier (`appendix-guide.md`, "Screening in tiers"): the first 100 of each
