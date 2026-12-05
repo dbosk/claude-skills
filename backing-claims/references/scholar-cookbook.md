@@ -291,7 +291,7 @@ What to expect, and what to do with it:
 
   ```bash
   scholar sessions grep <s> "<names>" -L          # absent: exclude, do not read
-  scholar sessions grep <s> "<names>" -l -C 1     # matched: read the passages
+  scholar sessions grep <s> "<names>" -C 1        # matched: read the passages (-l lists only)
   scholar sessions grep <s> "<names>" --unknown   # no usable text: fetch or read
   scholar sessions grep <s> -E 'opus[ _.-]?5(?![._-]?\d)' -L   # narrowed
   ```
