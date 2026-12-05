@@ -291,10 +291,21 @@ What to expect, and what to do with it:
 
   ```bash
   scholar sessions grep <s> "<names>" -L          # absent: exclude, do not read
-  scholar sessions grep <s> "<names>" -C 1        # matched: read the passages (-l lists only)
-  scholar sessions grep <s> "<names>" --unknown   # no usable text: fetch or read
+  scholar sessions grep <s> "<names>" -C 1        # matched: read the passages
+  scholar sessions grep <s> "<names>" --unknown --with-title  # id, reason, title
   scholar sessions grep <s> -E 'opus[ _.-]?5(?![._-]?\d)' -L   # narrowed
+  scholar sessions grep <s> "<names>" -l | scholar llm classify <s> --ids -
   ```
+
+  `-l`, `-L` and `--unknown` print bare ids, one per line (`-0` for NUL),
+  so they feed other commands. The reason a record is unknown decides
+  the next step: `no-pdf`, fetch it; not extracted, `--extract`; the
+  stored title not in the first pages, read it (a PDF of another work?).
+  `--unknown --with-title` prints it, `--unknown --json` gives each
+  record's `unknown` list with `field`, `reason` and `message`.
+  `llm classify --ids` takes only pending papers from the list (with
+  `--second-screen`, decided ones); `-n` still caps a run, and its last
+  line says how many of the list are left.
 
   Narrow with `-E` only when the passages show false matches: a narrow
   expression turns matches into absents, and an absent record is not
