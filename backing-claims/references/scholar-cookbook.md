@@ -313,10 +313,9 @@ What to expect, and what to do with it:
   is downloaded: fetch the PDFs first, or nearly every record is unknown.
   `--status pending|kept|discarded` restricts the records, `--in` the
   fields, `--json` gives verdicts, passages (field, place, page) and the
-  PDF's source and hash. Exit status 1 means nothing was listed, except
-  when the output is piped to a reader that closes early (`| head`), which
-  also gives 1 until scholarcli #462 is fixed: read the summary line or
-  `--json` there. Known
+  PDF's source and hash. Exit status 0: something listed; 1: nothing;
+  2: a usage error or an unopenable session; 141: the reader closed the
+  pipe early (`| head`). Known
   holes (`--help`): words only in a figure image, an abstract of another
   work, an adopted preprint as the PDF. Until scholarcli #461 records
   runs, cite the command line and scholar's version for an exclusion.
@@ -574,8 +573,16 @@ scholar enrich "<session>" --pending-only --top 200 --min-providers 2 \
 scholar enrich "<session>" --fields abstract --paper-id <id>   # named records (also --doi)
 scholar search "..." --enrich -f bibtex  # enrich inline during a search
 scholar pdf fetch --text "<url-or-doi>" ...  # download into the cache, no viewer; per source
-                                       # <source>\t<cache pdf>\tOK|ERROR: ...\t<text file>
+                                       # <source>\t<cache pdf>\tOK|ERROR: ...\t<text file>\t<text check>
                                        # (-f json; no argument: one per line on stdin)
+                                       # 5th column: pages, characters, "NOT usable as the
+                                       # work's text: short-document, ..." or "long enough for
+                                       # a whole work, title not checked"; status stays OK.
+                                       # Scripts: -f json, text_usable and text_reason
+                                       # (too-short|short-document|empty|unreadable-text|no-title).
+                                       # --strict: a doubtful text fails (exit 1). The title is
+                                       # not checked (scholarcli #480): a whole wrong paper passes;
+                                       # sessions grep --unknown checks it against the record.
 scholar pdf path                       # the cache directory (~/.cache/scholar/pdfs,
                                        # files named by SHA-256 of the URL)
 scholar pdf info                       # PDF cache stats
