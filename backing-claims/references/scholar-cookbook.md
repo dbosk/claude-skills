@@ -69,10 +69,10 @@ scholar syntax          # per-provider query operators (AND/OR/NOT, phrases, fie
 **Use all configured providers, not just the keyless ones.** On this
 machine the WoS, Scopus, IEEE and S2 keys are set (check with
 `env | grep -E '^(WOS|SCOPUS|IEEE|S2)'`) — "key required" in the table
-means *a key*, not *no access*. Until scholarcli #441 is fixed (seen
-2026-12-04), S2's citation, enrich and DOI lookups answer 429 at once
-with the key while they work without it: run those with
-`env -u S2_API_KEY scholar ...`. Gap/negative-result claims are only as
+means *a key*, not *no access*. When S2 throttles the key (HTTP 429),
+scholar sends that kind of request without it, at the anonymous rate,
+and tries the key again after 10 minutes, with a warning in the log
+(scholarcli #441). Gap/negative-result claims are only as
 strong as the databases searched: WoS and Scopus index the education
 venues the CS-specific indexes miss. Their relevance ranking is poor for
 natural-language queries — prefer their field-tagged syntax (see
