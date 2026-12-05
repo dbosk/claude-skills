@@ -733,11 +733,22 @@ there are; what each group means is still read by a person.
   tier and a sample of the rest. A wider full-text query is noisy.
   Never exclude a record for lacking the names on its abstract alone:
   give the classifier no exclusion criterion that names things an
-  abstract may omit (`no-recent-model`), or, if the criterion is needed,
-  have an agent read the full text of every record discarded under it
-  before the count is reported (`llm classify --full-text` adds passages
-  when a PDF is cached; scholar does not list such discards yet,
-  scholarcli #444). The full text is also needed because a stored title
+  abstract may omit (`no-recent-model`). Exclude for missing names only
+  by a search of the full text, not by reading it: fetch the PDFs, then
+  `scholar sessions grep <session> "<names>" -L` lists the records whose
+  usable full text lacks every name; exclude those and cite the command
+  line and scholar's version (until scholarcli #461 records the run).
+  Read only the matches (their passages, `-C 1` or `--json`) and the
+  `--unknown` list: a record without a usable cached full text is
+  unknown, never absent. Start with the plain names; narrow with `-E`
+  only where the passages show false matches, since a narrow expression
+  turns matches into absents. Discards already made from abstracts are
+  checked the same way: `--status discarded -l` lists those that do name
+  them (scholarcli #444 tracks listing them by label). Run on the case
+  below (2026-12-05, the full-text session and its `RECENT` group): all
+  16 keeps matched; of 11,455 pending records 988 matched, 1 was absent
+  and 10,466 unknown, nearly all for want of a cached PDF, so the saving
+  comes only after the fetch. The full text is also needed because a stored title
   or abstract can belong to another work (two records in the case
   below). Measured 2026-12-04: 5 such studies, found by forward chaining
   from the broad keeps, were in no title-abstract answer. The narrowest

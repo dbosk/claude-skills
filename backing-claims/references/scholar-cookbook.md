@@ -281,6 +281,31 @@ What to expect, and what to do with it:
   former `scripts/openalex_title_abstract.py` hold such searches under
   the query prefixed `title_and_abstract.search:`, which no command
   reproduces: re-run them with `--in title-abstract -n <session>`.
+- **Search the session's texts before reading them** (`scholar sessions
+  grep`, local and read-only, the ripgrep of scholar). The query has the
+  syntax of a search; each record comes out matched, absent or unknown,
+  and only a usable cached full text (current, long enough, holding the
+  record's own title before its references) can say absent. Matching is
+  by whole tokens, nothing more: `"Opus 5"` also finds Opus 5.5, and the
+  passages show which. Use it for negative verification, to save reading:
+
+  ```bash
+  scholar sessions grep <s> "<names>" -L          # absent: exclude, do not read
+  scholar sessions grep <s> "<names>" -l -C 1     # matched: read the passages
+  scholar sessions grep <s> "<names>" --unknown   # no usable text: fetch or read
+  scholar sessions grep <s> -E 'opus[ _.-]?5(?![._-]?\d)' -L   # narrowed
+  ```
+
+  Narrow with `-E` only when the passages show false matches: a narrow
+  expression turns matches into absents, and an absent record is not
+  read. A literal `*` or `?` takes a backslash (`A\*`, `why\?`). Nothing
+  is downloaded: fetch the PDFs first, or nearly every record is unknown.
+  `--status pending|kept|discarded` restricts the records, `--in` the
+  fields, `--json` gives verdicts, passages (field, place, page) and the
+  PDF's source and hash. Exit status 1 means nothing was listed. Known
+  holes (`--help`): words only in a figure image, an abstract of another
+  work, an adopted preprint as the PDF. Until scholarcli #461 records
+  runs, cite the command line and scholar's version for an exclusion.
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the
   quota runs out, IEEE may answer 0 before it refuses, and scholar caches
