@@ -311,11 +311,14 @@ What to expect, and what to do with it:
   runs, cite the command line and scholar's version for an exclusion.
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the
-  quota runs out, IEEE may answer 0 before it refuses, and scholar caches
-  that empty answer; `sessions retry` reruns only failed cells. Before
-  rerunning IEEE the next day, `scholar cache clear --provider ieee`
-  (until scholarcli #453 is fixed; seen 2026-12-04/05: three zeros served from the cache on the rerun,
-  live answers 1, 0, 0).
+  quota runs out, IEEE may answer 0 before it refuses. Scholar no longer
+  serves a cached zero from a day the quota was refused: it asks again,
+  with the warning `cached zero not used, asking again`, and `sessions
+  show` marks such a zero `(quota refused that day: …)` (scholarcli #453).
+  `sessions retry` reruns only failed cells; to ask the zeros again, past
+  the cache, the next day: `scholar sessions retry <session> --zeros -p
+  ieee` (`--dry-run` first lists them). Its last line says how many stayed
+  zero and how many now have hits.
 - **Screen in tiers.** The search has no limit; the screening has a first
   tier (`appendix-guide.md`, "Screening in tiers"): the first 100 of each
   query in each source that returns by relevance (per list, united in the
