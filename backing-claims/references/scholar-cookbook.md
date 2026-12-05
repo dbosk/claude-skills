@@ -145,7 +145,7 @@ outcome per query × provider, and every view uses the same words:
 | `12` | answered with 12 hits | 12 |
 | `0` | answered, nothing found | 0 |
 | `failed (reason)` | no answer (e.g. `failed (non-JSON response (HTTP 200, text/html))`, a 429, a rejected key) | *failed*/*unavailable*, never 0 |
-| `7, incomplete (reason)` | broke off part-way (an OpenAlex search cut short keeps its pages); 7 is a lower bound | "≥7, incomplete" |
+| `7, incomplete (reason)` | broke off part-way (an OpenAlex search cut short keeps its pages), or its pages ended short of the total the database reported (`the pages ended at N of M works`, not cached); 7 is a lower bound | "≥7, incomplete" |
 | `100 of 2,130 (capped at 100)` | a limit stopped it; the database reported 2 130 (`of about` when it estimates) | redo with `-l 0` |
 | `failed (skipped: <reason>; resets <time>)` | not sent: the provider was in a cooldown or out of quota | *failed* |
 | `3 after 2 retries` | answered only on a repeat (DBLP's empty answers, see below) | 3 |
@@ -466,11 +466,16 @@ scholar sessions add <s> --doi <doi> --found-via "<how it was found>"
   return": add the list before the search is relied on, read the report
   before the screen. A failed, capped or unrecorded cell is shown as
   such, never as "not returned".
-- `retry` repeats the stored line: a search that hit a provider's
-  ceiling (Scopus answered HTTP 400 "Exceeds the number of search
-  results" at 5,000 records on 2026-12-01) hits it again, so split that one by
-  year by hand and retire the unsplit record (`sessions retire-search`).
-  A search that stopped short without an error is not listed (#332).
+- `retry` repeats the stored line: a search past a provider's paging
+  cap (Scopus 5,000 items, Web of Science 100,000 records) fetches up
+  to the cap, announces `fetching the first 5,000 (Scopus's paging cap;
+  …)` and is recorded incomplete, `…: Scopus's paging cap of 5,000
+  items; narrow the query or give --limit` (scholarcli #429; before it,
+  Scopus answered HTTP 400 at 5,000 records, 2026-12-01). Rerun, it hits
+  the cap again, so split that one by year by hand and retire the
+  unsplit record (`sessions retire-search`). A search whose pages
+  stopped short without an error is now recorded incomplete too, so
+  `retry --incomplete` lists it.
 - `explain-miss` asks the provider itself, so stemming and phrases are
   the provider's; it can ask OpenAlex and Web of Science, prints the
   number of requests first and never writes the session. In a session
