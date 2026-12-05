@@ -302,7 +302,10 @@ What to expect, and what to do with it:
   is downloaded: fetch the PDFs first, or nearly every record is unknown.
   `--status pending|kept|discarded` restricts the records, `--in` the
   fields, `--json` gives verdicts, passages (field, place, page) and the
-  PDF's source and hash. Exit status 1 means nothing was listed. Known
+  PDF's source and hash. Exit status 1 means nothing was listed, except
+  when the output is piped to a reader that closes early (`| head`), which
+  also gives 1 until scholarcli #462 is fixed: read the summary line or
+  `--json` there. Known
   holes (`--help`): words only in a figure image, an abstract of another
   work, an adopted preprint as the PDF. Until scholarcli #461 records
   runs, cite the command line and scholar's version for an exclusion.
