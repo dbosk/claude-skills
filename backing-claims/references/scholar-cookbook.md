@@ -360,7 +360,10 @@ What to expect, and what to do with it:
      of cached texts one grep takes minutes, not seconds.
   `sessions grep` has no proximity, and OpenAlex's `~N` proximity and an
   unstemmed search without a wildcard cannot be sent through scholar yet
-  (scholarcli #520). A proximity count needs a script over the cached
+  (scholarcli #522 proximity, #523 per-group counts, #524 OpenAlex
+  `search.exact` and `~N`; grep speed is #521; the workflow is documented
+  in scholar's manual, "Refining a full-text search locally", #520).
+  A proximity count needs a script over the cached
   `.txt` files (`scholar pdf path`), named as such in the method.
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the
