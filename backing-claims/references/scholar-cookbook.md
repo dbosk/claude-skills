@@ -340,9 +340,12 @@ What to expect, and what to do with it:
   1. **Sample before fetching everything.** Fetch a random sample of the
      unknown records and grep it with the candidate groups, to estimate
      the yield, the disk space and the time; fetch the rest only if the
-     sample's yield is worth it:
+     sample's yield is worth it. `--in fulltext` makes the full text
+     alone decide, so a record whose abstract names the things but has
+     no usable text is unknown, not matched, and gets sampled:
      ```bash
-     scholar sessions grep <s> "<names>" --unknown | shuf -n 200 \
+     scholar sessions grep <s> "<names>" --in fulltext --status pending \
+       --unknown | shuf -n 200 \
        | scholar pdf fetch --text -f json --session <s> > sample.json
      ```
   2. **Fetch the rest as a guarded job.** Check `df` first (about 4 MB a
