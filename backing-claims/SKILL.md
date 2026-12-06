@@ -99,8 +99,7 @@ contradicts, or qualifies* the claim ("criticism of X", "X does not hold",
 databases at once. See `references/scholar-cookbook.md` for the non-interactive
 recipes (`search`, `rq`, `enrich`, `verify`, `prov`, `providers`, `syntax`,
 `notes`, `pdf`). Run each claim's (or claim-cluster's) searches under a named
-session (`search -n <claim-slug>`) so support- and counter-queries land in one
-auditable record.
+session (`search -n <claim-slug>`): support and counter queries in one record.
 
 ```bash
 scholar search "authenticated encryption generic composition" -p s2 -p dblp -f bibtex
@@ -113,13 +112,14 @@ found" under a narrow or degraded provider set is not a real negative.
 **Search and enrich through the KTH tunnel** (cookbook, "Network route"):
 only there does Scopus return abstracts; on the WARNING `scopus: serving
 cached standard-view results`, `scholar cache clear --provider scopus`.
-Run **`scholar providers check`** first (`Route: proxy …`) and record it.
-DBLP serves API clients an anti-bot page (since September 2026): record it
-as unavailable. Query at least s2 + openalex (+ dblp while it answers), plus
+Run **`scholar providers check`** first (`Route: proxy …`) and record it. DBLP
+serves API clients an anti-bot page (since September 2026): record it as
+unavailable. Query at least s2 + openalex (+ dblp while it answers), plus
 wos/scopus (strong for older and non-CS/education literature) when keys are
-configured. OpenAlex matches full text: run its queries `--in title-abstract`
-too (cookbook, "Limits"). S2 sends Boolean queries and `-l 0` to its bulk
-search, plain words with a limit to a relevance search that stops at 1000:
+configured. OpenAlex matches full text, stemmed: also run `--in
+title-abstract`; in full text require phrases, sample a wide answer before
+fetching it (cookbook, "Limits"). S2 sends Boolean queries and `-l 0` to its
+bulk search, plain words with a limit to a relevance search that stops at 1000:
 the method names which one answered (`s2 (via bulk)`).
 **A failed search reads as failed, never as 0**: `sessions show` gives each
 query × provider cell as a count, `failed (reason)` (also `skipped: …`),
@@ -476,7 +476,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | `references/provenance-format.md` | Full provenance schema, field semantics, worked examples, `FOUND-VIA` for a `scholar rq` session, what `scholar prov check` and `check_provenance.py` check (`--quotes`) | `FOUND-VIA`, `QUOTE`, `VERIFIED`, `COUNTER`, `--quotes`, `multi-line` |
 | `references/claim-audit.md` | Finding the claims that carry no citation: advice, conventions, "because" clauses, "no claims" statements; the PEP 8 case | `imperative`, `benefit`, `because`, `no claims` |
 | `references/verification-checklist.md` | Applicability tests for deciding whether a source really supports a claim | `scope`, `primary vs secondary`, `over-claim`, `retraction`, `venue`, `tldr`, `evidence grades` |
-| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text vs `--in title-abstract`, works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `reconcile`, `title-abstract`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
+| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text (stemmed) vs `--in title-abstract`, refining a full-text answer locally (sample, guarded fetch, narrow by groups), works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `reconcile`, `title-abstract`, `stems every word`, `Refine a full-text`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
 | `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `scholar pdf fetch`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy), the commands of December 2026 for what a search missed (#373 to #380), and the open gaps with the work-around for each | `shipped`, `PR`, `gh issue`, `future ideas` |
 | `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, what a query may require, known studies, the check by meaning, what to do about a missed study (the group-by-group test), dating the evidence of a claim that changes, following a cited source forward; tier-1 abstracts, criteria about what a paper reports; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `may require`, `must return`, `search by meaning`, `missed`, `group by group`, `something that changes`, `forward`, `has its abstracts`, `needs the paper`, `Query table`, `-f table` |

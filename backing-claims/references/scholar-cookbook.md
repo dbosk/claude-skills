@@ -251,7 +251,19 @@ What to expect, and what to do with it:
   title, abstract and keywords (`scholar syntax`, "Default Search
   Fields"). The same query returned 895 records from OpenAlex and 40 to
   150 from the others; a broad one returned 33 600 (observed 2026-11-13).
-  For a quick count before downloading:
+  OpenAlex **stems every word** of that search and drops stop words
+  (help.openalex.org/api/searching, last updated 1 December 2026, read
+  6 December); only `search.exact` is unstemmed, and scholar sends it only
+  for a query with a `*` or `?` (scholarcli #412). Stemming plus the
+  length of a full text make a single common word filter almost
+  nothing: of 3,785 arXiv full texts that a query requiring
+  `security OR … OR exploitable` and `code OR software OR …` returned,
+  1,488 held no word of the security group as written, only `exploit`,
+  `exploiting` and the like (measured 6 December 2026). In a full-text
+  query require only multi-word phrases (`"secure code"`, `"insecure
+  code"`) or rare terms (`CWE`), never `code`, `software`, `security` or
+  a word whose stem is an everyday verb. For a quick count before
+  downloading:
   `curl -s 'https://api.openalex.org/works?per-page=1&search=<url-encoded
   query>'` and read `meta.count`
   (`filter=title_and_abstract.search:<query>` gives the title-and-abstract
@@ -319,6 +331,37 @@ What to expect, and what to do with it:
   holes (`--help`): words only in a figure image, an abstract of another
   work, an adopted preprint as the PDF. Until scholarcli #461 records
   runs, cite the command line and scholar's version for an exclusion.
+- **Refine a full-text search locally: sample, fetch, then narrow.** A
+  full-text answer of thousands of records is cheap to grep but dear to
+  fetch and to classify. Measured 6 December 2026: a fetch of 5,249 arXiv
+  DOIs (some already cached) took 3 h 10 min, the cache held 22 GB for 5,648 PDFs with their texts, and
+  of 5,180 usable texts 5,056 named a listed model but only 935 held a
+  specific topic term (84 within about 400 characters of the name).
+  1. **Sample before fetching everything.** Fetch a random sample of the
+     unknown records and grep it with the candidate groups, to estimate
+     the yield, the disk space and the time; fetch the rest only if the
+     sample's yield is worth it:
+     ```bash
+     scholar sessions grep <s> "<names>" --unknown | shuf -n 200 \
+       | scholar pdf fetch --text -f json --session <s> > sample.json
+     ```
+  2. **Fetch the rest as a guarded job.** Check `df` first (about 4 MB a
+     PDF with its text); run it detached (`setsid nohup`) with a watcher
+     that stops it below a few GB free; split the list in parts, since
+     `-f json` prints only when a part ends, and stop between parts,
+     never inside one. `pdf fetch` asks S2 for links: agree on the S2
+     key with other jobs.
+  3. **Narrow locally, then classify.** Give each AND group its own
+     `-e`; compare counts with and without a group (`-l | wc -l`) to see
+     which group filters, and read passages (`-C 1`) before adding `-E`.
+     Send only the records matching the names AND specific topic terms
+     to `llm classify <s> --ids -`; the others are excluded by a search
+     of the full text (cite the command line, as above). Over thousands
+     of cached texts one grep takes minutes, not seconds.
+  `sessions grep` has no proximity, and OpenAlex's `~N` proximity and an
+  unstemmed search without a wildcard cannot be sent through scholar yet
+  (scholarcli #520). A proximity count needs a script over the cached
+  `.txt` files (`scholar pdf path`), named as such in the method.
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the
   quota runs out, IEEE may answer 0 before it refuses. Scholar no longer

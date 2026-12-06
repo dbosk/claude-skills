@@ -310,6 +310,7 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 | #415 | `scholar lint` gives the preprint-server providers (ssrn, biorxiv ...) none of OpenAlex's findings, though they send its search | lint the query with `-p openalex` as well |
 | #410 | `pdf fetch --text` once stored a one-page translation as a paper's full text and said OK (reported, not reproduced) | check the page count and language of a fetched text before quoting from it |
 | #417 | `llm classify --second-screen` does not save its abstract lookups before the model is asked | none needed: a failed run repeats the lookups |
+| #520 | no proximity in `sessions grep`, no per-group counts, no unstemmed OpenAlex search without a wildcard and no `~N`; refining a full-text answer locally is undocumented in scholar (filed 2026-12-06) | the cookbook's "Refine a full-text search locally"; a script over the cached `.txt` files for proximity, named in the method |
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).

@@ -730,7 +730,25 @@ there are; what each group means is still read by a person.
   narrowest named query (the names and the outcome words, nothing else)
   to OpenAlex without `--in title-abstract` (it then matches full text);
   screen its answer whole when it is a few hundred records, else its
-  tier and a sample of the rest. A wider full-text query is noisy.
+  tier and a sample of the rest. A wider full-text query is noisy, and
+  **send none whose groups are single common words**: OpenAlex stems
+  them, and in a whole paper `code`, `software` or `security` (or
+  `exploit` for `exploitable`) is nearly always there, so such a group
+  filters nothing (cookbook, "OpenAlex searches the full text"). Write
+  the outcome group of a full-text query as phrases (`"secure code"`,
+  `"vulnerable code"`) or rare terms (`CWE`). Measured 6 December 2026 on
+  the case below: the narrowest full-text query, of such phrases, gave
+  203 records and held all six keeps that lay beyond place 100 of the
+  widest; the wider ones, of single words or document phrases, left
+  about 11,500 records unscreened, and of the 5,180 of these whose arXiv
+  texts were fetched only 935 named a model and held a specific topic
+  term. Before
+  fetching the unscreened rest of a wide answer, fetch and grep a sample
+  of it (cookbook, "Refine a full-text search locally"). The sample
+  estimates what the fetch costs and how many records it would send to
+  the classifier, and the method reports that estimate; it cannot show
+  that the rest holds no rare keep (Screening in tiers, "A sample cannot
+  find what is rare").
   Never exclude a record for lacking the names on its abstract alone:
   give the classifier no exclusion criterion that names things an
   abstract may omit (`no-recent-model`). Exclude for missing names only
