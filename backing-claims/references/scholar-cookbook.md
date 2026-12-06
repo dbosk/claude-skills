@@ -604,8 +604,9 @@ scholar verify "<session>" --json
 the papers still pending a decision (decided ones are left as they are),
 and `--fields abstract` skips the PDF-link, Unpaywall and preprint
 lookups that the default `abstract,pdf_url,keywords` brings. OpenAlex
-answers DOI lookups in batches (50 DOIs a request), so naming it first in
-`--enrich-providers` is the fast path; the list replaces the default
+answers DOI lookups in batches (50 DOIs a request) and S2 in batches of
+500 (scholarcli #498; a failed batch falls back to one request a paper),
+so either first in `--enrich-providers` is the fast path; the list replaces the default
 order (s2, arxiv, openalex, ieee, wos, scopus), so name every provider
 you want, Scopus last (it adds abstracts only with the COMPLETE view,
 i.e. through the tunnel). The session is saved after every 50 papers; on
