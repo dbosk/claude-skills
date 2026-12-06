@@ -1023,6 +1023,10 @@ commands on one large session take turns instead of losing records.
   Nothing was saved"): `search -n`, `--review` and `rq` exit 1 instead of
   starting a fresh session over it. Restore `<name>.json.bak` (or rebuild
   from a committed `sessions export`); never delete the file to get going.
+  A save over such a file, or over one of a newer format (every save
+  writes `"format"`; scholarcli #495), is refused: nothing is written to
+  it, and the changes are kept in `<name>.json.unsaved-…`. Repair or
+  restore the session file, then `scholar sessions recover <kept file>`.
 - `sessions list` warns about sessions that have search records but no
   decisions and no research context (`needs_check` in `-f json`): either not
   screened yet, or screened and lost by an older scholar — check the `.bak`
