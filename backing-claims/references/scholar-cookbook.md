@@ -605,7 +605,8 @@ the papers still pending a decision (decided ones are left as they are),
 and `--fields abstract` skips the PDF-link, Unpaywall and preprint
 lookups that the default `abstract,pdf_url,keywords` brings. OpenAlex
 answers DOI lookups in batches (50 DOIs a request) and S2 in batches of
-500 (scholarcli #498; a failed batch falls back to one request a paper),
+500 (scholarcli #498; a failed batch is retried at 250 and 125, then
+one request a paper; `pdf fetch` batches its S2 link lookups the same way),
 so either first in `--enrich-providers` is the fast path; the list replaces the default
 order (s2, arxiv, openalex, ieee, wos, scopus), so name every provider
 you want, Scopus last (it adds abstracts only with the COMPLETE view,
