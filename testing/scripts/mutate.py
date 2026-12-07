@@ -14,7 +14,9 @@ generated files still hold the last mutant after the run: tangle again
 
 --batch tries several mutants, one at a time, each on the original file,
 and prints a table; the command's output goes to one log per mutant
-(LABEL.log, and baseline.log) in a directory it names.  Every mutant is checked (OLD found exactly once)
+(LABEL.log, and baseline.log) in a directory it names; delete that
+directory alone afterwards, never a glob such as /tmp/mutate-logs-*,
+which also matches other sessions' runs.  Every mutant is checked (OLD found exactly once)
 before anything runs.  The file holds blocks separated by blank lines; a
 header `LABEL FILE` (or just `FILE`, relative to the working directory),
 then the old text as `- ` lines and the new text as `+ ` lines, copied
