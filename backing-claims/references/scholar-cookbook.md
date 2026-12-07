@@ -355,8 +355,9 @@ What to expect, and what to do with it:
      never inside one. `pdf fetch` asks S2 for links: agree on the S2
      key with other jobs.
   3. **Narrow locally, then classify.** Give each AND group its own
-     `-e`; compare counts with and without a group (`-l | wc -l`) to see
-     which group filters, and read passages (`-C 1`) before adding `-E`.
+     `-e`; `--selectivity` shows in one pass what each group gives alone
+     and what the query gives without it, and marks a group that filters
+     nothing; read passages (`-C 1`) before adding `-E`.
      Send only the records matching the names AND specific topic terms
      to `llm classify <s> --ids -`; the others are excluded by a search
      of the full text (cite the command line, as above). One grep over
@@ -371,8 +372,7 @@ What to expect, and what to do with it:
      13 kept studies were absent (closest 92 to 375 words). Choose N from
      the kept records' not-near notes, with a margin, or leave it out.
   OpenAlex's `~N` proximity and an unstemmed search without a wildcard
-  cannot be sent through scholar yet (scholarcli #523 per-group counts,
-  #524 OpenAlex `search.exact` and `~N`; the workflow is documented in
+  cannot be sent through scholar yet (scholarcli #524; the workflow is documented in
   scholar's manual, "Refining a full-text search locally", #520).
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the

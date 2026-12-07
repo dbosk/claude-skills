@@ -310,7 +310,7 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 | #415 | `scholar lint` gives the preprint-server providers (ssrn, biorxiv ...) none of OpenAlex's findings, though they send its search | lint the query with `-p openalex` as well |
 | #410 | `pdf fetch --text` once stored a one-page translation as a paper's full text and said OK (reported, not reproduced) | check the page count and language of a fetched text before quoting from it |
 | #417 | `llm classify --second-screen` does not save its abstract lookups before the model is asked | none needed: a failed run repeats the lookups |
-| #521, #523, #524 | `sessions grep` slow and memory-heavy on thousands of texts (#521; PR #529 made it 2.3x faster, 11 min and 4.7 GB for 10,467 texts), no per-group counts (#523), no unstemmed OpenAlex search without a wildcard and no `~N` (#524); split from #520, whose manual section "Refining a full-text search locally" shipped in PR #525; proximity shipped as `sessions grep --near` (#522) | the cookbook's "Refine a full-text search locally" |
+| #521, #524 | `sessions grep` slow and memory-heavy on thousands of texts (#521; PR #529 made it 2.3x faster, 11 min and 4.7 GB for 10,467 texts), no unstemmed OpenAlex search without a wildcard and no `~N` (#524); split from #520, whose manual section "Refining a full-text search locally" shipped in PR #525; proximity shipped as `sessions grep --near` (#522), per-group counts as `--selectivity` (#523) | the cookbook's "Refine a full-text search locally" |
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).
