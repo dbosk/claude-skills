@@ -15,7 +15,7 @@ Prefer GitHub issues as the system of record.
 Default to asking before creating anything unless the user explicitly enabled
 autonomous issue capture for the current conversation.
 
-Treat `nytid todo import` as an optional second step after creating a GitHub
+Treat `nytid todo import gh` as an optional second step after creating a GitHub
 issue, not as the default capture path.
 
 ## What to capture
@@ -132,7 +132,7 @@ its own, without intervention; then add `--who dan-claude`.
 Preferred import pattern:
 
 ```bash
-nytid todo import <owner/repo> --number <issue-number> --here --github-labels
+nytid todo import gh <owner/repo> --number <issue-number> --here --github-labels
 ```
 
 Use `gh issue create` as the source of truth. If the returned output does not
