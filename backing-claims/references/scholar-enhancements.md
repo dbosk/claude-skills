@@ -283,6 +283,14 @@ A query with `*` or `?` cannot be run on OpenAlex as scholar sends it
 Write the OpenAlex query without wildcards (it stems), and say in the
 method that the strings differ.
 
+## Delivered December 2026, later (PRs #563, #572; installed 2026-12-07)
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #561 | a session stores what each label means; categories and two criteria have built-in meanings (placeholders); labels without a meaning are found | `scholar sessions labels S [define\|undefine] …`, `--from FILE`, `--undefined`, `-f json`; shell completion of `--tag` |
+| #561 | the author decides papers in the terminal with the research context and the glossary; blind by default, the blind answer stored as a screening before the reveal | `scholar sessions decide S --doi X -i` (`--show-machine`, `--grep`, `--pdf`, `--by`) |
+| #564 | a model reads one paper with tools (search, read, outline, label examples) to answer a question or to classify it; per-turn read budget; quotes checked against the full text | `scholar llm ask S --paper-id X "Q"`, `scholar llm classify S --tools --paper-id X`, keys `a`, `+`, `m` in `decide -i` |
+
 ## Future ideas (not yet built)
 
 When a new gap appears, offer to file it as a `gh issue`

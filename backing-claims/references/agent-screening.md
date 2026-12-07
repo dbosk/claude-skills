@@ -37,6 +37,15 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
 
 ## 2. Before screening
 
+- Define the labels before the first batch: every category for this
+  review's claim, every exclusion criterion and theme
+  (`scholar sessions labels S define TAG "meaning"`, or `--from FILE`);
+  `scholar sessions labels S --undefined` must exit 0. A tag a screener
+  proposes that the session lacks comes with a meaning in its sheet; the
+  writer defines it before deciding the batch.
+- When the author must adjudicate or confirm a paper, hand them
+  `scholar sessions decide S --doi X -i` (with `--show-machine` to confirm,
+  `--grep "…"` for full-text questions), never a question in chat.
 - Run `scholar enrich S --fields abstract` first (`--pending-only` to
   leave decided records alone). For a large session enrich the tier
   only, with the options of the screen sheet: `scholar enrich S
@@ -92,7 +101,9 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
 ## 4. The brief (template)
 
 Fill the angle brackets; quote the session's research context verbatim
-(`scholar llm context S` prints it). Keep the rules as written.
+(`scholar llm context S` prints it) and the label meanings verbatim
+(`scholar sessions labels S`; define any missing one first, `--undefined`
+must pass). Keep the rules as written.
 
 ```
 You screen literature-search records for one claim. You only read and
@@ -101,6 +112,9 @@ web. Read the batch file, write exactly one output file.
 
 Research context (verbatim from the session):
 > <research context>
+
+Label meanings (verbatim from the session):
+> <glossary>
 
 Category -> verdict: supports-claim, qualifies-claim -> keep;
 adjacent-subtopic, off-topic-false-hit -> discard. A record that bears on

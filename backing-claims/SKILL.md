@@ -357,22 +357,22 @@ repository can follow. `references/appendix-guide.md` is the authority
   rules and only the redone search is documented. A redo recovers every
   relevant result of the search it replaces, by improving the *concept*
   queries, never by searching for the missing paper by name.
-- **The hit list is classified and included.** Tier 1 and the sample get one
-  of supports-claim / qualifies-claim / adjacent-subtopic / off-topic-false-hit
-  per paper (`scholar llm classify --no-examples`, or agents), the labelled
-  exclusion criterion on discards and a theme tag on cited ones. An agent
-  decides with `sessions decide --source agent` (never `--force` over the
-  author); only the author's decisions or confirmations are *cited*; the author
-  reviews a seeded `scholar llm sample` ("Who screened"). Then `scholar sessions
+- **The hit list is classified and included.** Every label first gets this
+  review's meaning (`scholar sessions labels`, cookbook). Tier 1 and the sample
+  get one of supports-claim / qualifies-claim / adjacent-subtopic /
+  off-topic-false-hit per paper (`scholar llm classify --no-examples`, or
+  agents), the labelled exclusion criterion on discards and a theme tag on cited
+  ones. An agent decides with `sessions decide --source agent` (never `--force`
+  over the author); only the author's decisions or confirmations are *cited*;
+  the author reviews a seeded `scholar llm sample` ("Who screened") and decides
+  single papers with `sessions decide -i`, never in chat. Then `scholar sessions
   export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table").
   A discarded row never counts as evidence; the caption counts both sides.
 
-Run each round's searches under one named `scholar` session per paper and
-commit the `sessions export` output to the repo — the export is the audit
-record, the table in the appendix is what the reader gets. Update the
-appendix in the same commit as the search. If scholar reports a session
-file it cannot read, restore `<name>.json.bak` (the previous version,
-beside it); never recreate the session over it.
+Run each round's searches under one named `scholar` session per paper; commit
+its `sessions export` output (the audit record; the appendix table is what the
+reader gets) with the appendix update. If scholar cannot read a session file,
+restore `<name>.json.bak` (its previous version); never write a new one over it.
 
 ## Delegating research to subagents
 
@@ -424,7 +424,7 @@ and WebFetch MAY complement scholar, but every such query must be
 recorded verbatim (tool, query, outcome) in FOUND-VIA/COUNTER and in a
 "Search protocol" section of your report. Classify tier 1 and the sample, NOT
 the rest: report its size and cost, the author decides (scholar llm context;
-scholar llm classify --no-examples; tags supports-claim / qualifies-claim /
+scholar sessions labels; scholar llm classify --no-examples; tags supports-claim / qualifies-claim /
 adjacent-subtopic / off-topic-false-hit, the labelled exclusion criterion on
 every discard, theme tags on cited papers; decide papers it leaves pending
 with scholar sessions decide --source agent, never --force; read
@@ -476,7 +476,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | `references/provenance-format.md` | Full provenance schema, field semantics, worked examples, `FOUND-VIA` for a `scholar rq` session, what `scholar prov check` and `check_provenance.py` check (`--quotes`) | `FOUND-VIA`, `QUOTE`, `VERIFIED`, `COUNTER`, `--quotes`, `multi-line` |
 | `references/claim-audit.md` | Finding the claims that carry no citation: advice, conventions, "because" clauses, "no claims" statements; the PEP 8 case | `imperative`, `benefit`, `because`, `no claims` |
 | `references/verification-checklist.md` | Applicability tests for deciding whether a source really supports a claim | `scope`, `primary vs secondary`, `over-claim`, `retraction`, `venue`, `tldr`, `evidence grades` |
-| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text (stemmed) vs `--in title-abstract`, refining a full-text answer locally (sample, guarded fetch, narrow by groups), works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `reconcile`, `title-abstract`, `stems every word`, `Refine a full-text`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
+| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text (stemmed) vs `--in title-abstract`, refining a full-text answer locally (sample, guarded fetch, narrow by groups), works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, label meanings (`sessions labels`) and the author's `decide -i`, `llm ask`, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `sessions labels`, `decide S --doi X -i`, `llm ask`, `reconcile`, `title-abstract`, `stems every word`, `Refine a full-text`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
 | `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `scholar pdf fetch`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy), the commands of December 2026 for what a search missed (#373 to #380), and the open gaps with the work-around for each | `shipped`, `PR`, `gh issue`, `future ideas` |
 | `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, what a query may require, known studies, the check by meaning, what to do about a missed study (the group-by-group test), dating the evidence of a claim that changes, following a cited source forward; tier-1 abstracts, criteria about what a paper reports; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `may require`, `must return`, `search by meaning`, `missed`, `group by group`, `something that changes`, `forward`, `has its abstracts`, `needs the paper`, `Query table`, `-f table` |

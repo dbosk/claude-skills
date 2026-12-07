@@ -859,6 +859,46 @@ scholar notes search "scope mismatch" -f json   # search note text/titles
 scholar notes export notes.json        # dump all notes (machine-readable)
 ```
 
+**Labels mean what this review says (scholar #561).** The four categories
+and the criteria no-abstract and insufficient-information have built-in
+meanings, written for any review ("The paper supports the claim."): treat
+them as placeholders. Before screening, define each category for this
+review's claim, and every criterion, motivation and theme it uses. An agent
+that creates a tag defines it in the same step. The meanings are shown to
+the author in `decide -i` and offered by shell completion of `--tag`.
+
+```bash
+scholar sessions labels S                     # labels in use, counts, meanings
+scholar sessions labels S define supports-claim \
+    "Reports that students who trace recursion score higher than those who don't."
+scholar sessions labels S --from meanings.tsv # LABEL<TAB>MEANING lines, one save
+scholar sessions labels S --undefined         # exit 1 while a label in use has no meaning
+scholar sessions labels S -f json             # the vocabulary, for an agent's brief
+```
+
+**The author decides single papers in the terminal (scholar #561, #564).**
+When the author must decide, confirm or double-check papers, give them a
+command to run in their own terminal (it needs one: without a terminal it
+exits 2), never a question in chat:
+
+```bash
+scholar sessions decide S --doi X --doi Y -i --by NAME   # blind: the machine's call after the answer
+scholar sessions decide S --doi X -i --show-machine      # confirm an agent's or the classifier's call
+scholar sessions decide S --doi X -i --grep "recursion AND trac*" --pdf  # passages; open the PDF
+```
+
+It shows the research context and the glossary, then for each paper the
+record and asks for the verdict, a category that fits it, tags (a new one
+needs its meaning) and a reason, saving paper by paper through the same
+checks as `decide`. In blind mode the human's answer is recorded as a blind
+screening before the reveal, so `sessions agreement` counts it. The keys `a`
+(ask), `+` (go on) and `m` (classify a paper with no classification) let a
+model read the full text with tools (`--model`); asking before a blind
+verdict on a paper with a hidden machine decision warns that the verdict is
+then recorded as not blind. The same reading is available without the
+dialogue: `scholar llm ask S --paper-id X "QUESTION"` (one question, quotes
+checked against the text) and `scholar llm classify S --tools --paper-id X`.
+
 Notes are an optional secondary store; the **authoritative** provenance lives in
 the `.bib` comment block (see `provenance-format.md`).
 
