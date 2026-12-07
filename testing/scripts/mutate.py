@@ -8,7 +8,9 @@
 
 Replaces the one occurrence of OLD in FILE with NEW, runs the command,
 and restores FILE byte for byte, also on Ctrl-C.  In a literate project
-mutate the .nw source and give the command that tangles and tests.
+mutate the .nw source and give the command that tangles and tests.  The
+generated files still hold the last mutant after the run: tangle again
+(make) before running anything else on them.
 
 --batch tries several mutants, one at a time, each on the original file,
 and prints a table; the command's output goes to one log per mutant
