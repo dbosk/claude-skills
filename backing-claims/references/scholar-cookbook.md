@@ -359,15 +359,21 @@ What to expect, and what to do with it:
      which group filters, and read passages (`-C 1`) before adding `-E`.
      Send only the records matching the names AND specific topic terms
      to `llm classify <s> --ids -`; the others are excluded by a search
-     of the full text (cite the command line, as above). Over thousands
-     of cached texts one grep takes minutes, not seconds.
-  `sessions grep` has no proximity, and OpenAlex's `~N` proximity and an
-  unstemmed search without a wildcard cannot be sent through scholar yet
-  (scholarcli #522 proximity, #523 per-group counts, #524 OpenAlex
-  `search.exact` and `~N`; grep speed is #521; the workflow is documented
-  in scholar's manual, "Refining a full-text search locally", #520).
-  A proximity count needs a script over the cached
-  `.txt` files (`scholar pdf path`), named as such in the method.
+     of the full text (cite the command line, as above). One grep over
+     10,467 cached texts took 11 min and 4.7 GB of memory (scholarcli
+     #521): run it detached and keep its `--json` output to re-read.
+     Before excluding by a group, run the same grep with
+     `--status kept`: no kept record may come out absent.
+  4. **`--near N` only where the concepts share a sentence.** It asks
+     for every group within N words, and notes the closest distance for
+     records that miss. A study that names the model in its setup and
+     reports vulnerabilities in its results misses: at `--near 70`, 4 of
+     13 kept studies were absent (closest 92 to 375 words). Choose N from
+     the kept records' not-near notes, with a margin, or leave it out.
+  OpenAlex's `~N` proximity and an unstemmed search without a wildcard
+  cannot be sent through scholar yet (scholarcli #523 per-group counts,
+  #524 OpenAlex `search.exact` and `~N`; the workflow is documented in
+  scholar's manual, "Refining a full-text search locally", #520).
 - **IEEE Xplore allows 200 requests a day**; run the searches that failed
   first and check `scholar providers limits` before a large batch. As the
   quota runs out, IEEE may answer 0 before it refuses. Scholar no longer
