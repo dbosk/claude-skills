@@ -294,12 +294,14 @@ Batch the subtask adds in one shell loop; each `add` prints `Added todo
 to include every assignee, or a regex to pick some. `view` works on any item,
 whoever it is assigned to.
 
-## GitHub integration
+## GitHub and beads integration
 
-Use `import` to pull GitHub issues/PRs into the todo system and `sync` to keep
-them updated. Both support `--help` for repository, type, and metadata options.
+`import` has one subcommand per source: `import gh owner/repo` pulls GitHub
+issues/PRs, and `import bd [DIR]` pulls the open top-level beads of the beads
+(`bd`) project containing DIR (default: the current directory; children stay in
+`bd`). `sync` keeps both kinds updated, both ways. All support `--help`.
 `--who` works as for `add`: omit it for the user, and pass `--who dan-claude`
-when an agent can do the issue on its own.
+when an agent can do the item on its own.
 
 **A GitHub-linked item writes to GitHub at once** (the `github` field in
 `ls -f json`): `note` posts the text as a comment on the issue, and `done`
@@ -307,6 +309,11 @@ closes the issue, both immediately and under the user's account, not at the
 next `sync`. Before a batch of notes or closes, list which items are linked,
 word their notes for the issue's readers (or skip the note), and tell the user
 which issues the batch will comment on or close.
+
+**A beads-linked item writes to its project** (the `beads` field): `done` runs
+`bd close` in the project at once (never `--force`; a refusal is a warning and
+`sync` retries). A bead closed in the project completes its todo at `sync`, and
+a bead reopened there reopens it.
 
 **Batch adds while the user has a task active.** Auto-parenting also applies
 to the user's own active stack: a batch `add` without `--parent`/`--top-level`
@@ -332,7 +339,8 @@ the new id from the `Added todo #N` line, not the first `#N` in the output (a
 | Add progress note | `note` | `--message`, `--edit` (replaces the whole notes on local items) |
 | Create a task or subtask | `add` | `--parent` (repeatable), `--top-level`, `--top`/`--bottom`, `--note` (repeatable), `-c`, `--here`, `--worktree`, `--blocked-by`/`--blocks`, `--discovered-from` (auto-parents to active todo by default) |
 | Change priority | `reprioritize` | `--top`, `--bottom`, `--above ID`, `--below ID` |
-| Import from GitHub | `import` | `--number`, `--type`, `--here`, `--github-labels` |
-| Sync with GitHub | `sync` | `--repo` |
+| Import from GitHub | `import gh owner/repo` | `--number`, `--type`, `--here`, `--github-labels` |
+| Import beads | `import bd [DIR]` | `--skip-priority`, `--top-level`, `--parent` |
+| Sync with GitHub and beads | `sync` | `--repo` (GitHub items only) |
 | Export as ICS | `export` | `--output`, `--all` |
 | Remove a task | `rm` | `--force` |
