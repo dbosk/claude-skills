@@ -1,9 +1,9 @@
 # Agent screening of search records
 
 How AI agents screen the records of a `scholar` session, and how their
-work is checked before it counts. The validator
-`scripts/validate_screen.py` does the batch checks; this file is the
-procedure around it.
+work is checked before it counts. Scholar's own checks (`sessions decide
+--dry-run --strict`, scholar #562) do the batch checks; this file is the
+procedure around them.
 
 ## Contents
 
@@ -11,7 +11,7 @@ procedure around it.
 2. Before screening
 3. Batches
 4. The brief (template)
-5. Validate every batch
+5. Check every batch
 6. Write the decisions
 7. Look-ups for bearing records without an abstract
 8. Check the screen
@@ -25,8 +25,9 @@ Agents screen when `scholar llm classify` is not available, or as a second
 screener beside it. They record through the CLI only:
 
 ```bash
-scholar sessions decide S --source agent --discard -t off-topic-false-hit \
-    --by <screener-name> --reasons-file group.tsv   # lines: ID<TAB>REASON[<TAB>CONFIDENCE]
+scholar sessions decide S --source agent --by <screener-name> \
+    --verdicts-file <base>-001.verdicts.tsv --sheet <base>-001.tsv --strict
+    # lines: ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON<TAB>CONFIDENCE (section 4)
 ```
 
 - Never edit a session's JSON and never call scholar's Python API.
@@ -40,9 +41,12 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
 - Define the labels before the first batch: every category for this
   review's claim, every exclusion criterion and theme
   (`scholar sessions labels S define TAG "meaning"`, or `--from FILE`);
-  `scholar sessions labels S --undefined` must exit 0. A tag a screener
-  proposes that the session lacks comes with a meaning in its sheet; the
-  writer defines it before deciding the batch.
+  `scholar sessions labels S --undefined` must exit 0. `--strict`
+  refuses a batch with a label the session's glossary lacks (exit 2);
+  the four categories, `no-abstract`, `insufficient-information` and
+  `bears-on-claim` are built in. A tag a screener proposes that the
+  session lacks comes with a meaning in its reply; the writer defines it
+  before deciding the batch.
 - When the author must adjudicate or confirm a paper, hand them
   `scholar sessions decide S --doi X -i` (with `--show-machine` to confirm,
   `--grep "…"` for full-text questions), never a question in chat.
@@ -82,7 +86,7 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
   the counts and writes nothing). Once the sample is screened, `scholar
   sessions tier-sample S --report` gives the share of the sampled
   records that bear on the question, with an interval. Keep every sheet:
-  the validator needs it.
+  `--sheet` needs it.
 
 ## 3. Batches
 
@@ -92,7 +96,7 @@ scholar sessions decide S --source agent --discard -t off-topic-false-hit \
   confidence), and none of about 125 batches of 100 or fewer did; in
   another run, eight consecutive batches of 100, out of 194, still came
   back with one generic reason on 53 to 93 rows each. Smaller batches
-  helped there; only the validator tells.
+  helped there; only the checks of section 5 tell.
 - The screener writes its sheet to a named file and replies in one line:
   agent replies are cut at about 4 KB.
 - Give the batch file, the output path and the brief; nothing else to
@@ -116,10 +120,11 @@ Research context (verbatim from the session):
 Label meanings (verbatim from the session):
 > <glossary>
 
-Category -> verdict: supports-claim, qualifies-claim -> keep;
-adjacent-subtopic, off-topic-false-hit -> discard. A record that bears on
-the claim and meets an exclusion criterion -> discard, with bears-on-claim
-in the category column (rule 4). No category ("-") only under rule 3.
+Category -> verdict: supports-claim, qualifies-claim -> kept;
+adjacent-subtopic, off-topic-false-hit -> discarded. A record that bears
+on the claim and meets an exclusion criterion -> discarded, with
+bears-on-claim in place of a category (rule 4). No category only under
+rules 3 and 4.
 Exclusion tags (every discard gets exactly one): <tags>, no-abstract.
 Themes (keeps only): <theme = meaning, ...>.
 
@@ -130,24 +135,24 @@ Rules
    script that sorts or decides records; a script may only read the batch
    and check your file.
 3. A record without an abstract: decide from the title only where the
-   title places it in another field (off-topic-false-hit, exclusion
-   no-abstract). Otherwise discard it with exclusion no-abstract and no
-   category (category "-"); such records go on a look-up list. A title
+   title places it in another field (tags off-topic-false-hit,no-abstract).
+   Otherwise discard it with the tag no-abstract alone, no category;
+   such records go on a look-up list. A title
    on the claim's subject is never called adjacent-subtopic: a venue or
    a title that "gives no sign" of evidence is no finding. Never keep a
    record without an abstract. Its reason starts "no abstract; title:
    ..." and then says why the title places it in another field or on
    the subject; the title alone is not a reason.
 4. A record that bears on the claim but meets an exclusion criterion is
-   discarded with that criterion as its exclusion and bears-on-claim in
-   the category column; its reason says what it bears on, in which
+   discarded with the tags CRITERION,bears-on-claim and no category;
+   its reason says what it bears on, in which
    direction, and why it is excluded. Never write supports-claim or
    qualifies-claim on a discard, and never bears-on-claim on a record
    without an abstract (rule 3).
 4a. These criteria are about what the paper reports: <tags>. Apply one
    only when the abstract says so, never because the abstract does not
    mention it. A study on the claim's subject whose abstract is silent
-   is kept, exclusion "-", its reason starting "full text needed: ..."
+   is kept, with no exclusion, its reason starting "full text needed: ..."
    and naming the criterion that the full text must settle.
 5. Every row gets its own reason, and every reason says why: the title
    alone is not a reason. One sentence, at most about 300
@@ -161,67 +166,121 @@ Rules
    one reason or one confidence. Return fewer rows rather than defaulted
    ones; say which ids you left out.
 
-Output: <output path>, a TSV with the header
-id  verdict  category  exclusion  theme  confidence  reason
-and one line per record in batch order (exclusion "-" for a keep, theme
-"-" for a discard, category "-" for a discard under rule 3,
-bears-on-claim for one under rule 4). Check that every id appears once.
+Output: <output path>, tab-separated, no header line. First the
+batch's own line, copied: # batch: <batch id>
+Then one line per record, in batch order, five columns:
+ID  VERDICT  TAGS  REASON  CONFIDENCE
+VERDICT is kept or discarded. TAGS are comma-separated, no spaces: the
+category first, then the exclusion (discarded) or the theme (kept);
+rule 3 gives no-abstract alone or off-topic-false-hit,no-abstract;
+rule 4 gives CRITERION,bears-on-claim. Check that every id appears once.
 Batch: <batch path> (a screen sheet: # lines, then a tab-separated
 header id, title, year, venue, abstract and one record per line).
 Reply with one line: the output path, the row count, the counts per
-verdict and category, and any id you left out or found hard to call.
+verdict and category, any id you left out or found hard to call, and
+any tag you used that is not listed above, with its meaning.
 ```
 
-## 5. Validate every batch
+An output file then reads (columns separated by tabs):
 
-Before anything is written to the session:
+```
+# batch: e5146393-001
+doi:10.5555/t-1	kept	supports-claim,retention	The abstract reports that "pair programming improved course retention" among novices.	0.9
+doi:10.5555/t-2	discarded	off-topic-false-hit	About "consensus protocols for permissioned blockchains", not programming education.	0.95
+doi:10.5555/t-3	discarded	not-students,bears-on-claim	Bears on pairing, but "students were not studied", so it meets the student-population criterion.	0.8
+```
+
+This is the layout `sessions decide --verdicts-file` reads (and
+`sessions screen --verdicts-file`): no header line (scholar refuses one
+as a bad line), `kept`/`discarded` (not keep/discard), the confidence
+in the fifth column. The example passed `--dry-run --strict` against
+its sheet in a scratch session (scholar 7c5e520, 2026-12-09).
+
+## 5. Check every batch
+
+Before anything is written to the session, the writer runs scholar's
+checks on the screener's file against its sheet, writing nothing:
 
 ```bash
-python3 -I ~/.claude/skills/backing-claims/scripts/validate_screen.py \
-    <sheet> <batch> --exclusions <tags>,no-abstract --themes <themes>
+scholar sessions decide S --source agent --by <screener-name> \
+    --verdicts-file <base>-001.verdicts.tsv --sheet <base>-001.tsv --dry-run --strict
 ```
 
-It checks ids (each once, in order), vocabulary and keep/discard
-consistency, confidence range, empty or placeholder reasons, duplicate
-reasons, flat confidence, long runs of near-identical rows, and every
-quote of three or more words against that row's own title and abstract
-(`--help` lists the thresholds; `--json` for scripts; exit 0 clean, 1
-failures, 2 usage). Reasons are compared word by word, after the row's
-own id and any run of 75% or more of its title's words are replaced, so
-a template such as "subject is <title>." or "no abstract; title:
-<title>" counts as one shared reason, while a subject named in a few of
-the title's words ("About blockchain consensus protocols, not
-programming education") stays the screener's own. A flat confidence at 0.9 or above is not counted (a batch of
-plainly off-topic records sits there). A sheet is read as written; a TSV
-written by `csv.writer` (doubled quotes) needs `--csv-quoting`, one
-without a header `--columns`. Then:
+`--dry-run` runs every check with the exit code the real run would give;
+`--strict` turns every finding into a refusal (exit 2, nothing saved).
+Checked (`sessions decide --help`, scholar 7c5e520):
 
-- **Duplicates, flat confidence, runs, missing rows:** re-screen the
-  batch (or the rows named) with a fresh screener. Never patch the
-  defaulted rows by hand.
+- **The file:** `kept`/`discarded`, a confidence in 0-1, a reason with
+  a letter or digit that is no placeholder (TODO, TBD, N/A, ...) and no
+  shifted column. A bad line aborts the file (exit 2) before the
+  other checks.
+- **The sheet:** every row answered once, in the sheet's order, no id
+  that is not on the sheet.
+- **Categories:** one per line once the session or the file uses them;
+  it must fit the verdict (a discard never supports-claim or
+  qualifies-claim, a keep never off-topic-false-hit); `bears-on-claim`
+  only on a discard, beside a criterion, without a category, and not
+  beside `no-abstract` or `insufficient-information`.
+- **Labels:** every tag defined in the session's glossary (section 2).
+- **Quotes:** every quote of three or more words is in that record's
+  own title or abstract; a miss is classed `mixup`, `paraphrase` or
+  `unsupported`.
+- **The batch as a whole:** a reason shared by 10 or more records with
+  different titles, also once each row's own id and a run of 75% or
+  more of its title's words are taken out (so "subject is <title>."
+  counts as one reason); more than 5 consecutive rows with one verdict
+  and near-identical reasons; one confidence on every row of 20 or
+  more.
+- **Abstracts:** a verdict on a record with no abstract and no
+  completed lookup refuses the batch (exit 1, also on a dry run) and
+  prints the `scholar enrich` line to run.
+
+Then:
+
+- **Shared or templated reasons, runs, flat confidence, missing rows:**
+  re-screen the batch (or the rows named) with a fresh screener. Never
+  patch the defaulted rows by hand.
 - **Quote `paraphrase`:** drop the quote marks (the reason stays,
   unquoted); never keep an inexact quote.
 - **Quote `mixup`** (the words are another row's): re-screen those rows.
 - **Quote `unsupported`:** re-screen the row.
-- Validate the repaired sheet again; log every repair (row, what, why).
+- **Undefined label:** define it (section 2) or ask the screener to use
+  a defined one.
+- Check the repaired file again; log every repair (row, what, why).
 
-**Templated reasons, the proportionate rule** (the author, 2026-11-20).
-A templated group, rows whose reasons are one reason once their own
-titles and ids are taken out, is a WARN line with its counts, not a
-failure, when every row in it is either a discard with category
-adjacent-subtopic or off-topic-false-hit and confidence 0.9 or more
-(`--template-accept-conf`), or a no-abstract discard of that kind
-whose record has no abstract (`--template-accept-exclusion`, default
-`no-abstract`; a `no_abstract: true` field counts too), **and** the
-group's confidences vary: two values or more, the commonest on at most
-90% of its rows (`--template-max-mode-share`), **and** the group covers
-at most half of a batch of 20 rows or more (`--template-max-batch-share`,
-`--template-share-min-rows`). A no-abstract discard without a category
-(rule 3: a title on the subject) is accepted in the same way. A
-templated row with lower confidence, a bears-on-claim row or a keep
-fails, and so does a group with one
-confidence throughout or one that is "mostly one template"; the failure
-lists the rows to re-screen (`unaccepted` in `--json`).
+**What scholar checks less strictly than the brief.** Run these two
+lines on each file as well:
+
+```bash
+F=<base>-001.verdicts.tsv
+awk -F'\t' '$2=="kept" && $3 ~ /(^|,)(adjacent-subtopic|off-topic-false-hit|no-abstract)(,|$)/' "$F"
+cut -s -f5 "$F" | sort | uniq -c | sort -rn | head -1   # commonest confidence
+```
+
+The first must print nothing: scholar lets `adjacent-subtopic` stand on
+a keep (checked: `--dry-run --strict` passed such a line), while the
+brief's mapping makes it a discard and never keeps a record without an
+abstract. On the second, re-screen a batch of 20 rows or more whose
+commonest confidence is below 0.9 and on more than 60% of its rows:
+scholar's flat check fires only when every row has one confidence, and
+the defaulted batches of this skill's runs sat at 0.6-0.7 on most rows
+while plainly off-topic batches legitimately sit at 0.9-0.95. Scholar's
+limit for a shared reason is 10 records (calibrated on copies of nine
+sessions: honest reasons were shared by at most 7 records, defaulted
+ones by 13 or more; `doc/agents/decision-checks.md` in scholar).
+
+**Templated reasons, the proportionate rule** (the author, 2026-11-20;
+scholar applies it since #562). A templated group, rows whose reasons
+are one reason once their own titles and ids are taken out, is noted,
+not refused, when every row in it is either a discard with category
+adjacent-subtopic or off-topic-false-hit and confidence 0.9 or more,
+or a `no-abstract` discard of a record that has no abstract, **and**
+the group's confidences vary: two values or more, the commonest on at
+most 90% of its rows, **and** the group covers at most half of a batch
+of 20 rows or more. A templated row with lower confidence, a
+bears-on-claim row or a keep is refused, and so is a group with one
+confidence throughout or one that is "mostly one template"; the
+refusal names the rows to re-screen.
 The rule exists for batches already screened: the review samples of
 this project's screens found almost no misses among confident
 off-topic discards (book chapters: 3 of 258 of the model's discards;
@@ -234,71 +293,33 @@ chapters (38 groups, 5 to 86 rows) held a single confidence value,
 while 19 of the 21 no-abstract groups of B and D held two to seven,
 the commonest on at most 86% of the rows. The share limit is there
 because a batch that is mostly one template was not read row by row,
-whatever its confidences say (the author, 2026-11-27). Read every WARN
-line too: it gives the group's share of the batch.
+whatever its confidences say (the author, 2026-11-27). Read every
+"Noted" line too: it gives the group's counts.
 
-**Which check runs where.** The validator runs on each screener batch
-of about 100 rows, before the writer, with a low threshold (more than 3
-rows sharing a reason). Scholar (from commit e7dc5f5, #291, #293) runs
-its batch check at 10 records on what the writer loads (`sessions
-decide --reasons-file`, `sessions screen --verdicts-file`) and on what a
-session stores (`scholar sessions check-batches S`, read-only), where
-batches are already merged. There it lists findings and saves unless
-`--strict` refuses (exit 2); `sessions decide --dry-run` runs every check
-and writes nothing. Scholar compares reasons only after collapsing white
-space and case, so a trailing full stop or a templated id or title
-defeats it, and its flat check has no exception for high values: it
-fires only when every row of a file of 20 or more has the same
-confidence. Run both. With scholar e7dc5f5 or later installed,
-`validate_screen.py <sheet> <base>-001.tsv … --scholar S --by
-<screener>` also sends the sheet through `sessions decide S --source
-agent --dry-run --strict --batch <the sheet's # batch: id>
---reasons-file …`, one file per verdict and tags (an id
-`other-session|paper-id` goes to that session), and fails on any
-nonzero exit. It was run on 2026-11-27 against a copy of a session
-under a scratch `SCHOLAR_DATA_DIR`: a clean sheet passed every group,
-and one invented quote made scholar refuse its group (exit 2); the copy
-was unchanged.
+**What is stored is checked too.** `scholar sessions check-batches S`
+(read-only) looks for shared reasons across what a session already
+holds, where many batches are merged, and for flat confidence per
+stored batch id.
 
 ## 6. Write the decisions
 
-After the validator passes, the sheet's answer goes in with one command:
-convert the validator's file to a verdicts file and give it with its
-sheet, `--dry-run` first:
+Once the dry run passes, run the same command without `--dry-run`:
 
 ```bash
 scholar sessions decide S --source agent --by <screener-name> \
-    --verdicts-file <base>-001.verdicts.tsv --sheet <base>-001.tsv --strict --dry-run
+    --verdicts-file <base>-001.verdicts.tsv --sheet <base>-001.tsv --strict
 ```
 
-The verdicts file has the lines
-`ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON<TAB>CONFIDENCE`. From the
-validator's columns (checked with `--dry-run` on an invented sheet,
-2026-11-27):
-
-| Validator's file | Verdicts file |
-|---|---|
-| `id` | ID |
-| `verdict`: `keep` / `discard` | `kept` / `discarded` (scholar refuses `keep`) |
-| `category`, then `exclusion` (discard) or `theme` (keep) | TAGS, comma-separated, category first, an empty one left out |
-| `reason` | REASON |
-| `confidence` | CONFIDENCE |
-
-Put the sheet's `# batch: ID` line at the top: scholar stores the batch
-id with each decision, and `sessions reset --batch ID` selects a bad
-batch's decisions. With `--sheet … --strict` the file answers its whole
-sheet: a missing row, a row given twice or a row not on the sheet refuses
-it. A category that does not fit its verdict is refused in every
-session; where the session or the file uses categories, every row needs
-exactly one. Rows with an id `other-session|paper-id` go, without
-the prefix, into that session's own verdicts file. The author confirms
+Keep the sheet's `# batch: ID` line at the top of the file: scholar
+stores the batch id with each decision, and `sessions reset --batch ID`
+selects a bad batch's decisions. The author confirms
 or changes a whole sheet the same way with `--source human --by NAME`: a
 row without a reason (empty or `-`) on an unreviewed agent decision
 confirms it and keeps the agent's reason; a reason given is stored with
 the review (`human_reason`).
 
 Without a verdicts file, `decide` applies status, tags and `-c` to a
-whole reasons file, so split each validated sheet into one file per
+whole reasons file, so split each checked file into one file per
 verdict + category + exclusion (or theme), with the per-line confidence
 as third column:
 
@@ -327,8 +348,8 @@ Such a record is stored with its exclusion criterion and the tag
 <criterion> -t bears-on-claim`. scholar refuses that tag on a keep,
 beside a category, without a criterion, and beside a criterion that
 means "not judged" (`no-abstract`, `insufficient-information`). The
-sheet says the same with `bears-on-claim` in its category column (rule
-4), the validator checks it, and `--scholar` sends the two tags.
+screener's file says the same with the tags `<criterion>,bears-on-claim`
+(rule 4).
 `sessions show` then gives "Excluded although bearing on the claim: N",
 and the audit table, `--bearing-only` and the tier-sample counts include
 those records. Records stored under the earlier rule (a bearing category
@@ -338,8 +359,8 @@ them.
 **What scholar does not enforce.** scholar lets `adjacent-subtopic` stand
 on a keep as well as on a discard (a neighbouring work kept as context).
 The brief's mapping is stricter (adjacent-subtopic is a discard), so
-`validate_screen.py` is what catches such a row from an agent; run it on
-every batch. A classifier (`llm classify`) is checked against scholar's
+the `awk` line of section 5 is what catches such a row from an agent;
+run it on every batch. A classifier (`llm classify`) is checked against scholar's
 table only: after a run, list its keeps under `adjacent-subtopic` and
 decide them by hand. It leaves a record with no abstract and no
 completed lookup pending and prints the `scholar enrich` line for it; a
@@ -380,7 +401,19 @@ criterion about what a paper reports needs the paper".
   same records, without the first verdicts. Say only that: a sample drawn
   from the discards tells the screener the likely verdict by
   construction, so the second screen is blind to the first verdicts, not
-  to the selection.
+  to the selection. Its file goes in with `scholar sessions screen S --as
+  agent --by NAME --blind --verdicts-file F --sheet SHEET --dry-run
+  --strict` (then without `--dry-run`), stored beside the decisions.
+- **A blind screener reading with `scholar llm ask`** passes `--by NAME`
+  (its own screener name: the hiding rule of `sessions decide -i --by
+  NAME`, so an unreviewed machine verdict is told only once NAME has
+  screened the paper or seen its verdicts) or `--without-decision` (the
+  stored decision left out entirely: the choice for a blind screen).
+  Without either, `llm ask` puts a decided paper's verdict, reason and
+  the classifier's passages in the prompt. Add `--read-only` when the
+  screener must not write into the session: by default the model's label
+  proposals and notes for the author are saved there (`scholar sessions
+  labels S` lists them; `accept`, `reject`, `dismiss`).
 - **Coverage:** every keep and every discard below confidence 0.7.
 - **Disagreements** go to a reading agent (reads the abstract or full
   text) or to adjudicators (given both categories and reasons, decide
@@ -426,14 +459,17 @@ screen (until the author has, and then what the author reviewed).
 
 ## 11. Tool support
 
-Installed (scholar main 9329fb4, checked with `--help` on 2026-11-27):
+Installed (scholar main 7c5e520, checked with `--help` on 2026-12-09):
 the quote check in `sessions decide` (#256), `sessions set-abstract`
 (#258), doubtful abstracts flagged by enrich (#287), the batch checks
-with `--strict` and `--dry-run` (#291; section 5 says how they divide
-the work with the validator), the count of decisions made without an
-abstract (#293), and screen sheets in batches with batch ids
+with `--strict` and `--dry-run` (#291), the count of decisions made
+without an abstract (#293), and screen sheets in batches with batch ids
 (`--batch-size`, `# batch:`, `decide --batch`, `reset --batch`) and the
 screening tiers (`--top`, `--min-providers`, `--rest-sample`,
-`sessions tier-sample`), and `decide --verdicts-file` with
-`--source human --reason` (#347). An older install lacks some of these: check its
-`--help`; until a check is installed, `validate_screen.py` does it.
+`sessions tier-sample`), `decide --verdicts-file` with
+`--source human --reason` (#347), and the checks that replaced the
+skill's former batch validator (#562: templated reasons, runs,
+quote-miss classes, labels against the glossary, the sheet's order).
+`llm ask --by`/`--without-decision` (#582) and `--read-only` (#583)
+serve the blind screen of section 8. An older install lacks some of
+these: check its `--help`.

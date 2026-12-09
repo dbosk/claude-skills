@@ -416,7 +416,7 @@ What to expect, and what to do with it:
   sample of n of the rest held none (interval)". `llm classify <claim> --top
   100` and `--tier-sample ID` classify the same selections.
 
-  Sheets, batch ids and `--sheet` are what the batches and the validator of
+  Sheets, batch ids and `--sheet` are what the batches and the checks of
   `agent-screening.md` use. `scholar tutorial run tiered-search` walks
   through the commands on a small practice search. Before places were
   stored (sessions searched with a scholar older than 2026-11-27) the tier
@@ -897,7 +897,20 @@ model read the full text with tools (`--model`); asking before a blind
 verdict on a paper with a hidden machine decision warns that the verdict is
 then recorded as not blind. The same reading is available without the
 dialogue: `scholar llm ask S --paper-id X "QUESTION"` (one question, quotes
-checked against the text) and `scholar llm classify S --tools --paper-id X`.
+checked against the text) and `scholar llm classify S --paper-id X` (tools
+are the default).
+
+`llm ask` tells the model a decided paper's stored decision (verdict,
+category, tags, who decided, confidence, reason, the classifier's
+passages), except a machine verdict on a paper of a review sample. For a
+**blind** reading pass `--by NAME` (an unreviewed machine verdict is told
+only as `sessions decide -i --by NAME` would show it to NAME) or
+`--without-decision` (no decision at all: the choice for a blind
+screen). The model may propose a label (`define_label`) or leave the
+author a note (`add_note`), saved in the session by default; `--read-only`
+lets it write nothing. `scholar sessions labels S` lists proposals and
+notes; `accept LABEL`, `reject LABEL` (never proposed again), `define`
+to reword, `dismiss NOTE-ID`.
 
 Notes are an optional secondary store; the **authoritative** provenance lives in
 the `.bib` comment block (see `provenance-format.md`).
@@ -977,20 +990,32 @@ nothing. With a reasons file or a verdicts file (`decide` or `sessions
 screen`):
 
 - quotes of three words or more in a reason must be in the record's
-  title or abstract (`--strict-quotes` refuses the batch on a miss);
-- a reason shared by at least 10 records with different titles, and one
-  confidence on every row of a file of 20 rows or more, are reported
-  (`--strict` refuses on either, and on a quote miss). One `--reason`
-  for many records is a rule applied on purpose: noted, not refused;
+  title or abstract (`--strict-quotes` refuses the batch on a miss); a
+  miss is classed `mixup` (another record's words), `paraphrase` or
+  `unsupported`, with what to do;
+- a reason shared by at least 10 records with different titles, also
+  when a template wrote each record's own id or title into it; a run
+  of more than 5 rows with one verdict and near-identical reasons; one
+  confidence on every row of a file of 20 rows or more. A templated
+  group of confident (0.9 or more) off-topic or adjacent discards, or
+  of no-abstract discards, with varied confidences and on at most half
+  of a batch, is noted, not refused; so is one `--reason` for many
+  records (a rule applied on purpose);
+- an agent's or classifier's labels against the session's glossary
+  (`sessions labels`);
+- with `--sheet`, the ids against the screen sheet (a verdicts file
+  answers its whole sheet, in its order);
 - one line counts the records decided without an abstract or on a
   doubtful one.
 
-`scholar sessions check-batches <session>` looks for shared reasons in
-what a session already stores. These checks sit after the per-batch
-validator of `agent-screening.md` (`scripts/validate_screen.py`), not
-in its place: a stored run is one `decide` command, not a screener's
-batch. A reason with the record's own id written into it defeats the
-shared-reason check (a stated limit).
+`--strict` refuses (exit 2) on any finding, quote miss, undefined label
+or sheet mismatch. An agent screener's file is checked with `scholar
+sessions decide S --source agent --by NAME --verdicts-file F --sheet
+SHEET --dry-run --strict` (scholar #562); the procedure, and the two
+checks scholar leaves to the writer, are in `agent-screening.md`,
+section 5. `scholar sessions check-batches <session>` looks for shared
+reasons in what a session already stores (a stored run is one `decide`
+command, not a screener's batch).
 
 **A human decision leaves a record.** A decision made in the TUI or with
 `sessions decide --source human [--by NAME]` stores when and through
@@ -1033,7 +1058,15 @@ apart; running the search again with `-n` makes it current.
 stores the model, the time (UTC), a prompt version, the model's reason and
 whether the abstract was truncated; an unusable answer leaves the paper
 pending (nothing is filled in). The report has an "LLM screening"
-section saying so. To measure how often the machine is wrong, draw a
+section saying so. **Tools are the default** (scholar #580): the model
+reads each paper in a conversation of its own, can search the cached
+full text, read passages and sections, see an outline and examples of
+a label, and may propose a label or leave the author a note (listed by
+`sessions labels S`); each decision records what was read, with a prompt
+version of its own. A model without tool support is refused.
+`--no-tools` gives the plain classifier, which reads only the abstract
+and the passages it is shown, several papers a request; `--full-text`
+and `--grep` imply it, and `--include-llm-examples` needs it. To measure how often the machine is wrong, draw a
 seeded sample of its unreviewed decisions for the author to review:
 
 ```bash
@@ -1066,7 +1099,9 @@ every band is fully reviewed.
 **A local model.** `-m` takes any model or alias the `llm` package knows,
 a model served by a local Ollama included (`llm-ollama` comes with
 scholar; `ollama/NAME`, or an alias to it). The server must be running:
-without it the name reads as "Unknown model". Try a new model on a few
+without it the name reads as "Unknown model". A model without tool
+support needs `--no-tools` in `llm classify` and cannot serve `llm ask`
+or the keys of `decide -i`. Try a new model on a few
 records that another screener has decided before trusting it with a
 screen (`--second-screen`, then `sessions agreement`).
 
@@ -1078,6 +1113,11 @@ stays pending and is listed. One paper per request is not needed: in one
 measurement (50 papers, one model, 2026-11-23) a batch of 50 and five
 batches of 10 cost about 835 and 905 tokens per paper and agreed on 48
 to 49 of the 50. `llm classify --dry-run` prints the prompt exactly.
+That line and that measurement are of the batch classifier
+(`--no-tools`). With tools, every tool call and every model call is
+shown with its tokens (with an Anthropic model also what its prompt
+cache read and wrote, scholar #581); `llm classify --help` puts the cost
+at about 2-4 times that of `--no-tools`, less with an Anthropic model.
 
 **Copies of one work.** Within one search, a DOI-less copy folds into the
 DOI copy of the same work; a work that reaches the session with a DOI from

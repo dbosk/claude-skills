@@ -167,7 +167,8 @@ Merged 2026-11-20 to 2026-12-01 (PRs #261–#372; installed via pipx from
 main at e5a4521 on 2026-12-01; `scholar prov check --help` failing is the tell of
 an install older than 2026-11-27, and its text lacking "failed Crossref
 lookup" of one older than 2026-12-01). The screening procedure these serve is
-`agent-screening.md`, with `scripts/validate_screen.py`.
+`agent-screening.md`; its batch checks moved from the skill into
+scholar with #562 (below).
 
 | Issue | Capability | Command |
 |-------|------------|---------|
@@ -290,6 +291,19 @@ method that the strings differ.
 | #561 | a session stores what each label means; categories and two criteria have built-in meanings (placeholders); labels without a meaning are found | `scholar sessions labels S [define\|undefine] …`, `--from FILE`, `--undefined`, `-f json`; shell completion of `--tag` |
 | #561 | the author decides papers in the terminal with the research context and the glossary; blind by default, the blind answer stored as a screening before the reveal | `scholar sessions decide S --doi X -i` (`--show-machine`, `--grep`, `--pdf`, `--by`) |
 | #564 | a model reads one paper with tools (search, read, outline, label examples) to answer a question or to classify it; per-turn read budget; quotes checked against the full text | `scholar llm ask S --paper-id X "Q"`, `scholar llm classify S --tools --paper-id X`, keys `a`, `+`, `m` in `decide -i` |
+
+## Delivered December 2026, latest (#562, #580–#583; main 7c5e520, installed 2026-12-09)
+
+`scholar llm ask --help` lacking `--read-only` is the tell of an older
+install.
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #562 | the skill's batch validator moved into scholar (the script is retired): templated reasons (own id and title taken out), runs of near-identical rows, quote-miss classes (mixup, paraphrase, unsupported), labels against the session's glossary, a verdicts file answering its sheet in order; refused under `--strict` | `scholar sessions decide S --source agent --by NAME --verdicts-file F --sheet SHEET --dry-run --strict`; `sessions screen` likewise |
+| #580 | `llm classify` reads each paper with tools by default; `--no-tools` is the abstract-only batch classifier (`--full-text`, `--grep` imply it); a model without tool support is refused | `scholar llm classify S [--no-tools]` |
+| #581 | Anthropic prompt caching in tool conversations; the token counts give the cache's share (read, written) | model-call lines of `llm ask`, `llm classify`, `decide -i` |
+| #582 | a question about a decided paper is told its stored decision (verdict, reason, the classifier's passages); a blind reader passes `--by NAME` (the hiding rule of `decide -i --by`) or `--without-decision` | `scholar llm ask S --paper-id X "Q" [--by NAME \| --without-decision]` |
+| #583 | the model's tools `define_label` and `add_note`, saved in the session; label examples include machine-labelled papers, marked; the author accepts, rejects or dismisses them; `llm ask --read-only` writes nothing | `scholar sessions labels S [accept\|reject LABEL \| dismiss NOTE]`, `scholar llm ask … --read-only` |
 
 ## Future ideas (not yet built)
 
