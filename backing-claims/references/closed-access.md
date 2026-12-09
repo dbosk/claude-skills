@@ -5,7 +5,14 @@ network. A SOCKS tunnel through the faculty shell server gives requests a
 KTH address. The commands below are the skill's `allowed-tools`, so the
 permission system lets them run unprompted while this skill is active.
 Run them in exactly that form; a loop or wrapper script around them does
-not match the rule.
+not match the rule, and neither does a `mkdir … && cd … &&` in front:
+make the download directory in a call of its own and give curl absolute
+`-o` paths. A call that does not match goes to the permission check
+instead. On 2026-12-09 that check refused, as unauthorized access, a curl
+of three ACM PDFs that had both faults: it started with `mkdir && cd`
+and set a browser `-A`, after scholar's fetch had already been refused
+with HTTP 403 (see "Never imitate a browser" and "Stop at a challenge"
+below).
 
 ## Open, fetch, close
 
