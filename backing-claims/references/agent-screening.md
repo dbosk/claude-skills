@@ -248,23 +248,24 @@ Then:
   a defined one.
 - Check the repaired file again; log every repair (row, what, why).
 
-**What scholar checks less strictly than the brief.** Run these two
-lines on each file as well:
+**What scholar checks less strictly than the brief.** Run this line on
+each file as well:
 
 ```bash
 F=<base>-001.verdicts.tsv
-awk -F'\t' '$2=="kept" && $3 ~ /(^|,)(adjacent-subtopic|off-topic-false-hit|no-abstract)(,|$)/' "$F"
-cut -s -f5 "$F" | sort | uniq -c | sort -rn | head -1   # commonest confidence
+awk -F'\t' '$2=="kept" && $3 ~ /(^|,)adjacent-subtopic(,|$)/' "$F"
 ```
 
-The first must print nothing: scholar lets `adjacent-subtopic` stand on
-a keep (checked: `--dry-run --strict` passed such a line), while the
-brief's mapping makes it a discard and never keeps a record without an
-abstract. On the second, re-screen a batch of 20 rows or more whose
-commonest confidence is below 0.9 and on more than 60% of its rows:
-scholar's flat check fires only when every row has one confidence, and
-the defaulted batches of this skill's runs sat at 0.6-0.7 on most rows
-while plainly off-topic batches legitimately sit at 0.9-0.95. Scholar's
+It must print nothing: scholar lets `adjacent-subtopic` stand on a keep
+(a neighbouring work kept as context), while the brief's mapping makes
+it a discard. Since scholar #595 the batch check itself reports a keep
+labelled `off-topic-false-hit`, `no-abstract`,
+`insufficient-information` or `bears-on-claim`
+(`exclusion-label-on-keep`), and a batch of 20 rated rows or more whose
+commonest confidence is below 0.9 on more than 60% of them
+(`dominant-confidence`; the defaulted batches of this skill's runs sat
+at 0.6-0.7 on most rows, while plainly off-topic batches legitimately
+sit at 0.9-0.95). Re-screen what either finding names. Scholar's
 limit for a shared reason is 10 records (calibrated on copies of nine
 sessions: honest reasons were shared by at most 7 records, defaulted
 ones by 13 or more; `doc/agents/decision-checks.md` in scholar).
@@ -359,7 +360,8 @@ them.
 **What scholar does not enforce.** scholar lets `adjacent-subtopic` stand
 on a keep as well as on a discard (a neighbouring work kept as context).
 The brief's mapping is stricter (adjacent-subtopic is a discard), so
-the `awk` line of section 5 is what catches such a row from an agent;
+the `awk` line of section 5 is what catches such a row from an agent
+(scholar #595 reports the other exclusion labels on a keep itself);
 run it on every batch. A classifier (`llm classify`) is checked against scholar's
 table only: after a run, list its keeps under `adjacent-subtopic` and
 decide them by hand. It leaves a record with no abstract and no
