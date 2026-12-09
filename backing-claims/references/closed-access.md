@@ -44,7 +44,12 @@ curl -sL --max-time 40 -x socks5h://127.0.0.1:1081 \
 # scholar's fetcher takes the same string from the environment:
 #   SCHOLAR_USER_AGENT='Mozilla/5.0 …' SCHOLAR_PROXY=socks5h://127.0.0.1:1081 \
 #     scholar pdf fetch --text <url-or-doi>
-#   (this form does not match the allowed-tools rules, so it prompts)
+#   (this form does not match the allowed-tools rules, so it prompts).
+#   The variable reaches every request of the process, searches too: set it
+#   only on a single pdf fetch that makes no searches. dbosk/scholarcli#628
+#   (filed 2026-12-09) replaces it with `pdf fetch --user-agent STR`, applied
+#   to publisher hosts only and recorded in the fetch's JSON; scholar never
+#   switches agent on its own, the retry stays the caller's choice.
 
 # 3. close it when done, and delete the jar: it holds a live session
 pkill -f '[D] 127.0.0.1:1081'
