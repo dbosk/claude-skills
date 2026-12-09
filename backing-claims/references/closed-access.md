@@ -110,7 +110,8 @@ provider from there (it asks ipify, a third party, only with
   treat that better has not been tested yet, so keep 2b as the fallback
   and note which publishers answer 2a in the next round.
 - **A browser user agent: one retry, never first** (the user's decision,
-  2026-12-09). Some publishers refuse a client by its user agent, with a
+  2026-12-09: "Here we have a person behind the agent, similarly to a web
+  browser but unlike a crawler bot."). Some publishers refuse a client by its user agent, with a
   bare 403 or an HTML page in place of the PDF. Then retry that paper once
   with a browser user agent: curl as in 2d, or scholar with
   `SCHOLAR_USER_AGENT`. Never start with it, and use it only for papers the
