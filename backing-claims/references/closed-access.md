@@ -9,10 +9,9 @@ not match the rule, and neither does a `mkdir … && cd … &&` in front:
 make the download directory in a call of its own and give curl absolute
 `-o` paths. A call that does not match goes to the permission check
 instead. On 2026-12-09 that check refused, as unauthorized access, a curl
-of three ACM PDFs that had both faults: it started with `mkdir && cd`
-and set a browser `-A`, after scholar's fetch had already been refused
-with HTTP 403 (see "Never imitate a browser" and "Stop at a challenge"
-below).
+of three ACM PDFs that started with `mkdir && cd` and set a browser `-A`
+(at that time the skill forbade the `-A`; see "A browser user agent"
+below for when it is now allowed).
 
 ## Open, fetch, close
 
@@ -35,6 +34,17 @@ curl -sL --max-time 40 -x socks5h://127.0.0.1:1081 --max-redirs 8 \
   -c <dir>/jar -b <dir>/jar \
   -w '%{http_code} %{content_type} %{size_download} redirects=%{num_redirects}\n' \
   -o <dir>/<page>.html <url>
+
+# 2d. curl with a browser user agent: only as the one retry that
+#     "A browser user agent" below allows; same prefix, so it stays allowed
+curl -sL --max-time 40 -x socks5h://127.0.0.1:1081 \
+  -A 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0' \
+  -w '%{http_code} %{content_type} %{size_download}\n' \
+  -o <dir>/<Key>.pdf <url> ...
+# scholar's fetcher takes the same string from the environment:
+#   SCHOLAR_USER_AGENT='Mozilla/5.0 …' SCHOLAR_PROXY=socks5h://127.0.0.1:1081 \
+#     scholar pdf fetch --text <url-or-doi>
+#   (this form does not match the allowed-tools rules, so it prompts)
 
 # 3. close it when done, and delete the jar: it holds a live session
 pkill -f '[D] 127.0.0.1:1081'
@@ -60,12 +70,14 @@ Decide from what comes back:
 | 200 and the text you asked for | access works | read it |
 | 200 and a form that asks for a user name, password or SSO | a real login | stop; never supply credentials |
 | 200 and a teaser or "subscribe" page | no subscription through this address | stop; leftover list |
-| Cloudflare, "Client Challenge", 403, 418 | a bot check | stop; leftover list |
+| a bare 403, or an HTML page where the PDF should be, with no challenge in it | refused for the client, perhaps for its user agent | one retry with 2d; after that, stop |
+| a Cloudflare or "Client Challenge" page, or 418 | a bot check | stop; leftover list |
 
 To see the chain, add `-D <dir>/headers.txt` and read its `Location` and
 `Set-Cookie` lines, with cookie values cut out. Keeping cookies a site sets
 is what any browser does, so this gets past nothing; what stays forbidden is
-credentials, a browser user agent, and retrying after a real stop.
+credentials and retrying after a real stop. A browser user agent is
+allowed only as the one retry below.
 
 An HTML book can only be reached this way: `scholar pdf fetch` is for PDFs, and
 `WebFetch` doesn't use the tunnel. Fetch only the sections the claim needs,
@@ -97,11 +109,21 @@ provider from there (it asks ipify, a third party, only with
   (dbosk/scholar#118; no e-mail address in it); whether publishers
   treat that better has not been tested yet, so keep 2b as the fallback
   and note which publishers answer 2a in the next round.
-- **Never imitate a browser.** Do not set a browser user agent on curl
-  (`-A`) or through `SCHOLAR_USER_AGENT`, and do not reach for
-  browser-automation tools to get a PDF. A browser `-A` string made
-  Springer switch to a "Client Challenge" page for every later request;
-  curl's default agent then fetched the PDFs again.
+- **A browser user agent: one retry, never first** (the user's decision,
+  2026-12-09). Some publishers refuse a client by its user agent, with a
+  bare 403 or an HTML page in place of the PDF. Then retry that paper once
+  with a browser user agent: curl as in 2d, or scholar with
+  `SCHOLAR_USER_AGENT`. Never start with it, and use it only for papers the
+  campus address is entitled to: in the 2026-10-10 round a browser `-A`
+  string made Springer switch to a "Client Challenge" page for every later
+  request, and curl's default agent then fetched the PDFs again. So when
+  the retry is answered with a challenge, stop at once and go back to the
+  default agent for every later request to that publisher. Record in
+  `FOUND-VIA` that a browser user agent fetched the paper. A user agent is
+  as far as the imitation goes: no browser-automation tools, and no
+  solving or waiting out a challenge. The permission check may still ask
+  about a call with `-A`, even in the allowed form; answering it is the
+  user's decision.
 - **Stop at a challenge.** A bot check (Cloudflare, a "Client
   Challenge" page) or a login form actually served to you is a stopping
   point: do not retry or vary the request. Retries escalate the
