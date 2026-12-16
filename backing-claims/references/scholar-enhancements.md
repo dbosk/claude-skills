@@ -316,6 +316,12 @@ install.
 | #764 | a human's review of a model's call keeps the call and records the human's own screening beside it | `sessions decide`, `decide -i`, the review TUI; `sessions agreement` |
 | #765, #768, #769 | the table's caption counts cited rows under their category; a blind `;` batch with nothing in sight is refused at once; a review screening keeps the reviewer's reason and the conversation of a question asked with the call shown | as named |
 
+## Delivered December 2026, mid-month, later (#782; main 093b686, installed 2026-12-16)
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #782 | Kept is the decision, whoever made it; the author's check is a separate property. Every keep reads *kept*, every discard *discarded*; a machine row adds "(model, 0.90)" or "(agent, confirmed, 0.85)". Kept rows sort supports → qualifies → no category, never moved by a check. The caption counts every keep ("301 kept (238 supporting … and 63 qualifying …)"), says how many decisions the machines made and the author confirmed or made, and gives each stored `llm sample` with its rate and 95 % interval (en and sv), or says none was checked. The list of tables always gets the short caption. Open: #783 (an acceptance threshold for the sample's rate), #786, #787 | `scholar sessions export S -f table` |
+
 ## Future ideas (not yet built)
 
 When a new gap appears, offer to file it as a `gh issue`

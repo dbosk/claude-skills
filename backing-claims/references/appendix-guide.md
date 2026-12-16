@@ -1115,11 +1115,19 @@ reason given with the decision: the author's, else the agent's or model's
 (marked "Agent:"/"Model:") when its call is the verdict. *Cited* means only
 that the main prose cites the work, and scholar knows that only from
 `--cited-from refs.bib` (a `.bib` of exactly the works the prose cites;
-scholar does not read the prose). Without it a row decided or confirmed by
-a human (source `human`, `llm_reviewed` or `agent_reviewed`) reads *kept*
-or *discarded* with its category; an unreviewed agent or LLM call shows its
-category and confidence, or "kept, unreviewed (0.80)", and is a candidate,
-never kept. A keep whose category is adjacent or off-topic is kept but does
+scholar does not read the prose). Every row reads *kept* or *discarded*
+with its category, whoever decided (scholar #782): a keep is the
+decision, and whether the author checked it is a separate property. A
+model's or agent's row adds its maker and confidence, "(model, 0.90)", and
+"confirmed" once the author reviewed it, "(agent, confirmed, 0.85)". The
+caption counts every kept row by category, then states how many
+decisions a model or an agent made, how many the author confirmed and how
+many the author made, and gives each reviewed `llm sample` as one sentence
+with its disagreement rate and 95 % interval (or says no sample was
+checked). That sample is how a machine-screened table is accepted without
+the author checking every row; the threshold for an acceptable rate is the
+author's to state in the method (scholar #783 is open for one). A keep
+whose category is adjacent or off-topic is kept but does
 not bear on the claim: `--bearing-only` leaves it out, and `sessions
 decide` warns when a keep is left so. A discarded row never counts as
 supporting or qualifying, whatever its category. The **Themes** column
@@ -1131,9 +1139,9 @@ and warned of on stderr (a table row cannot break across pages);
 `--truncate-reasons` cuts it and says so in the caption. Omit
 `--bearing-only` for the full list.
 
-Rows are grouped kept (cited) → supports → qualifies/contradicts → adjacent →
-off-topic → still pending → other (duplicates, excluded), with the model's
-confidence per machine-labelled row. Two-sided category names must appear
+Kept rows sort supports → qualifies/contradicts → no category (cited
+ones first with `--cited-from`), then adjacent → off-topic → still pending
+→ other (duplicates, excluded); a human's check never moves a row. Two-sided category names must appear
 in the caption counts so the reader sees at a glance how much
 refuting/qualifying work there was.
 

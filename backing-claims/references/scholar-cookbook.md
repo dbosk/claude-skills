@@ -918,10 +918,12 @@ the `.bib` comment block (see `provenance-format.md`).
 **Who decided is recorded; what is cited is the text's business.**
 Sources: `human`, `agent` (an AI agent: you), `llm` (a classifier run),
 and `agent_reviewed` / `llm_reviewed` once the *author* confirmed or
-changed them (in the TUI, or `decide --source human`). An unreviewed agent
-or LLM keep is a candidate: by default the audit table never shows it as
-*cited*, and a stored source scholar does not know reads as `unknown
-source '<value>'`, unreviewed and uncited. When the chapter's text cites
+changed them (in the TUI, or `decide --source human`). Since scholar
+#782 the audit table shows every keep as *kept*, whoever decided, with the
+maker, "confirmed" and the confidence after the verdict; the caption says
+how many decisions the machines made and the author confirmed, and states
+each reviewed `llm sample`. A row is never *cited* without `--cited-from`,
+and a stored source scholar does not know reads as "source unknown". When the chapter's text cites
 the works, export with `sessions export S -f table --cited-from refs.bib`
 (repeatable): a row is then cited when the bibliography cites its work,
 whoever decided (machine rows keep their confidence, so who decided stays

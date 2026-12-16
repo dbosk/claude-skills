@@ -363,7 +363,7 @@ repository can follow. `references/appendix-guide.md` is the authority
   off-topic-false-hit per paper (`scholar llm classify --no-examples`, or
   agents), the criterion on discards, a reason in words and theme tags to group
   papers. An agent decides with `sessions decide --source agent` (never `--force`
-  over the author); only the author's decisions are *kept* (*cited*: `--cited-from`);
+  over the author); a machine's keep is kept, the author's check is shown apart (*cited*: `--cited-from`);
   the author reviews a seeded `scholar llm sample` ("Who screened") and decides
   single papers with `sessions decide -i`, never in chat. Then `scholar sessions
   export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table").
@@ -467,7 +467,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | Search one or two providers; trust a "not found"; record a failed search as 0. | Query several (`s2 openalex dblp wos scopus`); run `scholar providers check` first; copy `failed (reason)` cells as failed — a failed cell is "not searched". |
 | Delegate a literature search with "use WebSearch/alphaXiv" and no protocol. | Load this skill first; the subagent prompt carries the preamble above (named `scholar` session, counter-searches, provenance `.bib`, documented complements, report to a file). |
 | "Six further studies agree — they are in the export." | Each corroborating study verified, in the bib, and cited with its one-clause finding. |
-| Record an agent's screening as the author's, or cite what only a machine kept. | `sessions decide --source agent`; kept in the table only after the author confirms; a reviewed `llm sample` measures the machine's error. |
+| Record an agent's screening as the author's, or cite what only a machine kept. | `sessions decide --source agent`; the author confirms or reviews a sample; a reviewed `llm sample` measures the machine's error. |
 
 ## Reference files
 
