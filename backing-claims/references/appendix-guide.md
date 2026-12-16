@@ -86,8 +86,8 @@ older decks keep `litteratursokning/`).
 7. **Hit list** — the classified session as a `longtable` at the end of
    the chapter (`\input{…-full}`), so the reader can audit the screening,
    not only the winners. When a topic-driven search returns thousands of
-   records, list the rows that *bear on the claim* — cited, supporting,
-   qualifying/contradicting — and give the adjacent and off-topic
+   records, list the rows that *bear on the claim* — kept (cited, with
+   `--cited-from`), supporting, qualifying/contradicting — and give the adjacent and off-topic
    records as counts in the caption (`scholar sessions export … -f table
    --bearing-only`);
    the per-query totals are in the query table and the full record is in
@@ -1090,12 +1090,14 @@ vocabulary the model must give each paper exactly one, and a paper it
 fails on after one retry is left pending and listed at the end of the
 run — decide those with `scholar sessions decide`. Read the low-confidence
 rows and every `qualifies-claim` row yourself and override with `scholar
-sessions decide` where the model is wrong; tag the sources you cite with a
-theme tag (`decide … -t dry-origin`) so they show as *cited* with a
-reason. **An agent passes `--source agent`** on every `decide` (required
-off a terminal). Its decisions, like the classifier's, stay unreviewed and
-are never *cited* until the author confirms them (TUI, or `decide --source
-human`), and it never uses `--force` to replace a decision the author made
+sessions decide` where the model is wrong, giving the reason in words
+(`--reason "..."`): the table's Reason column shows it after the verdict.
+Theme tags (`decide … -t dry-origin`) only group papers for thematic
+analysis; they fill the table's Themes column. **An agent passes `--source
+agent`** on every `decide` (required off a terminal). Its decisions, like
+the classifier's, stay unreviewed and are never *kept* in the table's sense
+until the author confirms them (TUI, or `decide --source human`), and it
+never uses `--force` to replace a decision the author made
 or reviewed (cookbook, "Notes and sessions"). Then generate the table with
 scholar:
 
@@ -1107,18 +1109,29 @@ scholar sessions export dry-principle -f table --bearing-only --lang en \
   -o literature-search/dry-principle-full        # writes …-full.tex
 ```
 
-Cited = a kept row decided or confirmed by a human (source `human`,
-`llm_reviewed` or `agent_reviewed`) whose first non-category tag is in the
-`--theme` allowlist; an unreviewed agent or LLM keep, and a decision of
-unknown source, is a candidate and never cited. Other non-category tags are audit notes shown in
-parentheses; machine-labelled rows show their category and the model's
-confidence, or "n/a" ("saknas") when none was recorded. The status wins:
-a discarded row never counts as supporting or qualifying, whatever its
-category; it reads "supports the claim, excluded" ("…, utesluten"), is
-not listed under `--bearing-only`, and the caption counts it separately.
-Omit `--bearing-only` for the full list.
+The table has five columns: Title, Year, Database, Reason, Themes
+(sv Skäl, Teman). The **Reason** is a verdict followed by the free-text
+reason given with the decision: the author's, else the agent's or model's
+(marked "Agent:"/"Model:") when its call is the verdict. *Cited* means only
+that the main prose cites the work, and scholar knows that only from
+`--cited-from refs.bib` (a `.bib` of exactly the works the prose cites;
+scholar does not read the prose). Without it a row decided or confirmed by
+a human (source `human`, `llm_reviewed` or `agent_reviewed`) reads *kept*
+or *discarded* with its category; an unreviewed agent or LLM call shows its
+category and confidence, or "kept, unreviewed (0.80)", and is a candidate,
+never kept. A keep whose category is adjacent or off-topic is kept but does
+not bear on the claim: `--bearing-only` leaves it out, and `sessions
+decide` warns when a keep is left so. A discarded row never counts as
+supporting or qualifying, whatever its category. The **Themes** column
+holds the work's other tags (a discard's criterion included), from the
+copy that gives the row and the copies the author decided alike;
+`--theme TAG=NAME` only names and orders them and never changes the rows,
+their order or the counts. A reason over 500 characters is printed whole
+and warned of on stderr (a table row cannot break across pages);
+`--truncate-reasons` cuts it and says so in the caption. Omit
+`--bearing-only` for the full list.
 
-Rows are grouped cited → supports → qualifies/contradicts → adjacent →
+Rows are grouped kept (cited) → supports → qualifies/contradicts → adjacent →
 off-topic → still pending → other (duplicates, excluded), with the model's
 confidence per machine-labelled row. Two-sided category names must appear
 in the caption counts so the reader sees at a glance how much

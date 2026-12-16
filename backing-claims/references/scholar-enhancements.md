@@ -27,7 +27,7 @@ files: `src/scholar/cli.nw` (commands), `src/scholar/crossref.nw` (verify),
 
 | Capability | Command |
 |------------|---------|
-| Audit table of a classified session as an `\input` fragment; cited = kept by a human decision (source `human` or `llm_reviewed`) with a non-category tag or none, theme = first non-category tag; LLM keeps show category + confidence | `scholar sessions export SESSION -f table --lang sv --label sok-A --track "sökspår 1" --theme TAG=NAME -o base` → `base.tex` |
+| Audit table of a classified session as an `\input` fragment (its rules then; replaced by #773, see "Delivered December 2026, mid-month") | `scholar sessions export SESSION -f table --lang sv --label sok-A --track "sökspår 1" --theme TAG=NAME -o base` → `base.tex` |
 | Record who decided | `scholar sessions decide … --source human\|llm` (a human decision on an LLM row marks it `llm_reviewed`; `agent` added by #162, below) |
 | OpenAlex API key (bearer token; a free key raises the metered daily budget tenfold) | `OPENALEX_API_KEY` in the environment; `scholar providers check` shows remaining budget and reset time; a 429 with the budget spent blocks the group until the reset |
 | `\input`-able report / synthesis | `scholar sessions export -f latex --no-standalone`; `scholar llm synthesize -f latex --no-standalone --output …` |
@@ -37,7 +37,7 @@ files: `src/scholar/cli.nw` (commands), `src/scholar/crossref.nw` (verify),
 bearing rows only, excluded counts in the caption, no session name in the
 compiled text (a `% Session:` comment at the top of the fragment),
 databases listed full-name-first, bookkeeping tags shown as notes,
-`--theme` as the allowlist for cited rows. Verified against
+`--theme` as the allowlist for cited rows (no longer so since #773). Verified against
 `scripts/session_table.py` on a 715-record session: identical rows,
 cited counts and reasons. The script stayed as the CSV-based fallback
 until 2026-11-27, when it was deleted.
@@ -304,6 +304,17 @@ install.
 | #581 | Anthropic prompt caching in tool conversations; the token counts give the cache's share (read, written) | model-call lines of `llm ask`, `llm classify`, `decide -i` |
 | #582 | a question about a decided paper is told its stored decision (verdict, reason, the classifier's passages); a blind reader passes `--by NAME` (the hiding rule of `decide -i --by`) or `--without-decision` | `scholar llm ask S --paper-id X "Q" [--by NAME \| --without-decision]` |
 | #583 | the model's tools `define_label` and `add_note`, saved in the session; label examples include machine-labelled papers, marked; the author accepts, rejects or dismisses them; `llm ask --read-only` writes nothing | `scholar sessions labels S [accept\|reject LABEL \| dismiss NOTE]`, `scholar llm ask … --read-only` |
+
+## Delivered December 2026, mid-month (#764, #765, #768, #769, #773, #778; main fd597e3, installed 2026-12-16)
+
+`scholar sessions export --help` lacking `--truncate-reasons` is the tell of an older install.
+
+| Issue | Now | Where it shows |
+|---|---|---|
+| #773 | The hit-list table has five columns: Title, Year, Database, Reason, Themes (sv Skäl, Teman). **Reason** = a verdict, then the free-text reason given with the decision: the human's, else the agent's or model's (marked "Agent:"/"Model:") when its call is the verdict. **Cited** means only that the main prose cites the work, known from `--cited-from refs.bib`; without it a row reads *kept* or *discarded* with its category. A keep as adjacent or off-topic is kept but does not bear on the claim (left out of `--bearing-only`, and `decide` warns). **Themes** group papers: the row copy's tags plus those of copies a human decided alike; `--theme TAG=NAME` only names and orders them, never changing rows, order or counts. Reasons over 500 characters are printed whole with a warning; `--truncate-reasons` cuts them and says so in the caption | `scholar sessions export S -f table [--bearing-only] [--cited-from refs.bib] [--theme TAG=NAME] [--truncate-reasons]` |
+| #778 | the research context can be edited in `$VISUAL`/`$EDITOR`; a change saved meanwhile by another process is not overwritten (the edit is kept in a file and the command to apply it is printed) | `scholar llm context S --edit` |
+| #764 | a human's review of a model's call keeps the call and records the human's own screening beside it | `sessions decide`, `decide -i`, the review TUI; `sessions agreement` |
+| #765, #768, #769 | the table's caption counts cited rows under their category; a blind `;` batch with nothing in sight is refused at once; a review screening keeps the reviewer's reason and the conversation of a question asked with the call shown | as named |
 
 ## Future ideas (not yet built)
 

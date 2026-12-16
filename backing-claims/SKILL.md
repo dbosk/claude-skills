@@ -361,9 +361,9 @@ repository can follow. `references/appendix-guide.md` is the authority
   review's meaning (`scholar sessions labels`, cookbook). Tier 1 and the sample
   get one of supports-claim / qualifies-claim / adjacent-subtopic /
   off-topic-false-hit per paper (`scholar llm classify --no-examples`, or
-  agents), the labelled exclusion criterion on discards and a theme tag on cited
-  ones. An agent decides with `sessions decide --source agent` (never `--force`
-  over the author); only the author's decisions or confirmations are *cited*;
+  agents), the criterion on discards, a reason in words and theme tags to group
+  papers. An agent decides with `sessions decide --source agent` (never `--force`
+  over the author); only the author's decisions are *kept* (*cited*: `--cited-from`);
   the author reviews a seeded `scholar llm sample` ("Who screened") and decides
   single papers with `sessions decide -i`, never in chat. Then `scholar sessions
   export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table").
@@ -426,7 +426,7 @@ recorded verbatim (tool, query, outcome) in FOUND-VIA/COUNTER and in a
 the rest: report its size and cost, the author decides (scholar llm context;
 scholar sessions labels; scholar llm classify --no-examples; tags supports-claim / qualifies-claim /
 adjacent-subtopic / off-topic-false-hit, the labelled exclusion criterion on
-every discard, theme tags on cited papers; decide papers it leaves pending
+every discard, a reason in words, theme tags to group papers; decide papers it leaves pending
 with scholar sessions decide --source agent, never --force; read
 low-confidence and qualifying rows yourself) and export it (scholar sessions
 export) so the audit table can be generated. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
@@ -467,7 +467,7 @@ the user as todos (`nytid-todo`), load-bearing first.
 | Search one or two providers; trust a "not found"; record a failed search as 0. | Query several (`s2 openalex dblp wos scopus`); run `scholar providers check` first; copy `failed (reason)` cells as failed — a failed cell is "not searched". |
 | Delegate a literature search with "use WebSearch/alphaXiv" and no protocol. | Load this skill first; the subagent prompt carries the preamble above (named `scholar` session, counter-searches, provenance `.bib`, documented complements, report to a file). |
 | "Six further studies agree — they are in the export." | Each corroborating study verified, in the bib, and cited with its one-clause finding. |
-| Record an agent's screening as the author's, or cite what only a machine kept. | `sessions decide --source agent`; cited only after the author confirms; a reviewed `llm sample` measures the machine's error. |
+| Record an agent's screening as the author's, or cite what only a machine kept. | `sessions decide --source agent`; kept in the table only after the author confirms; a reviewed `llm sample` measures the machine's error. |
 
 ## Reference files
 
