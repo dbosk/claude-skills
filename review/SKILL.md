@@ -166,14 +166,57 @@ Apply these criteria to every changed file, regardless of file type:
      `csv`, so a tab or a line break in a title silently broke the row,
      while the sibling export that used `csv.writer` was correct.
 
+7. **One path per operation (the project's own code)**
+   - Criterion 6 is about the standard library; this one is about the
+     project. One operation (a download, a metadata lookup, writing a
+     decision, a cache key, a normaliser) is done through one function,
+     whichever *entry point* starts it: a command, a TUI key, a tool a
+     model calls. Find the existing function by intent (a semantic search
+     such as `grepai`, else grep for the names of its steps), then list
+     its callers.
+   - Flag each of these four forms:
+     - **A second copy.** A new function repeats the steps of an
+       existing one, or calls part of it and does the rest itself. Call
+       it, or extend it; never copy it.
+     - **A fix in one caller.** The fix sits in the caller that was
+       reported, not in the shared function. Move it there, or list
+       every other caller and say why it needs no fix.
+     - **Setup the caller must remember.** A shared function works
+       right only when its caller first sets some state (a context
+       manager, a global, a flag). If one entry point sets it and the
+       others do not, the function should set its own default: the
+       safe behaviour, which a caller may override.
+     - **A new path beside the old one.** A better path is added while
+       the old callers stay on the old one. Move them in the same change,
+       or file an issue that names them.
+   - Merge only what must behave the same. Two entry points that differ
+     on purpose stay apart, and the prose says why; do not fold
+     look-alikes into one function full of flags.
+   - Signs to grep for: two normalisers or two cache keys for the same
+     value; keys assigned twice, over different lists; the name of a
+     shared helper appearing in one command but not in its siblings.
+   - Duplicates that already existed when the work started are not the
+     change's fault: file an issue naming every path (`document-issues`)
+     instead of widening the change.
+   - Why this is a criterion: a sweep of dbosk/scholarcli (2026-12)
+     found every form. A model's downloads ran without the retry that
+     only `pdf fetch` set up (#843). Abstracts were filled in by five
+     paths that recorded different things (#845). The case fix of #815
+     was made in the callers, and the TUI's caller was missed (#847).
+     `sessions chain` replaced the TUI's reference following, but the
+     TUI keys were never moved onto it (#853).
+
 ## Step 3: Review Each File
 
 For each changed file:
 
 1. **Read the file** in full
-2. **Apply the general correctness criteria**
-3. **Apply all criteria** from the activated skills
-4. **Note each issue** with:
+2. **For each function the diff adds or fixes**, search the whole
+   repository for its siblings and callers (criterion 7): those forms
+   cannot be seen in the diff alone.
+3. **Apply the general correctness criteria**
+4. **Apply all criteria** from the activated skills
+5. **Note each issue** with:
     - Which general criterion or skill/criterion is violated
     - File location (`file:line`)
     - The problematic text (quoted)

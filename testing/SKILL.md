@@ -201,6 +201,17 @@ reasoning.
   the fixtures and fakes that build that input (e.g. for `XSRF-TOKEN`) and
   update them in the same change. A fake built to the old expectation
   fails only when the two meet, possibly after a merge.
+- **Test every entry point of an operation.** When users can start the
+  same operation from several entry points (a command, a TUI key, a tool
+  a model calls; `review` skill, criterion 7), parametrise its test over
+  them, so that a bug's regression test goes through all of them and a
+  fix made in only one caller fails. A hand-written list misses entry
+  points added later: build it from the registry where you can (the
+  commands, the key bindings, the model's tools), and otherwise add a
+  structural test that fails when anything other than the owning
+  function calls the low-level step. In dbosk/scholarcli, #815 folded
+  labels in two entry points and no test went through the third, the
+  review TUI (#847).
 - **Manual check, then pin it.** Try the change for real: `python -c`,
   the CLI, `curl` against a dev server. Turn every surprise into a
   red/green test.

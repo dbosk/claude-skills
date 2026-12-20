@@ -70,6 +70,11 @@ When making changes to a .nw file:
      neither exists or the packages are abandoned. Say in the prose why
      a package was preferred to the standard library, or own code to
      both (what they lack).
+   - Does the project already do this operation somewhere else (a
+     download, a lookup, a write, a key)? Search by intent and trace the
+     callers before writing a chunk; call or extend that function, and
+     say in the prose which function owns the operation. The forms to
+     avoid are in the `review` skill, criterion 7.
 3. **Design documentation BEFORE writing code:**
    - Write prose explaining the problem and solution
    - Use subsections to structure complex explanations
@@ -120,6 +125,8 @@ When reviewing, evaluate:
    next to the entities they mutate, not the helpers they call?  When the
    same task is solved in multiple places in the file, do they share a
    pattern — or does prose explain why a particular site diverges?
+   Across files, the same operation goes through one function (the
+   `review` skill's criterion 7).
 
 ## Core Philosophy
 
