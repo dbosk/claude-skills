@@ -658,8 +658,12 @@ flow counts in the results are then given per criterion, the session
 export carries the reason for every discard, and a reader who doubts a
 decision can see which rule made it. A record discarded for a reason
 outside the list means the list is incomplete: add the criterion, do not
-invent a tag. Check the tags after a classification run: the model may
-invent one or reuse a theme tag, and those are removed.
+invent a tag. Check the tags after a classification run
+(`sessions labels S` lists labels without a kind, with the kind their use
+suggests): a new theme the model added (`--allow-new-tags`) is declared
+`--kind theme` with a meaning; an invented criterion is either declared
+`--kind exclusion` and added to the method's list, or removed and the
+record decided under a listed one (`themes-and-synthesis.md`, section 4).
 
 ### Vocabulary symmetry
 
@@ -692,12 +696,12 @@ lockout OR "backup codes"` returned it, with three further sources.
 put the concept as a plain question to a search that returns passages
 (the cookbook's "Search by meaning" table lists the tools and their
 limits) and read the first passages for the words authors use for it.
-Those words, read by a person, go into the query. One way that worked
-(observed 2026-12-21, two reviews of a course's literature searches):
+Those words, read by a person, go into the query. One way that was used
+(2026-12-21, two reviews of a course's literature searches):
 before any query, put one plain-language question per concept and per
 direction, counter-directions included ("offloading to AI is beneficial
 because it frees capacity"), to `scholar search "<question>" -p
-openalex-semantic -f json > words/N.json` (no session), keep the
+openalex-semantic -f csv > words/N.csv` (no session), keep the
 questions in a file, read the 50 answers' titles and abstracts for the
 words, and name that directory in the query script's header. Observed in the MFA
 review (2026-11-18): the passages held the bare word "recovery" in 84 of
@@ -772,7 +776,7 @@ there are; what each group means is still read by a person.
   give the classifier no exclusion criterion that names things an
   abstract may omit (`no-recent-model`). Exclude for missing names only
   by a search of the full text, not by reading it: fetch the PDFs, then
-  `scholar sessions grep <session> "<names>" -L` lists the records whose
+  `scholar sessions grep <session> "<names>" -L --no-fetch` lists the records whose
   usable full text lacks every name; exclude those and cite the command
   line and scholar's version (until scholarcli #461 records the run).
   Read only the matches (their passages, `-C 1` or `--json`) and the

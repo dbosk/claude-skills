@@ -321,8 +321,10 @@ What to expect, and what to do with it:
 
   Narrow with `-E` only when the passages show false matches: a narrow
   expression turns matches into absents, and an absent record is not
-  read. A literal `*` or `?` takes a backslash (`A\*`, `why\?`). Nothing
-  is downloaded: fetch the PDFs first, or nearly every record is unknown.
+  read. A literal `*` or `?` takes a backslash (`A\*`, `why\?`). A record
+  without a cached text has its PDF downloaded when it is reached (the
+  command says first how many; `--help`, 2026-12-21): pass `--no-fetch`
+  to read the cache alone, as in the sample of step 1 below.
   `--status pending|kept|discarded` restricts the records, `--in` the
   fields, `--json` gives verdicts, passages (field, place, page) and the
   PDF's source and hash. Exit status 0: something listed; 1: nothing;
@@ -345,7 +347,7 @@ What to expect, and what to do with it:
      no usable text is unknown, not matched, and gets sampled:
      ```bash
      scholar sessions grep <s> "<names>" --in fulltext --status pending \
-       --unknown | shuf -n 200 \
+       --no-fetch --unknown | shuf -n 200 \
        | scholar pdf fetch --text -f json --session <s> > sample.json
      ```
   2. **Fetch the rest as a guarded job.** Check `df` first (about 4 MB a
@@ -548,7 +550,9 @@ scholar sessions add <s> --doi <doi> --found-via "<how it was found>"
 
   ```bash
   scholar search "<query>" -l 1 --in title-abstract -p openalex -p scopus -p wos -p s2 -f csv | grep '^# Search:'
-  ``` A search whose pages
+  ```
+
+  A search whose pages
   stopped short without an error is now recorded incomplete too, so
   `retry --incomplete` lists it.
 - `explain-miss` asks the provider itself, so stemming and phrases are
@@ -870,8 +874,9 @@ scholar notes export notes.json        # dump all notes (machine-readable)
 ```
 
 **Labels mean what this review says (scholar #561).** The four categories
-and the criteria no-abstract and insufficient-information have built-in
-meanings, written for any review ("The paper supports the claim."): treat
+and the criteria no-fulltext, no-abstract-nor-fulltext and
+insufficient-information have built-in meanings (`no-abstract` keeps one
+but, a former default, has no kind: declare it before discarding by it), written for any review ("The paper supports the claim."): treat
 them as placeholders. Before screening, define each category for this
 review's claim, and every criterion it uses, **with its kind** (`--kind
 inclusion|exclusion|theme`, scholar #793): a keep needs an inclusion label

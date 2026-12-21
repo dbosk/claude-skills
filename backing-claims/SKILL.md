@@ -18,6 +18,7 @@ auditable.
 The protocol is **format-independent**: a paper, a report, an evidence log, a reply
 in conversation. Find → verify → record is always the same; only the *recording
 surface* differs (step 5); the appendix section is for papers.
+
 Backing a claim is a **small literature review, in both directions** (step 2): a search for what
 *supports* it **and** for what *refutes or qualifies* it. One agreeable source is confirmation, not backing.
 
@@ -204,12 +205,11 @@ year, closest match to the claim's scope. When the choice is non-obvious, note
 the alternatives you rejected and why — that reasoning is the `PICKED` field.
 Compare **evidence grades across the whole supports pile** first: a refereed
 experiment over a vendor's demonstration (`references/verification-checklist.md`).
-**Every label has a kind, declared before the screen** (scholar #793): inclusion
-(a keep needs one), exclusion (a discard needs one; a mnemonic of two or three
-words, `new-scheme` not X1) or theme (a topic, never a reason). Write the research
-context, declare the criteria (`sessions labels S define TAG "…" --kind …`), coin
-themes while screening; analyse a theme-oriented question by theme
-(`references/themes-and-synthesis.md`; appendix guide, "Exclusion criteria").
+**Every criterion's kind is declared before the screen** (scholar #793): inclusion (a keep
+needs one) or exclusion (a discard needs one; a mnemonic of two or three words, `new-scheme`
+not X1). Write the research context, declare the criteria (`sessions labels S define TAG "…"
+--kind …`); a theme (a topic, never a reason) gets `--kind theme` when coined during the screen.
+Theme-oriented questions: `references/themes-and-synthesis.md`; appendix guide, "Exclusion criteria".
 **No abstract:** tier 1 gets its abstracts *before* the screen: enrich (`scholar
 enrich <s> --pending-only --fields abstract`), then look up by hand what the
 tier still lacks (appendix guide, "Screening in tiers"); the rest is excluded
@@ -361,8 +361,8 @@ repository can follow. `references/appendix-guide.md` is the authority
 - **The hit list is classified and included.** Every criterion first gets this
   review's meaning and its kind (`scholar sessions labels`, cookbook). Tier 1 and the sample
   get one of supports-claim / qualifies-claim / adjacent-subtopic /
-  off-topic-false-hit per paper (`scholar llm classify --no-examples`, or
-  agents), the criterion on discards, a reason in words and the themes coined
+  off-topic-false-hit per paper (`llm classify --no-examples --allow-new-tags`,
+  or agents), the criterion on discards, a reason in words and the themes coined
   while screening. An agent decides with `sessions decide --source agent` (never `--force`
   over the author); a machine's keep is kept, the author's check is shown apart (*cited*: `--cited-from`);
   the author reviews a seeded `scholar llm sample` ("Who screened") and decides

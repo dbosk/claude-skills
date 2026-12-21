@@ -70,9 +70,16 @@ scholar sessions rescreen S                        # what to screen again under 
 
 `check-rules` lists stored decisions made before the kinds or before a
 label's kind changed; run it after every classification run and before
-an export. The audit table and `llm synthesize` both warn about labels
-without a kind: the table takes them for exclusion criteria, the synthesis
-for themes. Declare them rather than leave either guess standing.
+an export. Labels without a kind are guessed at, so declare them. The
+audit table guesses one only on a discard with no category, no note and
+no declared exclusion label: its last undeclared tag (not the mark) is
+taken as the exclusion criterion, and the export warns, naming such
+labels (`audit_guessed_criterion` in `review.nw`). Elsewhere an
+undeclared label goes into the Themes column, and nothing warns about the
+label (a row that breaks the rules is warned of apart; tried on a scratch
+copy, 2026-12-21).
+`llm synthesize` reads undeclared labels on keeps as themes, with a
+warning naming them.
 
 ## 2. The order: context, criteria, screen
 
@@ -130,11 +137,22 @@ since no command renames, merges or splits a label across a session yet
 
 **A theme coined late** was not offered for the papers screened before
 it. After the screen, look for earlier keeps that belong to it (`scholar
-sessions grep S "<the theme's words>" --status kept`, or read the keeps'
-reasons in the CSV) and add it: re-deciding a keep with only a theme tag
-adds the tag (`sessions decide S --source agent --by NAME --keep --doi X
--t THEME -c <confidence> --reason "…"`; check with `--dry-run`; a keep
-the author made or confirmed is refused, so list those for the author). Say in
+sessions grep S "<the theme's words>" --status kept --no-fetch`, or read
+the keeps' reasons in the CSV) and add it by deciding the keep again with
+the theme tag; the stored tags stay and the tag is added:
+
+```bash
+scholar sessions decide S --source agent --by NAME --keep --doi X -t THEME \
+    -c <confidence> --keep-trace --reason "<the keep's reason, restated>"
+```
+
+Such a decision is the agent's: the source becomes `agent` (a classifier's
+keep stops being `llm`), the replaced verdict goes into the decision's
+history, and the reason given replaces an earlier agent reason, so
+restate it. Without `--keep-trace` the classifier's model, prompt version,
+time and reason are cleared; with it they stay (tried on a scratch copy of
+a session, 2026-12-21). A keep the author made or confirmed is refused
+without `--force`: list those for the author. Say in
 the method that themes were coined during the screen and how earlier keeps
 were revisited.
 
@@ -142,8 +160,11 @@ were revisited.
 
 Some review questions ask what the literature shows about a topic and how
 the parts relate, rather than whether one claim holds: "What does research
-show about X, and how do the findings relate?" Such a question is answered
-by the themes, not by sub-questions fixed beforehand. A claim-backing
+show about X, and how do the findings relate?" The user wants
+some review questions to be theme-oriented, answered by a literature
+review that analyses the themes rather than only by sub-questions answered
+one at a time (their wish as relayed by the team lead, 2026-12-21), with
+the themes defined as they are discovered (the user's words in section 3). A claim-backing
 chapter may hold one theme-oriented sub-question; the rest of the
 appendix guide's skeleton stays.
 
@@ -251,10 +272,9 @@ one per inclusion label that a kept paper without a theme holds (#860),
 and last the papers with neither. Themes are the labels of kind theme,
 plus labels on keeps without a declared kind (with a warning naming
 them). `--dry-run` prints the warnings, sections, prompts and a cost
-range without a model call; a dry run on a scratch session of 21 keeps
-estimated US$0.09 to US$12.71 for two sections and the conclusion with
-`anthropic/claude-sonnet-5-5` (2026-12-21). Run it only with `--dry-run`
-until the user approves the cost.
+range without a model call, from every conversation submitting at once to
+every conversation reading until told to submit. Run it only with
+`--dry-run` until the user approves the cost.
 
 ```bash
 scholar llm synthesize S --dry-run --no-fetch           # sections, prompts, cost range
