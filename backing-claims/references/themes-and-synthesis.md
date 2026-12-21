@@ -1,27 +1,44 @@
 # Criteria, themes and the analysis by theme
 
-How a review's labels get their kinds, where themes come from, and how a
-theme-oriented question is analysed and reported. An agent that writes the
-deliverable does the grouping, the analysis and the synthesis itself, from
-the session's export and the papers it reads; `scholar llm themes` and
-`scholar llm synthesize` are the user's tools. Every scholar statement here
-was checked on 2026-12-21 against `--help` of the installed build and the
-source (`review.nw`, `llmtools.nw`, `limit.nw`, `cli.nw`), and the rules of
-the kinds by `sessions decide --dry-run` on a scratch copy of a session.
+Which kind of review a question asks for, how a review's labels get their
+kinds, where themes come from, and how a theme-oriented question is
+analysed and reported. An agent that writes the deliverable does the
+grouping, the analysis and the synthesis itself, from the session's export
+and the papers it reads; `scholar llm themes` and `scholar llm synthesize`
+are the user's tools. Every scholar statement here was checked on
+2026-12-21 against `--help` of the installed build and the source
+(`review.nw`, `llmtools.nw`, `llm_review.nw`, `limit.nw`, `cli.nw`), and
+the rules of the kinds by `sessions decide --dry-run` on a scratch copy of
+a session.
 
 ## Contents
 
-1. Labels have kinds
-2. The order: context, criteria, screen
-3. The research context says what is of interest
-4. Coin themes while screening
-5. A theme-oriented question and its report
-6. Who does the analysis
-7. The agent's route: export, read, write
-8. The user's tools: `llm themes` and `llm synthesize`
-9. Checklist
+1. Two kinds of review
+2. Labels have kinds
+3. The order: context, criteria, expected themes, screen
+4. The research context says what is of interest
+5. Themes: expected and coined
+6. A theme-oriented question and its report
+7. Who does the analysis
+8. The agent's route: export, read, write
+9. The user's tools: `llm themes` and `llm synthesize`
+10. Checklist
 
-## 1. Labels have kinds
+## 1. Two kinds of review
+
+The research question decides the kind (the author's rule, 2026-12-21):
+
+| | Exploratory (qualitative) | Hypothesis-testing |
+|---|---|---|
+| Question | describes a literature: "What does research show about X?" | tests a statement: "Do newer models write secure code?" |
+| Result | the themes; the report is organised by theme | the verdict: the literature supports, refutes or qualifies the statement |
+| Screening | keep what bears on the topic; every keep gets a theme for each aspect of interest it shows (section 5) | keep what bears on the statement, by category (`supports-claim`, `qualifies-claim`); themes optional |
+| Report | one section per theme or group, then how the themes relate (section 6) | the appendix guide's skeleton: results per sub-question, both sides; themes, when used, explain why studies disagree (by model generation, by kind of flaw) |
+
+A claim-backing chapter is hypothesis-testing; it may hold one exploratory
+sub-question (section 6).
+
+## 2. Labels have kinds
 
 Since scholar #793 every screening label has one declared kind:
 
@@ -81,17 +98,41 @@ copy, 2026-12-21).
 `llm synthesize` reads undeclared labels on keeps as themes, with a
 warning naming them.
 
-## 2. The order: context, criteria, screen
+## 3. The order: context, criteria, expected themes, screen
 
-1. Write the research context (section 3).
+1. Write the research context (section 4).
 2. Declare every inclusion and exclusion criterion with its kind and this
    review's meaning, and give the default categories this review's
    meaning (cookbook, "Labels mean what this review says").
    `sessions labels S --undefined` exits 0.
-3. Screen. Themes are **not** declared up front: they are coined during
-   the screen (section 4).
+3. **Check every exclusion criterion against the interests: no criterion
+   may swallow a theme.** A criterion that discards papers on an aspect
+   the context asks about removes that theme before anyone can coin it.
+   The case (2026-12-21): a review of study techniques excluded
+   `instructor-side` work, "feedback alone" included, and so discarded
+   the feedback studies; feedback was found to be a missing theme only
+   later, by a word search. Narrow such a criterion or drop it.
+4. **A criterion about what a paper reports** (no control group, no
+   measured outcome) is never applied from an abstract's silence: the
+   study is kept for a full-text check (agent-screening.md, rule 4a), and
+   one whose full text cannot be obtained is discarded as `no-fulltext`
+   (built-in meaning: the claim is about what a paper reports, the
+   abstract does not settle it, and no full text could be obtained), not
+   by the criterion.
+5. Declare the expected themes, if any (section 5).
+6. Screen, **through scholar**: `scholar llm classify`, or agents whose
+   verdicts the writer enters with `sessions decide --source agent
+   --verdicts-file` (agent-screening.md). A screen outside scholar (a
+   script of one's own that calls a model) needs the user's approval; it
+   can make sense when its tokens come from another budget. Its verdicts
+   still enter the session: `sessions decide --source llm --by <model>
+   --verdicts-file F` records the model. Scholar stores no prompt with
+   such decisions, so keep the prompt file beside the report and quote it
+   in the method. The case: the study-techniques review screened 4,450
+   records outside scholar with a prompt of its own ("Use an existing
+   theme when it fits"), and the model coined one theme.
 
-## 3. The research context says what is of interest
+## 4. The research context says what is of interest
 
 The author's rule (2026-12-21): "Basically the model should define themes
 as they discover them. But that that is interesting must come from the
@@ -100,8 +141,16 @@ research context for the session."
 So the research context carries, besides the question and the criteria
 with their tags, a paragraph on **what the review is interested in**: the
 aspects of a paper that deserve a theme (for example mechanisms,
-mitigations, populations, outcomes measured without the tool). It names
-no themes. The author edits it with `scholar llm context S --edit` (an
+mitigations, populations, outcomes measured without the tool).
+
+- **Write the interests as questions** ("Which techniques do students
+  use, and which work best for whom?"), not as a list of themes.
+- **Neither the question nor the context limits the scope to the
+  expected themes** (nor do the queries, section 5). The study-techniques question listed seven
+  techniques, and so closed the scope to them. Expected themes are
+  declared as labels (section 5), not written into the context.
+
+The author edits the context with `scholar llm context S --edit` (an
 editor); an agent sets it as text, since it may open no editor:
 
 ```bash
@@ -109,31 +158,76 @@ scholar llm context S "$(cat <slug>-context.txt)"   # keep the file beside the r
 scholar llm context S                               # print it, e.g. for a screener's brief
 ```
 
-## 4. Coin themes while screening
+## 5. Themes: expected and coined
 
-A theme is coined when a paper shows something the research context says
-is of interest and no existing theme fits; from then on it is reused. It
-goes on keeps (the agent brief's "Themes (keeps only)").
+**Expected themes may be declared before the screen, but never as the
+whole list.** Declare each with its meaning (`sessions labels S define
+TAG "…" --kind theme`); the classifier offers a declared label even
+before a decision carries it (`offered_labels` in `llm_review.nw`).
+Example: the seven study techniques. Declaring them is good, but the
+screen stays open to others: a technique nobody thought of may be the one
+that works best.
+
+**An open question needs open queries as well as an open context.**
+Rescreening cannot recover what the search never fetched. At least one
+query per concept requires only the open subject (any way of studying),
+never an expected theme; queries that name the expected themes come in
+addition to it. This is the rule "Require the subject, never the finding"
+(SKILL.md; appendix guide, "What a query may require": one bare query, no
+list of kinds) applied to themes: a required group of expected themes is
+a list of kinds. The case (2026-12-21): in the study-techniques review,
+15 of the 16 queries named one of the expected techniques or learners'
+judgements, and only one (S7, "study strategies" and similar) was
+general, so a technique nobody thought of was mostly never fetched.
+
+**The coining rule.** A keep gets a theme for **each aspect of interest it
+shows**: an existing theme where one names that aspect, and a new theme
+for every aspect that no theme names, even when another theme fits the
+paper. From then on the new theme is reused. Themes go on keeps (the agent
+brief's "Themes (keeps only)").
+
+**Few coined themes in a large screen is a warning sign**: the screener
+treated the list as closed (the study-techniques case: one theme coined in
+4,450 records). Count the themes coined against the records screened, and
+when they are few, read a sample of keeps for aspects no theme names.
 
 **The classifier.** The tags already used in the session are the
 vocabulary; a tag the model invents is dropped with a warning unless
-`--allow-new-tags`, which lets it add one when none fits. Such a tag has
-no kind and no meaning: `sessions labels S` lists it under "Kind not
-declared" with the kind its use suggests; define it (`define TAG "…"
---kind theme`). With tools (the default) the model may also propose a
-label with its kind and meaning (`define_label`); a proposal is no reason
-to keep or discard until the author accepts it. `sessions labels S` lists
-the proposals; `accept LABEL`, `define LABEL "…"` to reword, `reject LABEL`
-(never proposed again).
+`--allow-new-tags`. Such a tag has no kind and no meaning: `sessions
+labels S` lists it under "Kind not declared" with the kind its use
+suggests; define it (`define TAG "…" --kind theme`). With tools (the
+default) the model may also propose a label with its kind and meaning
+(`define_label`); a proposal is no reason to keep or discard until the
+author accepts it. `sessions labels S` lists the proposals; `accept
+LABEL`, `define LABEL "…"` to reword, `reject LABEL` (never proposed
+again).
 
-**An agent screener.** The brief lists the themes so far with their
-meanings and lets the screener coin one (agent-screening.md, section 4):
-the new theme goes in TAGS after the category, and its meaning in the
-reply. The writer defines it `--kind theme` before `decide --strict`,
-which refuses a label the glossary lacks. Screeners working in parallel
-coin near-duplicates: merge them in the verdicts files before writing,
-since no command renames, merges or splits a label across a session yet
-(scholar #823, open).
+**Until scholar #872 is fixed, `--allow-new-tags` makes declared themes a
+closed list.** Its prompt says "Prefer tags from the lists above, exactly
+as written; add a new tag only when none of them fits" and "Create new
+tags only when existing ones don't fit" (`llm_review.nw`, read
+2026-12-21): a new tag only when no tag fits the paper, not one per
+aspect. Two ways round it: declare no themes before the classify run
+(declare the expected ones afterwards and revisit the keeps, as for a late
+theme below), or screen with agents briefed with the per-aspect wording
+(agent-screening.md, section 4).
+
+**An agent screener.** The brief lists the themes so far, expected and
+coined, with their meanings, says they are not the whole list, and gives
+the coining rule (agent-screening.md, section 4): a new theme goes in TAGS
+after the category, and its meaning in the reply. The writer defines it
+`--kind theme` before `decide --strict`, which refuses a label the
+glossary lacks.
+
+**Merging themes is the agent's job.** Screeners working in parallel coin
+near-duplicates, and so does the classifier with `--allow-new-tags` (the
+agent merged the variants in the ai-practice and ai-offloading sessions,
+2026-12); merging them is fine.
+Merge an agent screener's in the verdicts files before writing. For those
+already in the session, no command renames, merges or splits a label yet
+(scholar #823, open): record each merge in the session as the meanings,
+`sessions labels S define VARIANT "Merged into THEME: …" --kind theme`,
+and take the variants together in the analysis.
 
 **A theme coined late** was not offered for the papers screened before
 it. After the screen, look for earlier keeps that belong to it (`scholar
@@ -154,26 +248,30 @@ restate it. Without `--keep-trace` the classifier's model, prompt version,
 time and reason are cleared; with it they stay (tried on a scratch copy of
 a session, 2026-12-21). A keep the author made or confirmed is refused
 without `--force`: list those for the author. Say in
-the method that themes were coined during the screen and how earlier keeps
-were revisited.
+the method which themes were declared before the screen, which were
+coined during it, which were merged, and how earlier keeps were revisited.
 
-## 5. A theme-oriented question and its report
+## 6. A theme-oriented question and its report
 
-Some review questions ask what the literature shows about a topic and how
-the parts relate, rather than whether one claim holds: "What does research
-show about X, and how do the findings relate?" The author's rule
-(2026-12-21): some review questions are theme-oriented, answered by
-analysing the themes rather than only by sub-questions answered one at a
-time; the themes are defined as they are discovered (section 3). A claim-backing
-chapter may hold one theme-oriented sub-question; the rest of the
-appendix guide's skeleton stays.
+An exploratory question (section 1) asks what the literature shows about
+a topic and how the parts relate, rather than whether one claim holds:
+"What does research show about X, and how do the findings relate?" It is
+answered by analysing the themes rather than only by sub-questions
+answered one at a time; the themes are declared or coined as section 5
+says. A claim-backing chapter may hold one theme-oriented sub-question;
+the rest of the appendix guide's skeleton stays. A hypothesis-testing
+question with themes keeps the skeleton and uses the themes in its
+results and discussion to explain where the studies disagree.
 
 In the chapter (appendix guide, "One chapter per backed claim"):
 
 - **Method**: everything the skeleton asks, plus how the themes arose:
-  the research context's sentence on what is of interest (quoted), who
-  coined the themes (the classifier, which agents), how near-duplicates
-  were merged and late themes revisited, and who grouped the themes and
+  the research context's sentence on what is of interest (quoted), which
+  themes were expected and declared, who coined the others (the
+  classifier, which agents) and how many, how near-duplicates were merged
+  and late themes revisited, how each exclusion criterion was checked
+  against the interests, who screened (scholar's classifier, agents, or a
+  screen outside scholar the user approved, with its model and prompt), and who grouped the themes and
   why (the agent's grouping and reasons, or the user's saved grouping).
 - **Results, one section per theme or theme group** (in the grouping's
   order): the theme's name and meaning; its papers, each cited, with
@@ -191,30 +289,33 @@ In the chapter (appendix guide, "One chapter per backed claim"):
   without either the table has no Themes column).
 
 Every finding stated in the chapter is verified as the protocol's step 4
-says, whoever or whatever drafted the prose (section 8). A report beside
+says, whoever or whatever drafted the prose (section 9). A report beside
 the chapter lists the themes with their meanings and paper counts.
 
-## 6. Who does the analysis
+## 7. Who does the analysis
 
 **By default the agent that writes the deliverable** (a book chapter, an
 appendix, a report) groups the themes, analyses them and writes the
-synthesis itself, by the route of section 7, and runs neither `llm themes`
+synthesis itself, by the route of section 8, and runs neither `llm themes`
 nor `llm synthesize` (the author, 2026-12-21: "in works such as that of the
 introagents book session, the agent works to do all the analysis and
 synthesis. So it doesn't have to use `llm themes` nor `llm synthesize`.").
+`llm synthesize` is a user's quick model synthesis, not the agent's path:
+the agent does not run it to draft its own analysis either.
 
 The user may instead do the analysis in scholar with the tools of section
-8. **Ask the user only when it is unclear who does the analysis**: whether
+9. **Ask the user only when it is unclear who does the analysis**: whether
 they will run `scholar llm themes S` themselves (the agent then works from
 the saved grouping, and runs `llm synthesize` only with `--dry-run` until
 the user approves the cost), or the agent does the work.
 
-## 7. The agent's route: export, read, write
+## 8. The agent's route: export, read, write
 
 1. **Export the session** and take each theme's kept papers. No scholar
    command extracts them yet: scholar #865 (`sessions export --limit
-   PATTERN`, open on 2026-12-21); when it ships, use it and update this
-   step. Until then, `sessions export S -f csv -o OUT` writes `OUT.csv`
+   PATTERN`, open on 2026-12-21); when it ships, use it with the TUI's
+   pattern, `sessions export S -f csv --limit '~s kept ~Y ^THEME$'`
+   (section 9), and update this step. Until then, `sessions export S -f csv -o OUT` writes `OUT.csv`
    with `status`, `tags` (joined by `; `), the abstract and the reasons
    (`llm_reason`, `agent_reason`, `human_reason`). Keep the kept rows
    whose tags hold the theme (tested on a scratch session, 2026-12-21):
@@ -241,13 +342,19 @@ the user approves the cost), or the agent does the work.
    its reasons into the method; it is the agent's, not a grouping saved
    in the session.
 3. **Read each theme's papers** (abstracts from the CSV, full texts with
-   `scholar pdf fetch --text`, `scholar pdf quote`) and write the section
-   from the sources opened, two-sidedly within the theme (supports and
-   qualifies), each load-bearing finding verified per the protocol's step
-   4 with a provenance block.
-4. **Write how the themes relate** and the conclusion (section 5).
+   `scholar pdf fetch --text`, `scholar pdf quote`) as needed, and at
+   least a sample of them before writing a word about the theme. Write
+   the section from the sources opened, two-sidedly within the theme
+   (supports and qualifies), each load-bearing finding verified per the
+   protocol's step 4 with a provenance block.
+4. **Add every cited work to the session.** A work the deliverable cites
+   that the session lacks (met while reading, cited by a paper) goes in
+   with how it was found: `scholar sessions add S --doi D --found-via
+   "<how>"` (cookbook, "What a search missed"), and is decided like any
+   other.
+5. **Write how the themes relate** and the conclusion (section 6).
 
-## 8. The user's tools: `llm themes` and `llm synthesize`
+## 9. The user's tools: `llm themes` and `llm synthesize`
 
 For a user who does the analysis in scholar. An agent names them to the
 user; it does not run them unasked.
@@ -295,13 +402,18 @@ The TUI's limit (key `l`, the user's) shows one theme's papers:
 `~s kept ~Y ^THEME$` (`~Y` is a regular expression over a decision's
 tags, so anchor it).
 
-## 9. Checklist
+## 10. Checklist
 
-- [ ] Research context written, with what the review is interested in; no themes listed in it
-- [ ] Every criterion declared with its kind and meaning before the screen (`no-abstract` too); `sessions labels S --undefined` exits 0
-- [ ] Themes coined while screening, each defined `--kind theme` with a meaning (or a model's proposal accepted); near-duplicates merged; late themes revisited
+- [ ] The kind of review settled by the question: exploratory (themes are the result) or hypothesis-testing (the verdict is; themes optional)
+- [ ] Research context written, with what the review is interested in as questions; neither it nor the question limits the scope to the expected themes
+- [ ] Every criterion declared with its kind and meaning before the screen (`no-abstract` too); `sessions labels S --undefined` exits 0; no exclusion criterion swallows a theme; a criterion about what a paper reports never applied from an abstract's silence (`no-fulltext` when the text cannot be had)
+- [ ] Screened through scholar (`llm classify` or agents via `sessions decide`); a screen outside it only with the user's approval, its verdicts in the session and its model and prompt recorded
+- [ ] At least one query per concept requires only the open subject, never an expected theme; queries naming expected themes come beside it
+- [ ] Expected themes, if declared, never the whole list; a theme coined for each aspect no theme names (not only when none fits); few coined themes in a large screen investigated; with declared themes, `llm classify --allow-new-tags` avoided until #872 (declare none first, or agents)
+- [ ] Every theme defined `--kind theme` with a meaning (or a model's proposal accepted); near-duplicates merged by the agent, merges recorded as meanings (#823); late themes revisited
 - [ ] `sessions check-rules S` lists nothing; no label without a kind on keeps or discards
 - [ ] Who does the analysis is settled (by default the agent; ask only when unclear); an agent groups and analyses from the export and the papers it read, without `llm themes` or `llm synthesize`
+- [ ] A sample of each theme's papers read before writing about it; every cited work in the session (`sessions add`)
 - [ ] The report lists the themes with their meanings and paper counts
 - [ ] Results per theme: meaning, papers cited, findings with design, population and measure, agreement and disagreement; a section on how the themes relate; conclusion answers the question
 - [ ] If the user ran `llm synthesize`: `--dry-run` cost approved first; its prose treated as a draft, every finding verified and in the bib with provenance

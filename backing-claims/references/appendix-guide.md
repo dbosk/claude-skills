@@ -61,7 +61,7 @@ older decks keep `litteratursokning/`).
    criticism — or, for a theme-oriented question, one section per theme
    and one on how the themes relate, which the agent writing the chapter
    groups and analyses itself from the session's export and the papers it
-   reads (`themes-and-synthesis.md`, sections 5-7) — every source cited with a full reference (footnote
+   reads (`themes-and-synthesis.md`, sections 6-8) — every source cited with a full reference (footnote
    citation in verbose styles) and a verbatim quote with locator for the
    load-bearing ones. **Corroborating sources are cited here with a
    one-clause finding each**, not summarised as "six further studies
@@ -564,8 +564,11 @@ declared in the session as an exclusion label, with this review's
 meaning, **before the screen** (`scholar sessions labels S define
 new-scheme "…" --kind exclusion`): scholar refuses a discard that carries
 no declared exclusion label, and a keep that carries one (rules of the
-kinds, `themes-and-synthesis.md`, section 1). Inclusion criteria are
-declared the same way (`--kind inclusion`); themes are not criteria.
+kinds, `themes-and-synthesis.md`, section 2). Inclusion criteria are
+declared the same way (`--kind inclusion`); themes are not criteria, and
+no criterion may swallow a theme: a criterion that discards an aspect the
+research context asks about removes that theme before it can be coined
+(`themes-and-synthesis.md`, section 3).
 
 **The labels are mnemonic** (author, 2026-11-13: "they should be mnemonic,
 even two-three short, representative words should work as a label"): two or
@@ -642,7 +645,9 @@ list, and apply it from the abstract only when the abstract says so
 claim's subject is **kept for a full-text check**, its reason beginning
 "full text needed:", and decided when its text has been fetched and
 searched for the thing (the words for the split, the group, the
-measure): `sessions reset`, then decide. When they are too many to read,
+measure): `sessions reset`, then decide. One whose full text cannot be
+obtained is discarded as `no-fulltext` (a built-in exclusion), never by
+the criterion. When they are too many to read,
 the experiments on the claim's own population are read and a seeded
 sample of the others, and the method gives the share that the full text
 overturned. That share has not been measured yet: report it.
@@ -663,8 +668,9 @@ invent a tag. Check the tags after a classification run
 suggests): a new theme the model added (`--allow-new-tags`) is declared
 `--kind theme` with a meaning; an invented criterion is either declared
 `--kind exclusion` and added to the method's list, or removed and the
-record decided under a listed one (`themes-and-synthesis.md`: section 1
-for kinds, section 4 for themes).
+record decided under a listed one (`themes-and-synthesis.md`: section 2
+for kinds, section 5 for themes). Until scholar #872, `--allow-new-tags`
+treats declared themes as a closed list (section 5).
 
 ### Vocabulary symmetry
 
@@ -809,6 +815,13 @@ there are; what each group means is still read by a person.
   group out of the bare query. The same holds for a group of study
   designs (`"randomized controlled trial" OR "field experiment" OR …`)
   and of outcome words: narrower queries beside the bare one.
+- **An open question gets an open query.** When the review expects
+  themes (study techniques it can name), at least one query per concept
+  requires only the open subject (any way of studying) and names no
+  expected theme; queries naming the themes come beside it. A
+  technique nobody named is otherwise never fetched, and no rescreen
+  brings it back (`themes-and-synthesis.md`, section 5: 15 of 16 queries
+  of one review named an expected theme).
 - **Count the required groups.** More than three is a query that needs a
   reason in the method. A repair query is held to the same count: a
   repair that swaps one extra group for another has the fault it repairs.
@@ -1118,8 +1131,9 @@ sessions decide` where the model is wrong, giving the reason in words
 (`--reason "..."`): the table's Reason column shows it after the verdict.
 Themes (`decide … -t dry-origin`, declared `--kind theme`) group papers
 for the analysis by theme and fill the table's Themes column with
-`--themes`; they are coined while screening, from what the research
-context says is of interest (`themes-and-synthesis.md`). **An agent passes `--source
+`--themes`; expected ones may be declared, never as the whole list, and
+the screen coins one for each aspect of interest no theme names, from what
+the research context says is of interest (`themes-and-synthesis.md`). **An agent passes `--source
 agent`** on every `decide` (required off a terminal). Its decisions, like
 the classifier's, stay unreviewed and are never *kept* in the table's sense
 until the author confirms them (TUI, or `decide --source human`), and it
@@ -1286,17 +1300,20 @@ in part gets its lower bound and the same kind of explanation.
 - [ ] Failed and incomplete cells run again before the screen; tier 1
       given its abstracts first (in the tier, without, looked up, left
       without); no criterion about what a paper reports applied from an
-      abstract's silence
+      abstract's silence (`no-fulltext` when the text cannot be had)
 - [ ] A search by meaning (or another tool's report) was held against the
       sessions, one question per concept; what it returned that the records
       lack is screened or named in the limitations; a repair after a missed
       study is reported as a deviation, fitted queries marked
 - [ ] Criteria declared with their kinds before the screen (`no-abstract`
-      too); themes coined while screening; `sessions check-rules` lists nothing
+      too), none swallowing a theme; screened through scholar; expected
+      themes never the whole list, one coined for each aspect no theme
+      names; `sessions check-rules` lists nothing
 - [ ] A theme-oriented question: results per theme (meaning, papers, findings
       with design, population and measure, both sides) and across themes,
-      written from the papers read (not from `llm synthesize` unless the
-      author ran it); the method says how the themes arose and who grouped them
+      written from the papers read, a sample of each theme read first, every
+      cited work in the session (not from `llm synthesize` unless the author
+      ran it); the method says how the themes arose and who grouped them
 - [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened; the unscreened rest counted per query and database and a seeded sample of it screened, its rate and interval in the method; negative results worded "none among the N screened of M returned"
 - [ ] Method states the search dates, which S2 search answered, the
       deduplication (PRISMA-S item 16; `sessions reconcile`) and who

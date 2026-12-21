@@ -882,7 +882,9 @@ review's claim, and every criterion it uses, **with its kind** (`--kind
 inclusion|exclusion|theme`, scholar #793): a keep needs an inclusion label
 and no exclusion label, a discard an exclusion label, and a label without a
 declared kind counts for neither, so a discard resting on it is refused.
-Themes are coined while screening, not declared up front. An agent
+Expected themes may be declared (`--kind theme`), never as the whole
+list: screeners coin a theme for each aspect no theme names
+(`themes-and-synthesis.md`, section 5). An agent
 that creates a tag defines it, with its kind, in the same step. Kinds, the
 rules, `check-rules`, `no-abstract` and the analysis by theme:
 `themes-and-synthesis.md`. The meanings are shown to

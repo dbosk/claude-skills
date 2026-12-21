@@ -39,14 +39,17 @@ scholar sessions decide S --source agent --by <screener-name> \
 ## 2. Before screening
 
 - Set the research context, then define the labels before the first
-  batch, each with its kind (`themes-and-synthesis.md`, sections 1-3):
+  batch, each with its kind (`themes-and-synthesis.md`, sections 2-5):
   every category for this review's claim and every exclusion criterion
   (`scholar sessions labels S define TAG "meaning" --kind
   inclusion|exclusion`, or `--from FILE --kind …`); `scholar sessions
   labels S --undefined` must exit 0. Declare `no-abstract` too (`--kind
   exclusion`): a former default without a kind, a discard resting on it
-  alone is refused. Themes are not defined up front: screeners coin them
-  (brief, "Themes"). `--strict` refuses a batch with a label the
+  alone is refused. Check every exclusion criterion against what the
+  review is interested in: none may swallow a theme. Expected themes may
+  be defined (`--kind theme`), but they are never the whole list:
+  screeners coin a theme for each aspect no theme names (brief,
+  "Themes"). `--strict` refuses a batch with a label the
   session's glossary lacks (exit 2), and every decision is refused that
   breaks the rules of the kinds (a keep needs an inclusion label and no
   exclusion label, a discard an exclusion label). A tag a screener
@@ -135,10 +138,13 @@ bears-on-claim in place of a category (rule 4). No category only under
 rules 3 and 4.
 Exclusion tags (every discard gets exactly one): <tags>, no-abstract.
 Themes (keeps only): <theme = meaning, ...; "none yet" at the start>.
+These themes are not the whole list.
 What the review is interested in (from the research context): <sentence>.
-A kept record that shows something of that interest gets a theme: an
-existing one when it fits, else a new one you name (two or three words,
-lower case, hyphens) and define in your reply. No theme is fine.
+A kept record gets a theme for each aspect of that interest it shows: an
+existing theme where one names that aspect, and a new one you name (two
+or three words, lower case, hyphens) and define in your reply for every
+aspect no theme names, even when another theme fits the record. No theme
+is fine.
 
 Rules
 1. Judge only from the record's title, year, venue and abstract. Nothing

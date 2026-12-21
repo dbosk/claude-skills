@@ -359,6 +359,7 @@ Gaps seen on 2026-12-21 (label kinds, themes and the analysis by theme;
 
 | Issue | Gap | Work-around until then |
 |---|---|---|
-| #865 | no headless command extracts one theme's papers (`sessions export --limit PATTERN` with the TUI's limit patterns) | `sessions export S -f csv`, keep the kept rows whose `tags` hold the theme (`themes-and-synthesis.md`, section 7); the user's own tools: the TUI's `~s kept ~Y ^THEME$` and `llm synthesize -t THEME` for prose |
-| #823 | no command renames, merges or splits a label across a session as themes are revised | merge near-duplicate themes in the verdicts files before they are written |
+| #865 | no headless command extracts one theme's papers (`sessions export --limit PATTERN` with the TUI's limit patterns) | `sessions export S -f csv`, keep the kept rows whose `tags` hold the theme (`themes-and-synthesis.md`, section 8); the user's own tools: the TUI's `~s kept ~Y ^THEME$` and `llm synthesize -t THEME` for prose |
+| #872 | `llm classify --allow-new-tags` tells the model to add a new tag "only when none of them fits", so declared themes act as a closed list | declare no themes before the classify run, or brief agent screeners with the per-aspect wording (`themes-and-synthesis.md`, section 5) |
+| #823 | no command renames, merges or splits a label across a session as themes are revised | merge near-duplicate themes in the verdicts files before they are written; for those already in the session, record the merge as the variant's meaning (`themes-and-synthesis.md`, section 5) |
 | #866 | `sessions decide --help` still states the pre-#793 category-fit rule ("a discard does not hold supports-claim") | trust `sessions check-rules --help` and `sessions labels`: a discard needs a declared exclusion label and may carry inclusion labels beside it |
