@@ -59,8 +59,9 @@ older decks keep `litteratursokning/`).
    - **who screened** (see "Who screened" below).
 3. **Results**, one paragraph per sub-question — origin, establishment,
    criticism — or, for a theme-oriented question, one section per theme
-   and one on how the themes relate (`themes-and-synthesis.md`, section
-   5) — every source cited with a full reference (footnote
+   and one on how the themes relate, which the agent writing the chapter
+   groups and analyses itself from the session's export and the papers it
+   reads (`themes-and-synthesis.md`, sections 5-7) — every source cited with a full reference (footnote
    citation in verbose styles) and a verbatim quote with locator for the
    load-bearing ones. **Corroborating sources are cited here with a
    one-clause finding each**, not summarised as "six further studies
@@ -1288,8 +1289,9 @@ in part gets its lower bound and the same kind of explanation.
 - [ ] Criteria declared with their kinds before the screen (`no-abstract`
       too); themes coined while screening; `sessions check-rules` lists nothing
 - [ ] A theme-oriented question: results per theme (meaning, papers, findings
-      with design, population and measure) and across themes; the method says
-      how the themes arose and were grouped
+      with design, population and measure, both sides) and across themes,
+      written from the papers read (not from `llm synthesize` unless the
+      author ran it); the method says how the themes arose and who grouped them
 - [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened; the unscreened rest counted per query and database and a seeded sample of it screened, its rate and interval in the method; negative results worded "none among the N screened of M returned"
 - [ ] Method states the search dates, which S2 search answered, the
       deduplication (PRISMA-S item 16; `sessions reconcile`) and who
