@@ -1,11 +1,13 @@
 # Criteria, themes and the analysis by theme
 
 How a review's labels get their kinds, where themes come from, and how a
-theme-oriented question is analysed and reported with `scholar llm themes`
-and `scholar llm synthesize`. Every scholar statement here was checked on
-2026-12-21 against `--help` of the installed build and the source
-(`review.nw`, `llmtools.nw`, `limit.nw`), and the rules of the kinds by
-`sessions decide --dry-run` on a scratch copy of a session.
+theme-oriented question is analysed and reported. An agent that writes the
+deliverable does the grouping, the analysis and the synthesis itself, from
+the session's export and the papers it reads; `scholar llm themes` and
+`scholar llm synthesize` are the user's tools. Every scholar statement here
+was checked on 2026-12-21 against `--help` of the installed build and the
+source (`review.nw`, `llmtools.nw`, `limit.nw`, `cli.nw`), and the rules of
+the kinds by `sessions decide --dry-run` on a scratch copy of a session.
 
 ## Contents
 
@@ -14,9 +16,9 @@ and `scholar llm synthesize`. Every scholar statement here was checked on
 3. The research context says what is of interest
 4. Coin themes while screening
 5. A theme-oriented question and its report
-6. Group the themes: `llm themes`
-7. Write the analysis: `llm synthesize`
-8. One theme's papers
+6. Who does the analysis
+7. The agent's route: export, read, write
+8. The user's tools: `llm themes` and `llm synthesize`
 9. Checklist
 
 ## 1. Labels have kinds
@@ -150,8 +152,8 @@ In the chapter (appendix guide, "One chapter per backed claim"):
 - **Method**: everything the skeleton asks, plus how the themes arose:
   the research context's sentence on what is of interest (quoted), who
   coined the themes (the classifier, which agents), how near-duplicates
-  were merged and late themes revisited, and how the themes were grouped
-  (the saved grouping, who accepted it).
+  were merged and late themes revisited, and who grouped the themes and
+  why (the agent's grouping and reasons, or the user's saved grouping).
 - **Results, one section per theme or theme group** (in the grouping's
   order): the theme's name and meaning; its papers, each cited, with
   their number; what they show, each finding with its design, population
@@ -168,94 +170,110 @@ In the chapter (appendix guide, "One chapter per backed claim"):
   without either the table has no Themes column).
 
 Every finding stated in the chapter is verified as the protocol's step 4
-says, whichever tool drafted the prose (section 7).
+says, whoever or whatever drafted the prose (section 8). A report beside
+the chapter lists the themes with their meanings and paper counts.
 
-## 6. Group the themes: `llm themes`
+## 6. Who does the analysis
 
-`scholar llm themes S` is a conversation with a model in a terminal
-screen (paid model calls): it reads the kept papers' themes, meanings and
-papers and proposes sections, each a name, the themes it gathers, its
-place in the order and why; the author answers in turns, `ctrl+y` saves
-the grouping in the session, Escape ends. A grouping only gathers themes;
-a paper's labels stay as decided. `--forget` removes it, after asking.
-`scholar llm synthesize S --suggest-groups` holds the same conversation
-first.
+**By default the agent that writes the deliverable** (a book chapter, an
+appendix, a report) groups the themes, analyses them and writes the
+synthesis itself, by the route of section 7, and runs neither `llm themes`
+nor `llm synthesize` (the user, 2026-12-21: "in works such as that of the
+introagents book session, the agent works to do all the analysis and
+synthesis. So it doesn't have to use `llm themes` nor `llm synthesize`.").
 
-Both need a terminal, so the **author** runs them; an agent does not
-drive them (like every TUI of scholar). Without a saved grouping the
-synthesis writes a section per theme.
+The user may instead do the analysis in scholar with the tools of section
+8. **Ask the user only when it is unclear who does the analysis**: whether
+they will run `scholar llm themes S` themselves (the agent then works from
+the saved grouping, and runs `llm synthesize` only with `--dry-run` until
+the user approves the cost), or the agent does the work.
 
-## 7. Write the analysis: `llm synthesize`
+## 7. The agent's route: export, read, write
 
-`scholar llm synthesize S` needs a research context and at least one kept
-paper. Its sections: the saved grouping's sections in order (or one per
-theme), then one per inclusion label that a kept paper without a theme
-holds, comparing every kept paper with that label (#860), and last the
-papers with neither. Themes are the labels of kind theme, plus labels on
-keeps without a declared kind (with a warning naming them).
+1. **Export the session** and take each theme's kept papers. No scholar
+   command extracts them yet: scholar #865 (`sessions export --limit
+   PATTERN`, open on 2026-12-21); when it ships, use it and update this
+   step. Until then, `sessions export S -f csv -o OUT` writes `OUT.csv`
+   with `status`, `tags` (joined by `; `), the abstract and the reasons
+   (`llm_reason`, `agent_reason`, `human_reason`). Keep the kept rows
+   whose tags hold the theme (tested on a scratch session, 2026-12-21):
 
-**Always `--dry-run` first.** It prints the warnings, the sections, the
-prompts and a cost range without a model call: from every conversation
-submitting at once to every conversation reading until told to submit. A
-dry run on a scratch session of 21 keeps (one theme, one inclusion label)
+   ```bash
+   python3 -I - OUT.csv THEME > THEME.csv <<'EOF'
+   import csv, sys
+   path, theme = sys.argv[1], sys.argv[2].strip().casefold()
+   with open(path, encoding="utf-8", newline="") as f:
+       rows = csv.DictReader(f)
+       out = csv.DictWriter(sys.stdout, fieldnames=rows.fieldnames)
+       out.writeheader()
+       for row in rows:
+           tags = {t.strip().casefold() for t in row["tags"].split(";")}
+           if row["status"] == "kept" and theme in tags:
+               out.writerow(row)
+   EOF
+   ```
+
+   The kept papers without a theme are the kept rows that hold none of
+   the themes `sessions labels S` lists; take them by inclusion label.
+2. **Group the themes** by reading their meanings and papers: which
+   belong in one section, in what order, and why. Write the grouping and
+   its reasons into the method; it is the agent's, not a grouping saved
+   in the session.
+3. **Read each theme's papers** (abstracts from the CSV, full texts with
+   `scholar pdf fetch --text`, `scholar pdf quote`) and write the section
+   from the sources opened, two-sidedly within the theme (supports and
+   qualifies), each load-bearing finding verified per the protocol's step
+   4 with a provenance block.
+4. **Write how the themes relate** and the conclusion (section 5).
+
+## 8. The user's tools: `llm themes` and `llm synthesize`
+
+For a user who does the analysis in scholar. An agent names them to the
+user; it does not run them unasked.
+
+**`scholar llm themes S`** holds a conversation with a model in a
+terminal screen (paid model calls): the model reads the kept papers'
+themes, meanings and papers and proposes sections, each a name, the themes
+it gathers, its place in the order and why; the user answers in turns,
+`ctrl+y` saves the grouping in the session. A grouping only gathers
+themes; a paper's labels stay as decided. Without a terminal on standard
+input and output the command stops with status 2 before a model is looked
+up, saying that a human must run it (`cli.nw`, "Without a terminal", and
+its test). `--forget` removes a saved grouping after a yes/no question on
+the console, asks no model and runs without a terminal. `scholar llm
+synthesize S --suggest-groups` holds the same conversation first and also
+needs a terminal; its `-i` offers the sections in a checklist.
+
+**`scholar llm synthesize S`** writes a prose synthesis with paid model
+calls. It needs a research context and at least one kept paper. Its
+sections: the saved grouping's sections in order (or one per theme), then
+one per inclusion label that a kept paper without a theme holds (#860),
+and last the papers with neither. Themes are the labels of kind theme,
+plus labels on keeps without a declared kind (with a warning naming
+them). `--dry-run` prints the warnings, sections, prompts and a cost
+range without a model call; a dry run on a scratch session of 21 keeps
 estimated US$0.09 to US$12.71 for two sections and the conclusion with
-`anthropic/claude-sonnet-5-5` (2026-12-21): give the author the range,
-and run the paid synthesis only when they say so. `--max-read` and
-`--max-tool-calls` set a budget per section's conversation; `--prices
-IN,OUT` prices a model without measured prices.
+`anthropic/claude-sonnet-5-5` (2026-12-21). Run it only with `--dry-run`
+until the user approves the cost.
 
 ```bash
 scholar llm synthesize S --dry-run --no-fetch           # sections, prompts, cost range
 scholar llm synthesize S -t THEME [-t THEME2] --dry-run # selected themes only
-scholar llm synthesize S --without-theme                # the kept papers without a theme (alone, or beside -t)
+scholar llm synthesize S --without-theme                # the kept papers without a theme
 scholar llm synthesize S --ignore-grouping              # a section per theme, this run
 scholar llm synthesize S -f latex --no-standalone -o analysis.tex   # fragment, .bib and evidence record beside
 ```
 
-`-i` offers the sections (or themes) in an interactive checklist: the
-author's. `--no-tools` writes each section in one request from the
-abstracts. Sections are cached when accepted and reused while the texts
-are unchanged.
+`--max-read` and `--max-tool-calls` set a budget per section; `--prices
+IN,OUT` prices a model without measured prices; `--no-tools` writes each
+section in one request from the abstracts. Scholar checks only that every
+citation names a paper of its section and every quotation is in a text
+the model read: the prose is a draft, and each finding taken from it into
+a deliverable is verified like any other.
 
-**What the output is.** Model prose, checked by scholar only so far that
-every citation names a paper of its section and every quotation is in a
-text the model read (`--help`). Treat it as a draft of the Results: each
-finding that goes into the deliverable is verified (step 4), carried by a
-provenance block, and rests on papers whose screening the method accounts
-for ("Who screened" in the appendix guide). The evidence record
-(`NAME.evidence.json`, written with `--output`) says what each section
-read.
-
-## 8. One theme's papers
-
-No scholar command extracts them yet: scholar #865 (`sessions export
---limit PATTERN`, open on 2026-12-21). When it ships, use it and update
-this section. Until then:
-
-- **CSV and a filter.** `sessions export S -f csv -o OUT` writes `OUT.csv`
-  with `status`, `tags` (joined by `; `), the abstract and the reasons
-  (`llm_reason`, `agent_reason`, `human_reason`). Keep the kept rows whose
-  tags hold the theme (tested on a scratch session, 2026-12-21):
-
-  ```bash
-  python3 -I - OUT.csv THEME > THEME.csv <<'EOF'
-  import csv, sys
-  path, theme = sys.argv[1], sys.argv[2].strip().casefold()
-  with open(path, encoding="utf-8", newline="") as f:
-      rows = csv.DictReader(f)
-      out = csv.DictWriter(sys.stdout, fieldnames=rows.fieldnames)
-      out.writeheader()
-      for row in rows:
-          tags = {t.strip().casefold() for t in row["tags"].split(";")}
-          if row["status"] == "kept" and theme in tags:
-              out.writerow(row)
-  EOF
-  ```
-
-- **The TUI's limit** (key `l`, the author's): `~s kept ~Y ^THEME$`
-  (`~Y` is a regular expression over a decision's tags, so anchor it).
-- **`llm synthesize S -t THEME`**: the theme's section as prose (paid),
-  not the list of papers.
+The TUI's limit (key `l`, the user's) shows one theme's papers:
+`~s kept ~Y ^THEME$` (`~Y` is a regular expression over a decision's
+tags, so anchor it).
 
 ## 9. Checklist
 
@@ -263,6 +281,7 @@ this section. Until then:
 - [ ] Every criterion declared with its kind and meaning before the screen (`no-abstract` too); `sessions labels S --undefined` exits 0
 - [ ] Themes coined while screening, each defined `--kind theme` with a meaning (or a model's proposal accepted); near-duplicates merged; late themes revisited
 - [ ] `sessions check-rules S` lists nothing; no label without a kind on keeps or discards
-- [ ] For a theme-oriented question: grouping by the author (`llm themes`), `llm synthesize --dry-run` cost range reported before a paid run
+- [ ] Who does the analysis is settled (by default the agent; ask only when unclear); an agent groups and analyses from the export and the papers it read, without `llm themes` or `llm synthesize`
+- [ ] The report lists the themes with their meanings and paper counts
 - [ ] Results per theme: meaning, papers cited, findings with design, population and measure, agreement and disagreement; a section on how the themes relate; conclusion answers the question
-- [ ] Synthesis prose treated as a draft: every finding verified and in the bib with provenance
+- [ ] If the user ran `llm synthesize`: `--dry-run` cost approved first; its prose treated as a draft, every finding verified and in the bib with provenance
