@@ -32,7 +32,7 @@ The research question decides the kind (the author's rule, 2026-12-21):
 |---|---|---|
 | Question | describes a literature: "What does research show about X?" | tests a statement: "Do newer models write secure code?" |
 | Result | the themes; the report is organised by theme | the verdict: the literature supports, refutes or qualifies the statement |
-| Screening | keep what bears on the topic; every keep gets a theme for each aspect of interest it shows (section 5) | keep what bears on the statement, by category (`supports-claim`, `qualifies-claim`); themes optional |
+| Screening | keep what bears on the topic: a keep carries an inclusion label, the review's own (`--kind inclusion`) or `supports-claim` given this review's meaning (section 3, step 2); every keep gets a theme for each aspect of interest it shows (section 5) | keep what bears on the statement, by category (`supports-claim`, `qualifies-claim`); themes optional |
 | Report | one section per theme or group, then how the themes relate (section 6) | the appendix guide's skeleton: results per sub-question, both sides; themes, when used, explain why studies disagree (by model generation, by kind of flaw) |
 
 A claim-backing chapter is hypothesis-testing; it may hold one exploratory
@@ -108,10 +108,11 @@ warning naming them.
 3. **Check every exclusion criterion against the interests: no criterion
    may swallow a theme.** A criterion that discards papers on an aspect
    the context asks about removes that theme before anyone can coin it.
-   The case (2026-12-21): a review of study techniques excluded
-   `instructor-side` work, "feedback alone" included, and so discarded
-   the feedback studies; feedback was found to be a missing theme only
-   later, by a word search. Narrow such a criterion or drop it.
+   The case (2026-12-21): the introllm book's `study-techniques` session
+   excluded as `instructor-side` "a teaching method or a tool whose effect
+   is not that of one of the seven ways of studying (assessment design,
+   feedback alone, …)", and so discarded feedback studies; feedback was
+   found to be a missing theme only later, by a word search. Narrow such a criterion or drop it.
 4. **A criterion about what a paper reports** (no control group, no
    measured outcome) is never applied from an abstract's silence: the
    study is kept for a full-text check (agent-screening.md, rule 4a), and
@@ -128,9 +129,11 @@ warning naming them.
    still enter the session: `sessions decide --source llm --by <model>
    --verdicts-file F` records the model. Scholar stores no prompt with
    such decisions, so keep the prompt file beside the report and quote it
-   in the method. The case: the study-techniques review screened 4,450
-   records outside scholar with a prompt of its own ("Use an existing
-   theme when it fits"), and the model coined one theme.
+   in the method. The case: the introllm book's `study-techniques`
+   session had its 4,450 tier-1 records with an abstract screened outside
+   scholar, with a brief of its own ("Use an existing theme when it fits,
+   otherwise coin one"), and the screener coined one theme, for a single
+   work (its report and progress file, 2026-12-21).
 
 ## 4. The research context says what is of interest
 
@@ -146,8 +149,9 @@ mitigations, populations, outcomes measured without the tool).
 - **Write the interests as questions** ("Which techniques do students
   use, and which work best for whom?"), not as a list of themes.
 - **Neither the question nor the context limits the scope to the
-  expected themes** (nor do the queries, section 5). The study-techniques question listed seven
-  techniques, and so closed the scope to them. Expected themes are
+  expected themes** (nor do the queries, section 5). The
+  `study-techniques` session's context kept only the seven ways of
+  studying it named, and so closed the scope to them. Expected themes are
   declared as labels (section 5), not written into the context.
 
 The author edits the context with `scholar llm context S --edit` (an
@@ -175,9 +179,9 @@ never an expected theme; queries that name the expected themes come in
 addition to it. This is the rule "Require the subject, never the finding"
 (SKILL.md; appendix guide, "What a query may require": one bare query, no
 list of kinds) applied to themes: a required group of expected themes is
-a list of kinds. The case (2026-12-21): in the study-techniques review,
-15 of the 16 queries named one of the expected techniques or learners'
-judgements, and only one (S7, "study strategies" and similar) was
+a list of kinds. The case (2026-12-21): in the `study-techniques`
+session, 15 of the 16 queries named one of the expected techniques or
+learners' judgements, and only one (S7, "study strategies" and similar) was
 general, so a technique nobody thought of was mostly never fetched.
 
 **The coining rule.** A keep gets a theme for **each aspect of interest it
@@ -187,9 +191,10 @@ paper. From then on the new theme is reused. Themes go on keeps (the agent
 brief's "Themes (keeps only)").
 
 **Few coined themes in a large screen is a warning sign**: the screener
-treated the list as closed (the study-techniques case: one theme coined in
-4,450 records). Count the themes coined against the records screened, and
-when they are few, read a sample of keeps for aspects no theme names.
+treated the list as closed (the `study-techniques` case: one theme coined
+in 4,450 records, and dropped). Count the themes coined against the
+records screened, after a classifier run too (below), and when they are
+few, read a sample of keeps for aspects no theme names.
 
 **The classifier.** The tags already used in the session are the
 vocabulary; a tag the model invents is dropped with a warning unless
@@ -202,15 +207,23 @@ author accepts it. `sessions labels S` lists the proposals; `accept
 LABEL`, `define LABEL "…"` to reword, `reject LABEL` (never proposed
 again).
 
-**Until scholar #872 is fixed, `--allow-new-tags` makes declared themes a
-closed list.** Its prompt says "Prefer tags from the lists above, exactly
-as written; add a new tag only when none of them fits" and "Create new
-tags only when existing ones don't fit" (`llm_review.nw`, read
-2026-12-21): a new tag only when no tag fits the paper, not one per
-aspect. Two ways round it: declare no themes before the classify run
-(declare the expected ones afterwards and revisit the keeps, as for a late
-theme below), or screen with agents briefed with the per-aspect wording
-(agent-screening.md, section 4).
+**Until scholar #872 is fixed, `--allow-new-tags` makes every listed tag
+a closed list.** Its prompt says "Prefer tags from the lists above,
+exactly as written; add a new tag only when none of them fits" whenever
+any tag is listed (`llm_review.nw`:1482-1491), and "Create new tags only
+when existing ones don't fit" (:1614): a new tag only when no listed tag
+fits the paper, not one per aspect. The list always has tags: the
+categories, the declared labels (`offered_labels`), and the tags already
+on visible keeps (`_collect_available_tags`, :4816, passed at :2737), so
+themes coined in one run become the closed list of the next. Declaring
+no themes does not avoid it. So, until #872:
+
+- an exploratory review prefers agent screeners briefed with the
+  per-aspect wording (agent-screening.md, section 4);
+- after every classify run, count the themes it coined against the
+  records it screened and read a sample of its keeps for aspects no
+  theme names (the warning sign above); add what is missing as a late
+  theme (below).
 
 **An agent screener.** The brief lists the themes so far, expected and
 coined, with their meanings, says they are not the whole list, and gives
@@ -221,8 +234,8 @@ glossary lacks.
 
 **Merging themes is the agent's job.** Screeners working in parallel coin
 near-duplicates, and so does the classifier with `--allow-new-tags` (the
-agent merged the variants in the ai-practice and ai-offloading sessions,
-2026-12); merging them is fine.
+agent merged the variants in the introllm book's `ai-practice` and
+`ai-offloading` sessions, 2026-12-21); merging them is fine.
 Merge an agent screener's in the verdicts files before writing. For those
 already in the session, no command renames, merges or splits a label yet
 (scholar #823, open): record each merge in the session as the meanings,
@@ -409,7 +422,7 @@ tags, so anchor it).
 - [ ] Every criterion declared with its kind and meaning before the screen (`no-abstract` too); `sessions labels S --undefined` exits 0; no exclusion criterion swallows a theme; a criterion about what a paper reports never applied from an abstract's silence (`no-fulltext` when the text cannot be had)
 - [ ] Screened through scholar (`llm classify` or agents via `sessions decide`); a screen outside it only with the user's approval, its verdicts in the session and its model and prompt recorded
 - [ ] At least one query per concept requires only the open subject, never an expected theme; queries naming expected themes come beside it
-- [ ] Expected themes, if declared, never the whole list; a theme coined for each aspect no theme names (not only when none fits); few coined themes in a large screen investigated; with declared themes, `llm classify --allow-new-tags` avoided until #872 (declare none first, or agents)
+- [ ] Expected themes, if declared, never the whole list; a theme coined for each aspect no theme names (not only when none fits); few coined themes in a large screen investigated; until #872 an exploratory review screened by agents briefed per aspect, and after every classify run the coined themes counted and a sample of keeps read
 - [ ] Every theme defined `--kind theme` with a meaning (or a model's proposal accepted); near-duplicates merged by the agent, merges recorded as meanings (#823); late themes revisited
 - [ ] `sessions check-rules S` lists nothing; no label without a kind on keeps or discards
 - [ ] Who does the analysis is settled (by default the agent; ask only when unclear); an agent groups and analyses from the export and the papers it read, without `llm themes` or `llm synthesize`

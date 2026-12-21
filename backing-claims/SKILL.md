@@ -208,8 +208,9 @@ experiment over a vendor's demonstration (`references/verification-checklist.md`
 **Every criterion's kind is declared before the screen** (scholar #793): inclusion (a keep
 needs one) or exclusion (a discard needs one; a mnemonic of two or three words, `new-scheme`
 not X1; appendix guide, "Exclusion criteria"). Write the research context, declare the criteria
-(`sessions labels S define TAG "…" --kind …`); a theme is a topic, never a reason, and no exclusion criterion may swallow one. The question decides
-exploratory (themes are the result) or hypothesis-testing (a verdict): `references/themes-and-synthesis.md`.
+(`sessions labels S define TAG "…" --kind …`); a theme is a topic, never a reason, and no
+exclusion criterion may swallow one. The question decides exploratory (themes are the result) or
+hypothesis-testing (a verdict): `references/themes-and-synthesis.md`.
 **No abstract:** tier 1 gets its abstracts *before* the screen: enrich (`scholar
 enrich <s> --pending-only --fields abstract`), then look up by hand what the
 tier still lacks (appendix guide, "Screening in tiers"); the rest is excluded
@@ -358,17 +359,16 @@ repository can follow. `references/appendix-guide.md` is the authority
   rules and only the redone search is documented. A redo recovers every
   relevant result of the search it replaces, by improving the *concept*
   queries, never by searching for the missing paper by name.
-- **The hit list is classified and included.** Every criterion first gets this
-  review's meaning and its kind (`scholar sessions labels`, cookbook). Tier 1 and the sample
-  get one of supports-claim / qualifies-claim / adjacent-subtopic /
-  off-topic-false-hit per paper (`llm classify --no-examples --allow-new-tags`,
-  or agents), the criterion on discards, a reason in words and the themes coined
-  while screening. An agent decides with `sessions decide --source agent` (never `--force`
-  over the author); a machine's keep is kept, the author's check is shown apart (*cited*: `--cited-from`);
-  the author reviews a seeded `scholar llm sample` ("Who screened") and decides
-  single papers with `sessions decide -i`, never in chat. Then `scholar sessions
-  export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table").
-  A discarded row never counts as evidence; the caption counts both sides.
+- **The hit list is classified and included.** Every criterion first gets this review's meaning and
+  its kind (`scholar sessions labels`, cookbook). Tier 1 and the sample get one of supports-claim /
+  qualifies-claim / adjacent-subtopic / off-topic-false-hit per paper (`llm classify --no-examples
+  --allow-new-tags`, or agents; themes: themes-and-synthesis.md, section 5), the criterion on
+  discards, a reason in words and the themes coined while screening. An agent decides with `sessions
+  decide --source agent` (never `--force` over the author); a machine's keep is kept, the author's
+  check is shown apart (*cited*: `--cited-from`); the author reviews a seeded `scholar llm sample`
+  ("Who screened") and decides single papers with `sessions decide -i`, never in chat. Then `scholar
+  sessions export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table"). A
+  discarded row never counts as evidence; the caption counts both sides.
 
 Run each round's searches under one named `scholar` session per paper; commit its
 `sessions export` output (the audit record) with the appendix update. If scholar
@@ -424,21 +424,22 @@ its kind (scholar sessions labels S define TAG "<meaning>" --kind inclusion|excl
 too). Classify tier 1 and the sample, NOT the rest: report its size and cost, the author decides
 (scholar llm classify --no-examples --allow-new-tags; tags supports-claim / qualifies-claim /
 adjacent-subtopic / off-topic-false-hit, the labelled criterion on every discard, a reason in words;
-expected themes may be declared, never as the whole list (until scholar #872, --allow-new-tags treats
-them as closed: declare none before classify); coin a theme for each aspect of interest no theme
-names, define it --kind theme, merge near-duplicates; no exclusion criterion may swallow a theme;
-screen only through scholar; decide what it leaves pending with scholar sessions decide --source
-agent, never --force; read low-confidence and qualifying rows yourself; scholar sessions check-rules
-S lists nothing) and export it (scholar sessions export). Group and analyse the themes yourself:
-scholar sessions export S -f csv, kept rows whose tags hold the theme (until scholar #865); read a
-sample of each theme before writing on it; add every cited work (scholar sessions add). Log each
-stage in <slug>-progress.md (a restart loses nothing); prefix scratch files with <slug>; scholar
-failing with an import error or "command not found" is being reinstalled: wait, rerun, never record
-it. Write a .bib with a provenance block (CLAIM / FOUND-VIA / PICKED / QUOTE / VERIFIED / COUNTER /
-DATE) above every entry to <scratchpad>/<slug>.bib and run scholar prov check --quotes --metadata
-and <skill>/scripts/check_provenance.py on it. Sources you cannot verify are listed as DROPPED,
-never cited. Write the COMPLETE report to <scratchpad>/<slug>-report.md (agent replies are truncated
-at ~4 KB) and reply with a one-paragraph summary plus the paths.
+expected themes may be declared, never as the whole list (until scholar #872, --allow-new-tags
+treats every listed tag as closed: for an exploratory review prefer agents briefed per aspect; after
+a classify run count its coined themes, read a sample of keeps); coin a theme for each aspect of
+interest no theme names, define it --kind theme, merge near-duplicates; no exclusion criterion may
+swallow a theme; screen only through scholar; decide what it leaves pending with scholar sessions
+decide --source agent, never --force; read low-confidence and qualifying rows yourself; scholar
+sessions check-rules S lists nothing) and export it (scholar sessions export). Group and analyse the
+themes yourself: scholar sessions export S -f csv, kept rows whose tags hold the theme (until
+scholar #865); read a sample of each theme before writing on it; add every cited work (scholar
+sessions add). Log each stage in <slug>-progress.md (a restart loses nothing); prefix scratch files
+with <slug>; scholar failing with an import error or "command not found" is being reinstalled: wait,
+rerun, never record it. Write a .bib with a provenance block (CLAIM / FOUND-VIA / PICKED / QUOTE /
+VERIFIED / COUNTER / DATE) above every entry to <scratchpad>/<slug>.bib and run scholar prov check
+--quotes --metadata and <skill>/scripts/check_provenance.py on it. Sources you cannot verify are
+listed as DROPPED, never cited. Write the COMPLETE report to <scratchpad>/<slug>-report.md (agent
+replies are truncated at ~4 KB) and reply with a one-paragraph summary plus the paths.
 ```
 
 When the reports arrive, read the `.bib` files, not the summaries; merge them

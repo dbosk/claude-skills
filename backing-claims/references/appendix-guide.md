@@ -670,7 +670,8 @@ suggests): a new theme the model added (`--allow-new-tags`) is declared
 `--kind exclusion` and added to the method's list, or removed and the
 record decided under a listed one (`themes-and-synthesis.md`: section 2
 for kinds, section 5 for themes). Until scholar #872, `--allow-new-tags`
-treats declared themes as a closed list (section 5).
+treats every listed tag as a closed list: count the themes a run coined
+and read a sample of its keeps (section 5).
 
 ### Vocabulary symmetry
 
@@ -820,8 +821,9 @@ there are; what each group means is still read by a person.
   requires only the open subject (any way of studying) and names no
   expected theme; queries naming the themes come beside it. A
   technique nobody named is otherwise never fetched, and no rescreen
-  brings it back (`themes-and-synthesis.md`, section 5: 15 of 16 queries
-  of one review named an expected theme).
+  brings it back (`themes-and-synthesis.md`, section 5: 15 of the 16 queries
+  of the introllm book's `study-techniques` session named an expected
+  theme).
 - **Count the required groups.** More than three is a query that needs a
   reason in the method. A repair query is held to the same count: a
   repair that swaps one extra group for another has the fault it repairs.

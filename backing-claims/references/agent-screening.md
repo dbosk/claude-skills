@@ -189,7 +189,8 @@ batch's own line, copied: # batch: <batch id>
 Then one line per record, in batch order, five columns:
 ID  VERDICT  TAGS  REASON  CONFIDENCE
 VERDICT is kept or discarded. TAGS are comma-separated, no spaces: the
-category first, then the exclusion (discarded) or the theme (kept);
+category first, then the exclusion (discarded) or the themes (kept),
+each its own tag;
 rule 3 gives no-abstract alone or off-topic-false-hit,no-abstract;
 rule 4 gives CRITERION,bears-on-claim. Check that every id appears once.
 Batch: <batch path> (a screen sheet: # lines, then a tab-separated
@@ -412,8 +413,10 @@ how many look-ups found an abstract.
 **Keeps marked "full text needed:"** (rule 4a) are a second list. Fetch
 each text (`scholar pdf fetch --text`), search it for the words of the
 criterion, then `sessions reset` and decide with a reason that quotes
-the text. Too many to read: appendix guide, "Exclusion criteria", "A
-criterion about what a paper reports needs the paper".
+the text. One whose full text cannot be obtained is discarded as
+`no-fulltext`, never by the criterion. Too many to read: appendix guide,
+"Exclusion criteria", "A criterion about what a paper reports needs the
+paper".
 
 ## 8. Check the screen
 
