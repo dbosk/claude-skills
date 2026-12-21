@@ -663,7 +663,8 @@ invent a tag. Check the tags after a classification run
 suggests): a new theme the model added (`--allow-new-tags`) is declared
 `--kind theme` with a meaning; an invented criterion is either declared
 `--kind exclusion` and added to the method's list, or removed and the
-record decided under a listed one (`themes-and-synthesis.md`, section 4).
+record decided under a listed one (`themes-and-synthesis.md`: section 1
+for kinds, section 4 for themes).
 
 ### Vocabulary symmetry
 

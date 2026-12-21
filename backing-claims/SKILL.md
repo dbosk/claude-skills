@@ -207,9 +207,9 @@ Compare **evidence grades across the whole supports pile** first: a refereed
 experiment over a vendor's demonstration (`references/verification-checklist.md`).
 **Every criterion's kind is declared before the screen** (scholar #793): inclusion (a keep
 needs one) or exclusion (a discard needs one; a mnemonic of two or three words, `new-scheme`
-not X1). Write the research context, declare the criteria (`sessions labels S define TAG "…"
---kind …`); a theme (a topic, never a reason) gets `--kind theme` when coined during the screen.
-Theme-oriented questions: `references/themes-and-synthesis.md`; appendix guide, "Exclusion criteria".
+not X1; appendix guide, "Exclusion criteria"). Write the research context, declare the criteria
+(`sessions labels S define TAG "…" --kind …`); a theme (a topic, never a reason) gets
+`--kind theme` when coined during the screen. Theme-oriented questions: `references/themes-and-synthesis.md`.
 **No abstract:** tier 1 gets its abstracts *before* the screen: enrich (`scholar
 enrich <s> --pending-only --fields abstract`), then look up by hand what the
 tier still lacks (appendix guide, "Screening in tiers"); the rest is excluded

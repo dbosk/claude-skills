@@ -75,8 +75,8 @@ audit table guesses one only on a discard with no category, no note and
 no declared exclusion label: its last undeclared tag (not the mark) is
 taken as the exclusion criterion, and the export warns, naming such
 labels (`audit_guessed_criterion` in `review.nw`). Elsewhere an
-undeclared label goes into the Themes column, and nothing warns about the
-label (a row that breaks the rules is warned of apart; tried on a scratch
+undeclared label goes into the Themes column (which the table has only
+with `--themes` or `--theme`), and nothing warns about the label (a row that breaks the rules is warned of apart; tried on a scratch
 copy, 2026-12-21).
 `llm synthesize` reads undeclared labels on keeps as themes, with a
 warning naming them.
@@ -93,7 +93,7 @@ warning naming them.
 
 ## 3. The research context says what is of interest
 
-The user's rule (2026-12-21): "Basically the model should define themes
+The author's rule (2026-12-21): "Basically the model should define themes
 as they discover them. But that that is interesting must come from the
 research context for the session."
 
@@ -139,10 +139,11 @@ since no command renames, merges or splits a label across a session yet
 it. After the screen, look for earlier keeps that belong to it (`scholar
 sessions grep S "<the theme's words>" --status kept --no-fetch`, or read
 the keeps' reasons in the CSV) and add it by deciding the keep again with
-the theme tag; the stored tags stay and the tag is added:
+the theme tag, naming it by the CSV's `paper_id` (`--doi` takes a bare DOI,
+not `doi:…`); the stored tags stay and the tag is added:
 
 ```bash
-scholar sessions decide S --source agent --by NAME --keep --doi X -t THEME \
+scholar sessions decide S --source agent --by NAME --keep --paper-id ID -t THEME \
     -c <confidence> --keep-trace --reason "<the keep's reason, restated>"
 ```
 
@@ -160,11 +161,10 @@ were revisited.
 
 Some review questions ask what the literature shows about a topic and how
 the parts relate, rather than whether one claim holds: "What does research
-show about X, and how do the findings relate?" The user wants
-some review questions to be theme-oriented, answered by a literature
-review that analyses the themes rather than only by sub-questions answered
-one at a time (their wish as relayed by the team lead, 2026-12-21), with
-the themes defined as they are discovered (the user's words in section 3). A claim-backing
+show about X, and how do the findings relate?" The author's rule
+(2026-12-21): some review questions are theme-oriented, answered by
+analysing the themes rather than only by sub-questions answered one at a
+time; the themes are defined as they are discovered (section 3). A claim-backing
 chapter may hold one theme-oriented sub-question; the rest of the
 appendix guide's skeleton stays.
 
@@ -199,7 +199,7 @@ the chapter lists the themes with their meanings and paper counts.
 **By default the agent that writes the deliverable** (a book chapter, an
 appendix, a report) groups the themes, analyses them and writes the
 synthesis itself, by the route of section 7, and runs neither `llm themes`
-nor `llm synthesize` (the user, 2026-12-21: "in works such as that of the
+nor `llm synthesize` (the author, 2026-12-21: "in works such as that of the
 introagents book session, the agent works to do all the analysis and
 synthesis. So it doesn't have to use `llm themes` nor `llm synthesize`.").
 
