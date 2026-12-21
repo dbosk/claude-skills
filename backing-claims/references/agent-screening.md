@@ -38,15 +38,23 @@ scholar sessions decide S --source agent --by <screener-name> \
 
 ## 2. Before screening
 
-- Define the labels before the first batch: every category for this
-  review's claim, every exclusion criterion and theme
-  (`scholar sessions labels S define TAG "meaning"`, or `--from FILE`);
-  `scholar sessions labels S --undefined` must exit 0. `--strict`
-  refuses a batch with a label the session's glossary lacks (exit 2);
-  the four categories, `no-abstract`, `insufficient-information` and
-  `bears-on-claim` are built in. A tag a screener proposes that the
-  session lacks comes with a meaning in its reply; the writer defines it
-  before deciding the batch.
+- Set the research context, then define the labels before the first
+  batch, each with its kind (`themes-and-synthesis.md`, sections 1-3):
+  every category for this review's claim and every exclusion criterion
+  (`scholar sessions labels S define TAG "meaning" --kind
+  inclusion|exclusion`, or `--from FILE --kind …`); `scholar sessions
+  labels S --undefined` must exit 0. Declare `no-abstract` too (`--kind
+  exclusion`): a former default without a kind, a discard resting on it
+  alone is refused. Themes are not defined up front: screeners coin them
+  (brief, "Themes"). `--strict` refuses a batch with a label the
+  session's glossary lacks (exit 2), and every decision is refused that
+  breaks the rules of the kinds (a keep needs an inclusion label and no
+  exclusion label, a discard an exclusion label). A tag a screener
+  proposes that the session lacks comes with a meaning in its reply; the
+  writer defines it with its kind (a new theme `--kind theme`) before
+  deciding the batch, merging near-duplicates from parallel screeners
+  first. After the batches, `scholar sessions check-rules S` lists
+  nothing.
 - When the author must adjudicate or confirm a paper, hand them
   `scholar sessions decide S --doi X -i` (with `--show-machine` to confirm,
   `--grep "…"` for full-text questions), never a question in chat.
@@ -126,7 +134,11 @@ on the claim and meets an exclusion criterion -> discarded, with
 bears-on-claim in place of a category (rule 4). No category only under
 rules 3 and 4.
 Exclusion tags (every discard gets exactly one): <tags>, no-abstract.
-Themes (keeps only): <theme = meaning, ...>.
+Themes (keeps only): <theme = meaning, ...; "none yet" at the start>.
+What the review is interested in (from the research context): <sentence>.
+A kept record that shows something of that interest gets a theme: an
+existing one when it fits, else a new one you name (two or three words,
+lower case, hyphens) and define in your reply. No theme is fine.
 
 Rules
 1. Judge only from the record's title, year, venue and abstract. Nothing

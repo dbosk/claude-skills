@@ -538,7 +538,17 @@ scholar sessions add <s> --doi <doi> --found-via "<how it was found>"
   items; narrow the query or give --limit` (scholarcli #429; before it,
   Scopus answered HTTP 400 at 5,000 records, 2026-12-01). Rerun, it hits
   the cap again, so split that one by year by hand and retire the
-  unsplit record (`sessions retire-search`). A search whose pages
+  unsplit record (`sessions retire-search`). OpenAlex without a key pages
+  only to 10,000 works (numbered pages; providers.nw, "How far a client
+  may page", read 2026-12-21); with `OPENALEX_API_KEY` scholar follows
+  the cursor past it. Without a key, split such a query by year.
+  **Probe the totals before the full run** to plan the splits: `-l 1`
+  and no `-n`, so that nothing enters the session; the CSV's `# Search:`
+  lines read `openalex: 1 of 10,247 (capped at 1)` (observed 2026-12-21):
+
+  ```bash
+  scholar search "<query>" -l 1 --in title-abstract -p openalex -p scopus -p wos -p s2 -f csv | grep '^# Search:'
+  ``` A search whose pages
   stopped short without an error is now recorded incomplete too, so
   `retry --incomplete` lists it.
 - `explain-miss` asks the provider itself, so stemming and phrases are
@@ -863,14 +873,22 @@ scholar notes export notes.json        # dump all notes (machine-readable)
 and the criteria no-abstract and insufficient-information have built-in
 meanings, written for any review ("The paper supports the claim."): treat
 them as placeholders. Before screening, define each category for this
-review's claim, and every criterion, motivation and theme it uses. An agent
-that creates a tag defines it in the same step. The meanings are shown to
+review's claim, and every criterion it uses, **with its kind** (`--kind
+inclusion|exclusion|theme`, scholar #793): a keep needs an inclusion label
+and no exclusion label, a discard an exclusion label, and a label without a
+declared kind counts for neither, so a discard resting on it is refused.
+Themes are coined while screening, not declared up front. An agent
+that creates a tag defines it, with its kind, in the same step. Kinds, the
+rules, `check-rules`, `no-abstract` and the analysis by theme:
+`themes-and-synthesis.md`. The meanings are shown to
 the author in `decide -i` and offered by shell completion of `--tag`.
 
 ```bash
 scholar sessions labels S                     # labels in use, counts, meanings
 scholar sessions labels S define supports-claim \
     "Reports that students who trace recursion score higher than those who don't."
+scholar sessions labels S define new-scheme "…" --kind exclusion
+scholar sessions check-rules S                # stored decisions that break the rules of the kinds
 scholar sessions labels S --from meanings.tsv # LABEL<TAB>MEANING lines, one save
 scholar sessions labels S --undefined         # exit 1 while a label in use has no meaning
 scholar sessions labels S -f json             # the vocabulary, for an agent's brief

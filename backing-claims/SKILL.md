@@ -18,7 +18,6 @@ auditable.
 The protocol is **format-independent**: a paper, a report, an evidence log, a reply
 in conversation. Find → verify → record is always the same; only the *recording
 surface* differs (step 5); the appendix section is for papers.
-
 Backing a claim is a **small literature review, in both directions** (step 2): a search for what
 *supports* it **and** for what *refutes or qualifies* it. One agreeable source is confirmation, not backing.
 
@@ -205,14 +204,16 @@ year, closest match to the claim's scope. When the choice is non-obvious, note
 the alternatives you rejected and why — that reasoning is the `PICKED` field.
 Compare **evidence grades across the whole supports pile** first: a refereed
 experiment over a vendor's demonstration (`references/verification-checklist.md`).
-**Exclusion criteria are labelled, and the label is the discard reason.**
-Give each a mnemonic label of two or three words (`new-scheme`, not X1) and
-discard with it as tag (`llm classify -t …`, `sessions decide --source agent
---discard -t …`); see `references/appendix-guide.md`, "Exclusion criteria".
+**Every label has a kind, declared before the screen** (scholar #793): inclusion
+(a keep needs one), exclusion (a discard needs one; a mnemonic of two or three
+words, `new-scheme` not X1) or theme (a topic, never a reason). Write the research
+context, declare the criteria (`sessions labels S define TAG "…" --kind …`), coin
+themes while screening; analyse a theme-oriented question by theme
+(`references/themes-and-synthesis.md`; appendix guide, "Exclusion criteria").
 **No abstract:** tier 1 gets its abstracts *before* the screen: enrich (`scholar
 enrich <s> --pending-only --fields abstract`), then look up by hand what the
 tier still lacks (appendix guide, "Screening in tiers"); the rest is excluded
-as `no-abstract`, counted, and never called "adjacent" from its title; a DOI
+as `no-abstract` (declared `--kind exclusion`), counted, and never called "adjacent" from its title; a DOI
 or URL with no abstract or full text behind it does not save a record. **A
 criterion about what a paper reports** (no subgroup split, no control group) is
 not applied from an abstract's silence: full-text check ("Exclusion criteria").
@@ -344,7 +345,7 @@ repository can follow. `references/appendix-guide.md` is the authority
 - **Mini-paper skeleton:** intro (claim cited at first mention, RQ, strength) →
   method (date, providers and their health, session name, a **query × provider
   × hits table**, how known items were retrieved and verified) → results per
-  sub-question with every source cited → discussion and limitations → conclusion
+  sub-question (per theme for a theme-oriented question) with every source cited → discussion and limitations → conclusion
   whose first sentence answers the RQ → **future work** (what this search left
   undone; what the field must study for a surer answer) → the **full classified hit list**.
 - **Self-contained.** Every source cited with a full reference; URLs as bib
@@ -357,32 +358,28 @@ repository can follow. `references/appendix-guide.md` is the authority
   rules and only the redone search is documented. A redo recovers every
   relevant result of the search it replaces, by improving the *concept*
   queries, never by searching for the missing paper by name.
-- **The hit list is classified and included.** Every label first gets this
-  review's meaning (`scholar sessions labels`, cookbook). Tier 1 and the sample
+- **The hit list is classified and included.** Every criterion first gets this
+  review's meaning and its kind (`scholar sessions labels`, cookbook). Tier 1 and the sample
   get one of supports-claim / qualifies-claim / adjacent-subtopic /
   off-topic-false-hit per paper (`scholar llm classify --no-examples`, or
-  agents), the criterion on discards, a reason in words and theme tags to group
-  papers. An agent decides with `sessions decide --source agent` (never `--force`
+  agents), the criterion on discards, a reason in words and the themes coined
+  while screening. An agent decides with `sessions decide --source agent` (never `--force`
   over the author); a machine's keep is kept, the author's check is shown apart (*cited*: `--cited-from`);
   the author reviews a seeded `scholar llm sample` ("Who screened") and decides
   single papers with `sessions decide -i`, never in chat. Then `scholar sessions
   export <session> -f table --bearing-only --lang <en|sv> …` ("The hit-list table").
   A discarded row never counts as evidence; the caption counts both sides.
 
-Run each round's searches under one named `scholar` session per paper; commit
-its `sessions export` output (the audit record; the appendix table is what the
-reader gets) with the appendix update. If scholar cannot read a session file,
-restore `<name>.json.bak` (its previous version); never write a new one over it.
+Run each round's searches under one named `scholar` session per paper; commit its
+`sessions export` output (the audit record) with the appendix update. If scholar
+cannot read a session file, restore `<name>.json.bak`; never write a new one over it.
 
 ## Delegating research to subagents
 
-A literature search delegated to a subagent (Agent tool, Workflow script,
-teammate) is still bound by this protocol, and the subagent does not inherit
-it: it inherits only its prompt. Delegating without saying so produced, in one
-session, three agents that cited from WebSearch snippets with no `scholar`
-session to audit — and had to be redirected mid-run. So the **orchestrator
-loads this skill first** and puts the protocol in the prompt. Start the
-subagent prompt with this preamble (adapt the slug and paths):
+A subagent (Agent tool, Workflow script, teammate) inherits only its prompt,
+not this protocol: three agents once cited WebSearch snippets with no `scholar`
+session to audit. So the **orchestrator loads this skill first** and starts
+the subagent prompt with this preamble (adapt the slug and paths):
 
 ```
 Load the `backing-claims` skill (Skill tool: skill="backing-claims") and
@@ -395,9 +392,8 @@ under one named session:
 Never lower the limit (-l 0 = all results). Screen tier 1 and a seeded sample
 of the rest (appendix guide, "Screening in tiers"); report both and the counts.
 Run every query -- support AND counter -- on the SAME full set of live
-providers (translate the same keywords into WoS TS=(...) / Scopus
-TITLE-ABS-KEY(...) where needed; never different keyword sets per
-provider) and record a query x provider x hits matrix, copying failed
+providers (the same keywords, translated into WoS TS=(...) / Scopus
+TITLE-ABS-KEY(...)) and record a query x provider x hits matrix, copying failed
 cells from `scholar sessions show` as failed, never 0; test every 0
 with one query known to match on that provider. If an earlier
 query in the session was author-driven, partial or malformed, rerun it
@@ -409,27 +405,36 @@ several wordings (synonyms, noun and verb, the bare word), never one exact
 phrase. A query requires only the subject: no AND-group for the finding's
 direction, no list of kinds, at most three groups, one bare query per claim.
 Run failed cells again before screening; give tier 1 its abstracts first
-(enrich, then hand look-ups); never call a record without one adjacent from
-its title. For a claim about something that changes, note when and with which
+(enrich, then hand look-ups); never call a record without one adjacent from its
+title. For a claim about something that changes, note when and with which
 version each source's data were collected, and follow each cited source forward
 (citing works by its authors, others, the authors' site), recorded like any
 complement. Retrieve known items by DOI (curl api.crossref.org/works/<doi>) or
 field search (scholar search 'TI=(...)' -p wos). For every claim run
-COUNTER-searches that reuse every concept term of the support searches plus
-the field's indexed names. Verify each source by opening it (scholar
-pdf quote / WebFetch of the publisher or an OA copy) and capture a
-VERBATIM quote with locator. Corroborating sources get verified entries
-too (abstract-level flagged as such), not a mention. alphaXiv, WebSearch
-and WebFetch MAY complement scholar, but every such query must be
-recorded verbatim (tool, query, outcome) in FOUND-VIA/COUNTER and in a
-"Search protocol" section of your report. Classify tier 1 and the sample, NOT
-the rest: report its size and cost, the author decides (scholar llm context;
-scholar sessions labels; scholar llm classify --no-examples; tags supports-claim / qualifies-claim /
-adjacent-subtopic / off-topic-false-hit, the labelled exclusion criterion on
-every discard, a reason in words, theme tags to group papers; decide papers it leaves pending
-with scholar sessions decide --source agent, never --force; read
-low-confidence and qualifying rows yourself) and export it (scholar sessions
-export) so the audit table can be generated. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
+COUNTER-searches that reuse every concept term of the support searches plus the
+field's indexed names. Verify each source by opening it (scholar pdf quote /
+WebFetch of the publisher or an OA copy) and capture a VERBATIM quote with
+locator. Corroborating sources get verified entries too (abstract-level flagged
+as such), not a mention. alphaXiv, WebSearch and WebFetch MAY complement
+scholar, but every such query must be recorded verbatim (tool, query, outcome)
+in FOUND-VIA/COUNTER and in a
+"Search protocol" section of your report. Before screening, write the research
+context (scholar llm context S "<question; criteria; what the review is
+interested in>") and declare every criterion with its kind (scholar sessions
+labels S define TAG "<meaning>" --kind inclusion|exclusion; no-abstract too).
+Classify tier 1 and the sample, NOT the rest: report its size and cost, the
+author decides (scholar llm classify --no-examples --allow-new-tags; tags
+supports-claim / qualifies-claim / adjacent-subtopic / off-topic-false-hit, the
+labelled criterion on every discard, a reason in words; coin a theme when a
+paper shows what the context asks about and none fits, and define it --kind
+theme; decide what it leaves pending with scholar sessions decide --source
+agent, never --force; read low-confidence and qualifying rows yourself;
+scholar sessions check-rules S lists nothing) and export it (scholar sessions
+export). Theme-oriented question: hand the author scholar llm themes S, report
+scholar llm synthesize S --dry-run's cost range, no paid run unasked. Log each
+stage in <slug>-progress.md (a restart loses nothing); prefix scratch files with
+<slug>; scholar failing with an import error or "command not found" is being
+reinstalled: wait, rerun, never record it. Write a .bib with a provenance block (CLAIM / FOUND-VIA /
 PICKED / QUOTE / VERIFIED / COUNTER / DATE) above every entry to
 <scratchpad>/<slug>.bib and run scholar prov check --quotes --metadata and
 <skill>/scripts/check_provenance.py on it. Sources you cannot verify are listed as DROPPED, never cited. Write
@@ -437,31 +442,25 @@ the COMPLETE report to <scratchpad>/<slug>-report.md (agent replies are
 truncated at ~4 KB) and reply with a one-paragraph summary plus the paths.
 ```
 
-When the reports arrive, read the `.bib` files, not the summaries; merge
-them into the deliverable's bibliography (deduplicate: one work often comes
-back from two agents under different keys) and build the appendix from the
-reports' search-protocol sections. Papers the agents could not obtain go to
+When the reports arrive, read the `.bib` files, not the summaries; merge them
+into the deliverable's bibliography (deduplicate: one work often comes back from
+two agents under different keys); build the appendix from the search protocols. Papers the agents could not obtain go to
 the user as todos (`nytid-todo`), load-bearing first.
 
 ## Anti-patterns
 
 | ✗ Wrong | ✓ Right |
 |---------|---------|
-| Cite a paper by its title or abstract snippet. | Read the source; paste the verbatim `QUOTE` that supports the claim. |
-| Cite a survey for a specific primary finding. | Cite the primary source; use surveys only for "it is well established that…". |
-| `QUOTE` is on-topic but doesn't entail the claim. | `QUOTE` matches the claim's scope **and** strength, or pick a better source. |
+| Cite a paper by its title or abstract snippet; a survey for a primary finding. | Read the source; paste the verbatim `QUOTE` that supports the claim; cite the primary source, surveys only for "it is well established that…". |
+| `QUOTE` is on-topic but doesn't entail the claim; over-claim. | `QUOTE` matches the claim's scope **and** strength, or pick a better source or soften the prose. |
 | No record of how the paper was found. | `FOUND-VIA` records the exact, reproducible query/source. |
-| Over-claim beyond what the source shows. | Match the claim's strength to the evidence, or soften the prose. |
 | Search only for confirmation (one agreeable source, then stop). | Small review both ways: support-search **and** counter-search; sort into supports/refutes/qualifies; record `COUNTER`. |
 | Discover literature by querying expected author names. | Discover topic-driven (by concept); use names only to *retrieve* already-identified works. |
 | Refuting/qualifying work found but not mentioned. | Soften or narrow the claim, or cite both sides — never state a claim over known counter-evidence. |
 | Drop a source as "redundant" because it agrees with one already cited. | Keep it as corroboration — convergent support strengthens the claim; cite the strongest for economy and list the rest as "supports the claim". |
 | Screen the full hit-list from titles alone. | Enrich abstracts, classify against a stated research context (`scholar llm classify`) with confidence, then override the model's weak/wrong calls by reading. |
-| Bury several claims under one method-organized "search protocol" appendix. | One appendix chapter per claim, each stating the claim as its research question and standalone; depth scales (full sweep vs known-item verification). |
 | Verify that a convention exists and says what you quote, and call the advice backed. | The primary source backs the attribution; the advice's *benefit* ("because it helps the reader") is a separate empirical claim — audit it two-sidedly (`references/claim-audit.md`). |
 | Back "X is an *established* method" with a quote from X's originator. | The originator shows X was *proposed*, not *adopted*; investigate establishment (formalization, textbooks, adoption, descendants) AND counter-search for criticism — a two-sided review. |
-| "Document" a counter-search by naming its session in passing. | A Method paragraph with the verbatim queries, providers, date, and export path — reproducible from the appendix text alone. |
-| Chapter's answer buried mid-chapter; it ends on raw hit-list tables. | A Conclusion answers the research question explicitly; the tables follow it as audit data. |
 | One exact phrase per concept; trust a search because its query table looks complete. | Several wordings per concept; named studies that must come back; a search by meaning held against the sessions (`scholar sessions check`); a missed study traced, repaired by concept and reported. |
 | Every query ANDs a group of words for the expected result; a study's result is stated in the present tense without asking whether it was repeated. | Queries require the subject only, one bare query per claim, the direction sorted in the screen; the evidence dated and each cited source followed forward (appendix guide). |
 | Search one or two providers; trust a "not found"; record a failed search as 0. | Query several (`s2 openalex dblp wos scopus`); run `scholar providers check` first; copy `failed (reason)` cells as failed — a failed cell is "not searched". |
@@ -476,11 +475,12 @@ the user as todos (`nytid-todo`), load-bearing first.
 | `references/provenance-format.md` | Full provenance schema, field semantics, worked examples, `FOUND-VIA` for a `scholar rq` session, what `scholar prov check` and `check_provenance.py` check (`--quotes`) | `FOUND-VIA`, `QUOTE`, `VERIFIED`, `COUNTER`, `--quotes`, `multi-line` |
 | `references/claim-audit.md` | Finding the claims that carry no citation: advice, conventions, "because" clauses, "no claims" statements; the PEP 8 case | `imperative`, `benefit`, `because`, `no claims` |
 | `references/verification-checklist.md` | Applicability tests for deciding whether a source really supports a claim | `scope`, `primary vs secondary`, `over-claim`, `retraction`, `venue`, `tldr`, `evidence grades` |
-| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text (stemmed) vs `--in title-abstract`, refining a full-text answer locally (sample, guarded fetch, narrow by groups), works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, label meanings (`sessions labels`) and the author's `decide -i`, `llm ask`, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `sessions labels`, `decide S --doi X -i`, `llm ask`, `reconcile`, `title-abstract`, `stems every word`, `Refine a full-text`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch` |
+| `references/scholar-cookbook.md` | Non-interactive `scholar` recipes (incl. `bibtex+prov`, `prov`, `verify`, `pdf quote`), provider health and failed searches, OpenAlex full text (stemmed) vs `--in title-abstract`, refining a full-text answer locally (sample, guarded fetch, narrow by groups), works that cite a source (`sessions chain`), what a search missed (`lint`, `sessions known`, `retry`, `explain-miss`, `add`), search by meaning (`sessions check`, tools and limits), decision sources and the LLM sample, label meanings and kinds (`sessions labels`), paging caps and probing totals (`-l 1`), the author's `decide -i`, `llm ask`, copies, enriching for screening, sessions and `.bak`, proxy, cache, citation keys + how to phrase `FOUND-VIA` for non-`scholar` sources | `providers check`, `Not reproducible`, `failed (`, `capped at`, `via bulk`, `--source agent`, `llm sample`, `sessions labels`, `decide S --doi X -i`, `llm ask`, `reconcile`, `title-abstract`, `stems every word`, `Refine a full-text`, `cites:`, `sessions check`, `pending-only`, `.json.bak`, `--proxy`, `cache clear`, `citation keys`, `bibtex+prov`, `WebFetch`, `Probe the totals`, `--kind` |
 | `references/closed-access.md` | Fetching subscribed full texts through the KTH SOCKS tunnel: the allowed commands, `SCHOLAR_PROXY`, which publishers answer, curl vs `scholar pdf fetch`, bot checks, leftovers as todos | `tunnel`, `SCHOLAR_PROXY`, `socks5h`, `Cloudflare`, `user agent` |
 | `references/scholar-enhancements.md` | Record of what shipped in scholar for this skill (provenance, audit table, honest failures, session integrity, proxy), the commands of December 2026 for what a search missed (#373 to #380), and the open gaps with the work-around for each | `shipped`, `PR`, `gh issue`, `future ideas` |
 | `references/appendix-guide.md` (+ `screening-tiers-evidence.md`, `screening-tiers.bib`: the literature behind the tiers) | The backing appendix as a short reproducible paper: skeleton, self-containment rules, query-table template, hit-list table generation, checklist; query wording, what a query may require, known studies, the check by meaning, what to do about a missed study (the group-by-group test), dating the evidence of a claim that changes, following a cited source forward; tier-1 abstracts, criteria about what a paper reports; dates, deduplication, who screened (sample) | `Self-contained`, `Who screened`, `PRISMA-S`, `Same queries`, `Vocabulary symmetry`, `several wordings`, `may require`, `must return`, `search by meaning`, `missed`, `group by group`, `something that changes`, `forward`, `has its abstracts`, `needs the paper`, `Query table`, `-f table` |
-| `references/agent-screening.md` | AI agents screening a session through `sessions decide --source agent --verdicts-file`: labels defined first, enrich first, batches of ≤100, the brief (no defaults, no shared reasons; the screener writes scholar's verdicts file), one writer, rule 3 for records without an abstract, rule 4a and the full-text list, look-ups, blind second screen (`llm ask --by`/`--without-decision`, `--read-only`), adjudication, spot check, borderline band, who-read-what in the Method; scholar's checks every batch must pass before it is written (`--sheet --dry-run --strict`: sheet rows and order, labels, shared and templated reasons, runs, flat confidence, quotes) and the two it leaves to the writer | `--source agent`, `--verdicts-file`, `--strict`, `defaulted`, `shared reason`, `templated`, `blind`, `borderline` |
+| `references/themes-and-synthesis.md` | Label kinds (inclusion, exclusion, theme) and their rules, `sessions labels … --kind`, `check-rules`, `no-abstract` as a former default; the research context says what is of interest; themes coined while screening (classifier, agents, late themes); a theme-oriented question and its report; `llm themes`, `llm synthesize` (`--dry-run` cost range, sections by theme then by inclusion label); one theme's papers (#865 work-around) | `kind`, `check-rules`, `former`, `interested in`, `coin`, `theme-oriented`, `llm themes`, `--dry-run`, `#865` |
+| `references/agent-screening.md` | AI agents screening a session through `sessions decide --source agent --verdicts-file`: context and labels with their kinds first, themes coined by screeners, enrich first, batches of ≤100, the brief (no defaults, no shared reasons; the screener writes scholar's verdicts file), one writer, rule 3 for records without an abstract, rule 4a and the full-text list, look-ups, blind second screen (`llm ask --by`/`--without-decision`, `--read-only`), adjudication, spot check, borderline band, who-read-what in the Method; scholar's checks every batch must pass before it is written (`--sheet --dry-run --strict`: sheet rows and order, labels, shared and templated reasons, runs, flat confidence, quotes) and the two it leaves to the writer | `--source agent`, `--verdicts-file`, `--strict`, `defaulted`, `shared reason`, `templated`, `blind`, `borderline` |
 | `scripts/check_provenance.py` | The skill's own rules on a `.bib`, after `scholar prov check`: VERIFIED level, causal or quantitative claims read only in the abstract, COUNTER wording and `see <key>`, DATE, QUOTE location; `--quotes` in texts scholar does not hold (`--text`, `--fulltext-dir`, the `file` field) | `--quotes`, `--text`, `--fulltext-dir` |
 
 ## Workflow checklist
@@ -490,7 +490,8 @@ the user as todos (`nytid-todo`), load-bearing first.
 - [ ] Found via recorded, reproducible, **topic-driven** queries (names only for retrieval)
 - [ ] Several providers queried and their **health checked** (`scholar providers check`); known items retrieved by DOI/field search, not buried keyword ranking
 - [ ] **Counter-search run** and its outcome recorded (`COUNTER`): refuting/qualifying work handled, or "none found"
-- [ ] Results screened into supports / refutes / qualifies; discards tagged with their labelled exclusion criterion; claim adjusted if needed
+- [ ] Criteria declared with their kinds before the screen; results screened into supports / refutes / qualifies; discards tagged with their labelled exclusion criterion; themes coined while screening and defined; `sessions check-rules` clean; claim adjusted if needed
+- [ ] A theme-oriented question reported per theme and across themes; `llm synthesize --dry-run` cost given before a paid run; its prose verified like any other
 - [ ] Agent decisions recorded `--source agent`, none cited unconfirmed; a seeded `llm sample` reviewed by the author, its rate in the method
 - [ ] Picked with a written rationale among alternatives; source actually read (abstract or full text), not just the title
 - [ ] Verbatim supporting quote captured, entails the claim; provenance block written above the entry; `scholar prov check --quotes --metadata` and `check_provenance.py` pass, nothing "not checked" left unverified

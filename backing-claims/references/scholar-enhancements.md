@@ -343,7 +343,7 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 
 | Issue | Gap | Work-around until then |
 |---|---|---|
-| #332 | an OpenAlex search can stop near 10,000 records without an "incomplete" mark (seen again 2026-12-01: 9,914 of 39,288) | compare each OpenAlex count with the total the provider reports; complete by year splits, and mind that each split adds its own first places to the tier of `--top K` |
+| #332 (closed) | an OpenAlex search stopped near 10,000 records without an "incomplete" mark (seen 2026-12-01: 9,914 of 39,288); now the keyless cut is announced and recorded incomplete, with the hint that `OPENALEX_API_KEY` pages past it (providers.nw, read 2026-12-21) | with a key, nothing; without one, complete by year splits, and mind that each split adds its own first places to the tier of `--top K` |
 | #412 | a query with a wildcard is refused by OpenAlex (400) and recorded as failed | a second query without wildcards for OpenAlex; `scholar lint -p openalex` says which characters are at stake |
 | #414 | a year filter is appended to a Web of Science query without parentheses, so a query written with field tags and OR at its top level (`TI=a OR TI=b`) may get the years on its last alternative only (read in the code, not tried live) | put such a query in parentheses yourself: `(TI=a OR TI=b)` |
 | #415 | `scholar lint` gives the preprint-server providers (ssrn, biorxiv ...) none of OpenAlex's findings, though they send its search | lint the query with `-p openalex` as well |
@@ -353,3 +353,12 @@ bearing studies), filed the same day as #373 to #380: delivered, see
 
 Not filed: storing in the session that `sessions check -s` was run and
 with which questions (today only the report says so).
+
+Gaps seen on 2026-12-21 (label kinds, themes and the analysis by theme;
+`themes-and-synthesis.md`):
+
+| Issue | Gap | Work-around until then |
+|---|---|---|
+| #865 | no headless command extracts one theme's papers (`sessions export --limit PATTERN` with the TUI's limit patterns) | `sessions export S -f csv`, keep the kept rows whose `tags` hold the theme (`themes-and-synthesis.md`, section 8); the TUI's `~s kept ~Y ^THEME$`; `llm synthesize -t THEME` for prose |
+| #823 | no command renames, merges or splits a label across a session as themes are revised | merge near-duplicate themes in the verdicts files before they are written |
+| #866 | `sessions decide --help` still states the pre-#793 category-fit rule ("a discard does not hold supports-claim") | trust `sessions check-rules --help` and `sessions labels`: a discard needs a declared exclusion label and may carry inclusion labels beside it |

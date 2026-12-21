@@ -58,7 +58,9 @@ older decks keep `litteratursokning/`).
      doi:10.1186/s13643-020-01542-z) where the method follows it.
    - **who screened** (see "Who screened" below).
 3. **Results**, one paragraph per sub-question — origin, establishment,
-   criticism — every source cited with a full reference (footnote
+   criticism — or, for a theme-oriented question, one section per theme
+   and one on how the themes relate (`themes-and-synthesis.md`, section
+   5) — every source cited with a full reference (footnote
    citation in verbose styles) and a verbatim quote with locator for the
    load-bearing ones. **Corroborating sources are cited here with a
    one-clause finding each**, not summarised as "six further studies
@@ -556,7 +558,13 @@ Spend the effort there.
 ### Exclusion criteria
 
 The criteria for leaving a record out are a **labelled list** in the
-method, and the labels are the reasons recorded in the session.
+method, and the labels are the reasons recorded in the session. Each is
+declared in the session as an exclusion label, with this review's
+meaning, **before the screen** (`scholar sessions labels S define
+new-scheme "…" --kind exclusion`): scholar refuses a discard that carries
+no declared exclusion label, and a keep that carries one (rules of the
+kinds, `themes-and-synthesis.md`, section 1). Inclusion criteria are
+declared the same way (`--kind inclusion`); themes are not criteria.
 
 **The labels are mnemonic** (author, 2026-11-13: "they should be mnemonic,
 even two-three short, representative words should work as a label"): two or
@@ -587,7 +595,10 @@ scholar sessions decide <session> --source agent --discard --doi <doi> -t new-sc
 ```
 
 **One criterion is always on the list: No abstract.** A title and an
-author list cannot be screened against the claim. Before classifying, run
+author list cannot be screened against the claim. Declare `no-abstract`
+an exclusion label (a former default of scholar, it has no kind), or use
+the built-in `no-abstract-nor-fulltext` where the full text was sought
+too. Before classifying, run
 `scholar enrich <session> --pending-only --fields abstract
 --enrich-providers openalex,s2,arxiv,ieee,wos,scopus` (OpenAlex first:
 batched lookups; through the tunnel, for Scopus; recipe in
@@ -680,7 +691,14 @@ lockout OR "backup codes"` returned it, with three further sources.
 put the concept as a plain question to a search that returns passages
 (the cookbook's "Search by meaning" table lists the tools and their
 limits) and read the first passages for the words authors use for it.
-Those words, read by a person, go into the query. Observed in the MFA
+Those words, read by a person, go into the query. One way that worked
+(observed 2026-12-21, two reviews of a course's literature searches):
+before any query, put one plain-language question per concept and per
+direction, counter-directions included ("offloading to AI is beneficial
+because it frees capacity"), to `scholar search "<question>" -p
+openalex-semantic -f json > words/N.json` (no session), keep the
+questions in a file, read the 50 answers' titles and abstracts for the
+words, and name that directory in the query script's header. Observed in the MFA
 review (2026-11-18): the passages held the bare word "recovery" in 84 of
 677 papers and "reset" in 48, while the query had only the phrase
 "account recovery"; the phrase "prompt bombing" occurred in none of them.
@@ -1092,8 +1110,10 @@ run — decide those with `scholar sessions decide`. Read the low-confidence
 rows and every `qualifies-claim` row yourself and override with `scholar
 sessions decide` where the model is wrong, giving the reason in words
 (`--reason "..."`): the table's Reason column shows it after the verdict.
-Theme tags (`decide … -t dry-origin`) only group papers for thematic
-analysis; they fill the table's Themes column. **An agent passes `--source
+Themes (`decide … -t dry-origin`, declared `--kind theme`) group papers
+for the analysis by theme and fill the table's Themes column with
+`--themes`; they are coined while screening, from what the research
+context says is of interest (`themes-and-synthesis.md`). **An agent passes `--source
 agent`** on every `decide` (required off a terminal). Its decisions, like
 the classifier's, stay unreviewed and are never *kept* in the table's sense
 until the author confirms them (TUI, or `decide --source human`), and it
@@ -1103,16 +1123,23 @@ scholar:
 
 ```bash
 scholar sessions export dry-principle -f table --bearing-only --lang en \
-  --label search-dry --track "The DRY principle" \
+  --label search-dry --track "The DRY principle" --themes \
   --theme dry-origin="origin of the principle" \
   --theme clones-faults="clone faults" \
   -o literature-search/dry-principle-full        # writes …-full.tex
 ```
 
-The table has five columns: Title, Year, Database, Reason, Themes
-(sv Skäl, Teman). The **Reason** is a verdict followed by the free-text
-reason given with the decision: the author's, else the agent's or model's
-(marked "Agent:"/"Model:") when its call is the verdict. *Cited* means only
+The table has the columns Title, Year, Database and Decision; then Reason
+only when a listed row has a reason in words, and Themes only with
+`--themes` or a `--theme` (sv Titel, År, Databas, Beslut, Skäl, Teman;
+scholar #793). The **Decision** is the verdict with the criteria of its
+own kind (a keep's inclusion labels, a discard's exclusion labels), the
+labels of the other kind in parentheses ("discarded: no full text
+(supports the claim)"), then the maker and confidence. The **Reason** is
+the free-text reason given with the decision: the author's, else the
+agent's or model's when its call is the verdict. A label without a
+declared kind is guessed to be an exclusion criterion, with a warning
+that names it: declare it. *Cited* means only
 that the main prose cites the work, and scholar knows that only from
 `--cited-from refs.bib` (a `.bib` of exactly the works the prose cites;
 scholar does not read the prose). Every row reads *kept* or *discarded*
@@ -1131,8 +1158,9 @@ whose category is adjacent or off-topic is kept but does
 not bear on the claim: `--bearing-only` leaves it out, and `sessions
 decide` warns when a keep is left so. A discarded row never counts as
 supporting or qualifying, whatever its category. The **Themes** column
-holds the work's other tags (a discard's criterion included), from the
-copy that gives the row and the copies the author decided alike;
+holds the row's themes (labels declared inclusion or exclusion, and the
+criterion, are left out), from the copy that gives the row and the copies
+the author decided alike;
 `--theme TAG=NAME` only names and orders them and never changes the rows,
 their order or the counts. A reason over 500 characters is printed whole
 and warned of on stderr (a table row cannot break across pages);
@@ -1257,6 +1285,11 @@ in part gets its lower bound and the same kind of explanation.
       sessions, one question per concept; what it returned that the records
       lack is screened or named in the limitations; a repair after a missed
       study is reported as a deviation, fitted queries marked
+- [ ] Criteria declared with their kinds before the screen (`no-abstract`
+      too); themes coined while screening; `sessions check-rules` lists nothing
+- [ ] A theme-oriented question: results per theme (meaning, papers, findings
+      with design, population and measure) and across themes; the method says
+      how the themes arose and were grouped
 - [ ] Exclusion criteria labelled in the method and used as discard tags; flow counts given per criterion; tier 1 screened; the unscreened rest counted per query and database and a seeded sample of it screened, its rate and interval in the method; negative results worded "none among the N screened of M returned"
 - [ ] Method states the search dates, which S2 search answered, the
       deduplication (PRISMA-S item 16; `sessions reconcile`) and who
