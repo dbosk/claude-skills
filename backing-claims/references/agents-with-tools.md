@@ -90,7 +90,14 @@ claude -p "Read brief.md and follow it exactly." --model MODEL --effort medium \
   position the tool gave.
 - "Not reported" is an answer, and must name what was searched for.
 - Search before reading: `outline`, then `search_text` with patterns for the
-  numbers (`[gd] ?= ?[-−]?0?[.][0-9]+`), then `read_passage` around them.
+  numbers, then `read_passage` around them. **Do not require the equals
+  sign**: `\b[gd]\+?\W{0,4}[01]?[.][0-9]+`, not `[gd] ?= ?…`. A PDF's text can
+  lose `=`, `<`, `≥` and the minus sign: in 3 of 40 full texts the pattern
+  with `=` found none of 14, 59 and 182 effect sizes (2026-12-23). So an
+  interval that excludes zero beside p > .05 may have lost a minus: check the
+  PDF.
+- `absent` means that not every group matched. Read the count of each group
+  before writing "not reported", and search again with the groups apart.
 - Keep patterns simple: never a repeat inside a repeat, such as `(a+)+`.
   scholar stops a slow pattern after 5 seconds a text and answers `unknown`,
   "not searched: the pattern took too long". That is not "absent": send a
