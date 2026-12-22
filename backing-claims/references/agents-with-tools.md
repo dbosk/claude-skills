@@ -111,6 +111,12 @@ claude -p "Read brief.md and follow it exactly." --model MODEL --effort medium \
 - Compare every quote by script with the cached text (letters and digits
   only, so that line breaks and ligatures do not matter). A quote that is
   not found sends the paper back to a fresh agent.
+- **Check the minus signs against a second extraction.** A PDF's text can lose
+  them, so that harm reads as benefit, and a quote check against that text
+  cannot see it. Read the PDF with `pdftotext` too, and look for every number
+  that has a minus (`-−–⫺`) there but not in scholar's text; look at the
+  page for those that a fact rests on. On 40 PDFs: 3 with lost minus signs,
+  no fact turned round (2026-12-23).
 - A found quote shows that the words are there, not that they carry the
   fact: read a random sample of facts beside their quotes, and every fact
   the text will cite.
