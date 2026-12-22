@@ -94,8 +94,11 @@ older decks keep `litteratursokning/`).
    records as counts in the caption (`scholar sessions export … -f table
    --bearing-only`);
    the per-query totals are in the query table and the full record is in
-   the session export named in the author block. The chapter's argument
-   ends at the conclusion; the table is audit data after it.
+   the session export named in the author block. When even the bearing rows
+   would fill tens of pages, print only the works read and give the URL of
+   the full list ("A very large session: the list as a file"). The
+   chapter's argument ends at the conclusion; the table is audit data
+   after it.
 
 A short chapter (known-item verification plus a light counter-search)
 keeps the same skeleton as `\paragraph`s; a long one uses `\section`s.
@@ -185,7 +188,9 @@ is part of the claim, not an afterthought.
   as `\texttt{…}`. A publisher excerpt or an author's copy that was
   actually read gets a bib entry (edition, URL, urldate) and is cited.
 - **No export paths, no bib file names, no CSV column names, no session
-  names in the text.** Everything the *author* needs to verify and
+  names in the text.** The one exception is the public URL of the full
+  list of records of a very large session, in a footnote ("A very large
+  session: the list as a file"). Everything the *author* needs to verify and
   reproduce the chapter goes in one `%` block per chapter, placed above
   the query table (and repeated in short above the `\input` of the
   hit-list table) and in the bib provenance blocks. The block is
@@ -1209,6 +1214,35 @@ the dates the databases answered, "Searched 2026-11-13 to 2026-11-18."
 (cache hits count from their fetch date), or says for how many searches
 the date is unknown.
 
+### A very large session: the list as a file
+
+Pages that only list records nobody will read in print, the discarded ones
+above all, cost paper and hide the rest (the author, 2026-12-22). When the
+table of bearing rows would fill more than about ten pages, do not print
+it. Then:
+
+1. **Print a short table of the works that carry the chapter:** those read
+   in full and those cited from their abstracts, with the way they were
+   read.
+2. **Put every screened record in one file in the public repository**, kept
+   and discarded: id, title, year, decision, criterion or themes, the reason
+   in words, who decided. Build it from `scholar sessions export S -f csv`;
+   sort the kept ones first. Leave out abstracts (size, copyright). Records
+   never screened are counted in the text, not listed.
+3. **Give its URL in the text**, in a footnote at the sentence that gives the
+   counts. Say in the text what the file holds and that a listed work has
+   not necessarily been read. Link to the branch that readers will see
+   (`main`), check that the file is tracked by git (a `*.csv` or `*-runs/`
+   ignore rule may hide it), and open the URL once it is merged. A paper
+   that must be stable cites a tag, a release or a DOI (Zenodo) instead.
+4. **Keep in print what a reader needs to judge the screen:** the counts per
+   decision and criterion, the counts per theme, how much was never
+   screened, and the sample that checks the screen.
+
+Regenerate the file whenever the session changes, in the same commit as the
+counts in the text. Worked example: dbosk/introagents,
+`studying/literature-search/` (26,559 screened records; 50 works printed).
+
 ## Who screened
 
 Scholar records who made each decision (cookbook, "Notes and sessions"),
@@ -1336,8 +1370,10 @@ in part gets its lower bound and the same kind of explanation.
 - [ ] Future work: what this search left undone (named sources, dead
       providers) and what the field must study for a surer answer
 - [ ] Session classified; hit-list table `\input` at the end, with
-      two-sided counts in the caption
-- [ ] No export paths, bib file names or CSV columns in the compiled text —
+      two-sided counts in the caption; for a very large session the works
+      read are printed instead, and the URL of the file with every screened
+      record stands in a footnote, tracked, opened, and as new as the counts
+- [ ] No other export paths, bib file names or CSV columns in the compiled text —
       all in `%` comments
 - [ ] Bib: titles containing quotes use `\mkbibquote{…}`; inferred page
       numbers and abstract-only verification are marked in `VERIFIED`
