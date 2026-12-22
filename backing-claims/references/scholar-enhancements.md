@@ -360,7 +360,6 @@ Gaps seen on 2026-12-21 (label kinds, themes and the analysis by theme;
 | Issue | Gap | Work-around until then |
 |---|---|---|
 | #893 | no MCP server: agents cannot get the tools of `llm classify`/`llm ask` | `scripts/scholar_mcp.py` (`agents-with-tools.md`); prefer `scholar mcp` once it exists |
-| #892 | the models' `search_text` lacks what `sessions grep` has (`-E`, `--near`), though the engine is shared | `grep_text` of the same script |
 | #865 | no headless command extracts one theme's papers (`sessions export --limit PATTERN` with the TUI's limit patterns) | `sessions export S -f csv`, keep the kept rows whose `tags` hold the theme (`themes-and-synthesis.md`, section 8); the user's own tools: the TUI's `~s kept ~Y ^THEME$` and `llm synthesize -t THEME` for prose |
 | #872 | `llm classify --allow-new-tags` tells the model to add a new tag "only when none of them fits" whenever any tag is listed (categories, declared labels, tags on keeps), so the listed themes act as a closed list | an exploratory review prefers agent screeners briefed per aspect; after every classify run, count the coined themes and read a sample of keeps (`themes-and-synthesis.md`, section 5) |
 | #823 | no command renames, merges or splits a label across a session as themes are revised | merge near-duplicate themes in the verdicts files before they are written; for those already in the session, record the merge as the variant's meaning (`themes-and-synthesis.md`, section 5) |
