@@ -19,10 +19,20 @@ all from one server, so that they can work on a session in parallel.
 - **Use it** when the work needs the full texts: extracting facts for a
   synthesis, settling "full text needed" records, a criterion about what a
   paper reports, a second reader of the papers that carry a claim.
-- **Do not use it** for screening titles and abstracts: sheets need no
-  tools and are cheaper (`agent-screening.md`). The same 32 papers in
-  groups of 8 cost 0.020 dollars a paper through the server and 0.009 as
-  sheets (Sonnet 5.6, 2026-12-23); sheets of up to 100 cost 0.006.
+- **Use it for screening too, with `--decide`** (the author's choice,
+  2026-12-23): the agent can list the labels, see how earlier papers with a
+  label were decided and look in the full text, and a verdict that breaks a
+  rule is refused at once, while it still has the paper in front of it.
+  Sheets (`agent-screening.md`) remain for a scholar without `scholar mcp`,
+  and for thousands of records when the author prefers the lower cost: the
+  same 32 papers in groups of 8 cost 0.020 dollars a paper through the server
+  and 0.009 as sheets (Sonnet 5.6); sheets of up to 100 cost 0.006. State
+  the estimate before a large run.
+- Both ways check each verdict with the same function (labels defined, rules
+  of the kinds, quotes, reason, confidence). A pattern over many papers, such
+  as one shared reason, makes `--strict` refuse a sheet; the server tells the
+  agent and the user, and refuses only the next repeat. So run `scholar
+  sessions check-batches S` afterwards.
 - One process loads the session and all agents share it. That is what
   makes several agents possible on a large session (an 890 MB session
   takes about 3.5 GB per process, scholar ec0570e).
@@ -70,7 +80,12 @@ tools** (`--tools ""`): with them they could open the session or an old log.
 
 **Recording: `--decide`.** Adds `record_decision` (paper, verdict, labels,
 reason, confidence), checked as `sessions decide --strict` checks a file. For
-decisions that need the full text; else sheets. Verdicts are on disk at once
+a first screen leave `--blind` out, since it hides the examples; the blind
+second screen of a sample is then what shows errors that examples spread. **A
+new theme cannot be recorded**: a label the session does not define is
+refused, and the server knows only those defined when it started. Have the
+agents end with a line `THEME = meaning: paper ids` for each aspect that no
+theme names, define the themes, and restart before the next group. Verdicts are on disk at once
 and in the session after 100, after 10 minutes and at the stop. After a crash
 the next start with `--decide` puts them in; it backs up and saves first, so
 wait for "Serving". Afterwards compare the log with a `sessions export`.
