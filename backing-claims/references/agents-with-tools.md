@@ -83,9 +83,11 @@ reason, confidence), checked as `sessions decide --strict` checks a file. For
 a first screen leave `--blind` out, since it hides the examples; the blind
 second screen of a sample is then what shows errors that examples spread. **A
 new theme cannot be recorded**: a label the session does not define is
-refused, and the server knows only those defined when it started. Have the
-agents end with a line `THEME = meaning: paper ids` for each aspect that no
-theme names, define the themes, and restart before the next group. Verdicts are on disk at once
+refused, and the server knows only those defined when it started. Until an
+agent can propose one, let it give the paper the nearest label and write the
+missing theme into the reason in a fixed form (`new theme: diary writing`);
+find these in the export, define the themes, add them to the papers, and
+restart before the next group. Verdicts are on disk at once
 and in the session after 100, after 10 minutes and at the stop. After a crash
 the next start with `--decide` puts them in; it backs up and saves first, so
 wait for "Serving". Afterwards compare the log with a `sessions export`.
