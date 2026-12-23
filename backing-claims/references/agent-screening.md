@@ -30,9 +30,8 @@ scholar sessions decide S --source agent --by <screener-name> \
     # lines: ID<TAB>kept|discarded<TAB>TAGS<TAB>REASON<TAB>CONFIDENCE (section 4)
 ```
 
-- Never edit a session's JSON and never call scholar's Python API,
-  except through `scripts/scholar_mcp.py`, which only reads: it gives
-  several agents the tools to read full texts (`agents-with-tools.md`).
+- Never edit a session's JSON and never call scholar's Python API. Several agents get the tools to read
+  full texts from `scholar mcp` (`agents-with-tools.md`).
 - One writer per session: screeners only read a batch and write a sheet;
   one agent (the writer) runs every `sessions decide`.
 - Name every screener with `--by`, so each decision says which agent

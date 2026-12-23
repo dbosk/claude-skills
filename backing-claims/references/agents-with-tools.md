@@ -20,7 +20,9 @@ all from one server, so that they can work on a session in parallel.
   synthesis, settling "full text needed" records, a criterion about what a
   paper reports, a second reader of the papers that carry a claim.
 - **Do not use it** for screening titles and abstracts: sheets need no
-  tools and are cheaper (`agent-screening.md`).
+  tools and are cheaper (`agent-screening.md`). The same 32 papers in
+  groups of 8 cost 0.020 dollars a paper through the server and 0.009 as
+  sheets (Sonnet 5.6, 2026-12-23); sheets of up to 100 cost 0.006.
 - One process loads the session and all agents share it. That is what
   makes several agents possible on a large session (an 890 MB session
   takes about 3.5 GB per process, scholar ec0570e).
@@ -35,35 +37,51 @@ all from one server, so that they can work on a session in parallel.
 
 ## 3. Start the server
 
-Use `scholar mcp` if the installed scholar has it (`scholar mcp --help`;
-scholar #893). Until then:
+`scholar mcp` (scholar 078bfbe or later, #893):
 
 ```bash
-~/.claude/skills/backing-claims/scripts/scholar_mcp.py SESSION \
-    --papers ids.txt --port 8765 2> server.log &      # note its pid
+umask 077; export SCHOLAR_MCP_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
+scholar mcp SESSION --ids ids.txt --port 8765 --log reading.jsonl \
+    > server.log 2>&1 &      # note its pid; the agents need the same variable
 ```
 
-It is ready when `server.log` says "N papers, 11 tools at http://…". It
-listens on this machine only, writes nothing to the session, and logs every
-call. It shows the session as it was at the start: restart it after a save.
-Stop it by its pid when the agents are done.
+It is ready when `server.log` says "Serving N paper(s)". It listens on this
+machine only, needs the token, and without `--decide` writes nothing to the
+session. `--limit PATTERN` chooses papers instead of `--ids`. The log holds
+every call with its answer, so texts of papers too: keep it out of git. It
+shows the session as it was at the start: restart it after a save. Stop it by
+its pid (`kill PID`; verdicts not yet saved are saved then) when the agents are done.
 
 | Tool | Gives |
 |---|---|
+| `read_context`, `list_papers` | the review's question and rules; the papers served |
 | `list_labels(kind)` | the labels: kind, use, meaning |
 | `label_examples(label, n)` | decided papers with a label, reason, who decided |
 | `list_themes`, `papers_by_theme` | the themes and their papers |
 | `paper_info`, `read_abstract`, `read_note` | one paper: decision, abstract, the author's note |
-| `search_text(query, paper, patterns, near)` | what `sessions grep` gives: passages for words and phrases, for regular expressions (`patterns`, as `-E`), and for groups within `near` words; also `per_group` and `offset`. With patterns alone, `query` is `""`. Without `paper`, every paper |
+| `search_text(query, paper, patterns, near)` | what `sessions grep` gives: passages for words and phrases, for regular expressions (`patterns`, as `-E`), and for groups within `near` words; also `per_group` and `offset`. Without `paper`, every paper |
 | `outline`, `read_section`, `read_passage` | the text itself, from any position |
 
-**Independent judgement: `--blind`.** It leaves out decisions, examples,
-label counts and the author's notes. Use it for a second screen or a second
-extraction; without it an agent can read what the first one decided.
+**Independent judgement: `--blind`.** It leaves out decisions, reasons,
+examples, label counts, the author's notes and the themes (`--themes` lists
+them). Use it for a second screen or a second extraction; without it an agent
+can read what the first one decided. Blind agents get **no file or shell
+tools** (`--tools ""`): with them they could open the session or an old log.
+
+**Recording: `--decide`.** Adds `record_decision` (paper, verdict, labels,
+reason, confidence), checked as `sessions decide --strict` checks a file. For
+decisions that need the full text; else sheets. Verdicts are on disk at once
+and in the session after 100, after 10 minutes and at the stop. After a crash
+the next start with `--decide` puts them in; it backs up and saves first, so
+wait for "Serving". Afterwards compare the log with a `sessions export`.
+Nothing else may decide the same papers meanwhile, the author's review view
+included. Declare the kind of every criterion first (`scholar sessions labels
+S kind LABEL exclusion`); the server names those without one.
 
 ## 4. Start the agents
 
-`mcp.json`: `{"mcpServers":{"scholar":{"type":"http","url":"http://127.0.0.1:8765/mcp"}}}`
+`mcp.json` (the variable is filled in by Claude Code, so no key is stored):
+`{"mcpServers":{"scholar":{"type":"http","url":"http://127.0.0.1:8765/mcp","headers":{"Authorization":"Bearer ${SCHOLAR_MCP_TOKEN}"}}}}`
 
 One working folder per agent, with its `papers.txt` (3 to 5 papers) and the
 brief; about four agents at a time:
@@ -76,12 +94,20 @@ claude -p "Read brief.md and follow it exactly." --model MODEL --effort medium \
   --output-format json > result.json 2> result.err < /dev/null
 ```
 
+- Each agent gives a name of its own as the argument `agent` of every call:
+  say so in the brief. It is how the server keeps them apart, and with
+  `--decide` the name is stored.
+- Agents do not reconnect after the server has stopped: start new ones on the
+  papers that the log does not show as done. "busy" means wait up to half a
+  minute and ask again.
 - `--safe-mode` would switch the MCP server off; `--restricted` with
   `--strict-mcp-config` keeps the agent to these tools and its own folder.
 - `modelUsage` in `result.json` names the model that really ran. Check it:
   an agent type or alias has given another model than asked for.
-- The agents write files only. **One writer** still puts anything into the
-  session (`agent-screening.md`, section 6).
+- Blind agents: `--tools ""`, the whole brief as the prompt, and the answer
+  taken from `result.json` or, with `--decide`, from the session.
+- Without `--decide` the agents write files only, and **one writer** puts
+  anything into the session (`agent-screening.md`, section 6).
 
 ## 5. The brief
 
@@ -131,12 +157,9 @@ all 36 quotes were found in the texts; 0.96 US dollars.
 
 - A paper without a cached text is reported as not searchable, never as a
   paper that lacks the words.
-- All agents share one set of scholar's tools, which keep state between
-  calls. Nothing was seen to mix, but that is why every quote is checked.
-- The script uses scholar's own classes, which may change between versions:
-  if it fails to start after an upgrade, look for `scholar mcp` first.
-  A start is no proof: after the upgrade to fc2477e it started, but every
-  search failed in `--blind`. After an upgrade, call each tool once in the
-  mode you will use, on a small session.
-- It is the one exception to "never call scholar's Python API"
-  (`agent-screening.md`, section 1), since it only reads.
+- A search of all papers is slow when many are served (400 papers: 16
+  seconds alone, 70 when four agents search at once, says scholar's
+  developer): name the paper.
+- After an upgrade, call each tool once in the mode you will use, on a small
+  session. A start is no proof: one earlier version started, and every
+  search failed in `--blind`.
