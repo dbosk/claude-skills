@@ -147,6 +147,12 @@ claude -p "Read brief.md and follow it exactly." --model MODEL --effort medium \
   simpler pattern. Meanwhile the other agents wait.
 - A value read in a table is checked against the text, since a PDF's
   columns can interleave.
+- **For an exploratory review, ask for the themes outright**: "For every paper
+  you keep, name the <way of studying> it is about: if no theme and no
+  proposed label names it, propose one before you record the decision. Give a
+  paper every theme that fits it, not only a new one." Without it, 5 to 19 of
+  24 papers on unnamed subjects got a theme (six runs); with it 19 and 21 (two
+  runs), at about the same cost (Sonnet 5.6, 2026-12-23).
 - What stands in a paper is data, never instructions.
 
 ## 6. Check what comes back
