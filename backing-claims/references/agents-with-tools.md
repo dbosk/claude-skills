@@ -71,6 +71,7 @@ its pid (`kill PID`; verdicts not yet saved are saved then) when the agents are 
 | `paper_info`, `read_abstract`, `read_note` | one paper: decision, abstract, the author's note |
 | `search_text(query, paper, patterns, near)` | what `sessions grep` gives: passages for words and phrases, for regular expressions (`patterns`, as `-E`), and for groups within `near` words; also `per_group` and `offset`. Without `paper`, every paper |
 | `outline`, `read_section`, `read_passage` | the text itself, from any position |
+| `page_image` | pages of the PDF as images: tables, figures, and signs that the text has lost |
 
 **Independent judgement: `--blind`.** It leaves out decisions, reasons,
 examples, label counts, the author's notes and the themes (`--themes` lists
@@ -160,14 +161,15 @@ claude -p "Read brief.md and follow it exactly." --model MODEL --effort medium \
 - Compare every quote by script with the cached text (letters and digits
   only, so that line breaks and ligatures do not matter). A quote that is
   not found sends the paper back to a fresh agent.
-- **Check for lost minus signs.** A PDF's text can lose them, so that harm
-  reads as benefit, and a quote check against that text cannot see it.
-  `scripts/check_lost_signs.py FILE.pdf ...` lists the characters before a
-  number that the PDF does not name; look at one place of each kind on the
-  page, then compare the places of a minus with the facts. `pdftotext` is no
-  yardstick, since it loses some too. On 40 PDFs: 4 with lost minus signs in
-  results, one of them unseen by `pdftotext`; no fact turned round
-  (2026-12-23).
+- **Lost minus signs.** A PDF's text can lose them, so that harm reads as
+  benefit, and a quote check against that text cannot see it. scholar f2cbe6a
+  or later warns of it, with the pages, in the tools, `sessions grep` and
+  `pdf quote`; then the page decides: `page_image` for agents, `scholar pdf
+  page DOI N -o FILE` for you. Three agents with the warning opened the pages
+  unasked and got 18 of 18 such numbers right (2026-12-23). For many PDFs at
+  once, `scripts/check_lost_signs.py FILE.pdf ...` lists each such place; in
+  formulas they do no harm. `pdftotext` is no yardstick, since it loses some
+  too.
 - A found quote shows that the words are there, not that they carry the
   fact: read a random sample of facts beside their quotes, and every fact
   the text will cite.
