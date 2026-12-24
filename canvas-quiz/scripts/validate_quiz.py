@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Validate Canvas LMS quiz JSON files (INL1Quiz-*.json).
+Validate Canvas LMS quiz JSON files.
 
 Checks:
   - Valid JSON syntax
@@ -8,17 +8,19 @@ Checks:
   - Each question has required fields
   - scoring_data.value references valid choice positions (multi-answer)
   - scoring_data matches are consistent (matching questions)
-  - True/false ratio warnings (outside 40-80%)
+  - True/false ratio notes (outside 40-80%)
   - Summary statistics per quiz
 
 Usage:
     validate_quiz.py <file.json> [<file2.json> ...]
-    validate_quiz.py modules/week-3/INL1Quiz-*.json
+    validate_quiz.py path/to/quizzes/*.json
 """
 
 import json
 import sys
 from pathlib import Path
+
+NOTE = "note: "  # something to look at that doesn't change the result
 
 
 def validate_envelope(data):
@@ -58,6 +60,7 @@ def validate_multi_answer(entry, qnum):
         return errors, warnings
 
     choice_positions = {c["position"] for c in choices}
+    choice_ids = {c["id"] for c in choices if "id" in c}
     n_choices = len(choices)
 
     scoring = entry.get("scoring_data", {}).get("value", [])
@@ -70,9 +73,9 @@ def validate_multi_answer(entry, qnum):
 
     # Check for orphaned scoring references
     for pos in scoring:
-        if pos not in choice_positions:
+        if pos not in choice_positions | choice_ids:
             errors.append(
-                f"Q{qnum}: scoring_data references position {pos} "
+                f"Q{qnum}: scoring_data references choice {pos} "
                 f"but choices only have positions {sorted(choice_positions)}"
             )
 
@@ -85,13 +88,13 @@ def validate_multi_answer(entry, qnum):
         ratio = n_correct / n_choices
         if ratio > 0.80:
             warnings.append(
-                f"Q{qnum}: High true ratio {n_correct}/{n_choices} "
-                f"= {ratio:.0%} (target 55-75%)"
+                f"{NOTE}Q{qnum}: High true ratio {n_correct}/{n_choices} "
+                f"= {ratio:.0%} (55-75% is the default)"
             )
         elif ratio < 0.40:
             warnings.append(
-                f"Q{qnum}: Low true ratio {n_correct}/{n_choices} "
-                f"= {ratio:.0%} (target 55-75%)"
+                f"{NOTE}Q{qnum}: Low true ratio {n_correct}/{n_choices} "
+                f"= {ratio:.0%} (55-75% is the default)"
             )
 
     return errors, warnings
@@ -268,6 +271,10 @@ def validate_quiz(path):
     except FileNotFoundError:
         return [f"File not found: {path}"], [], {}
 
+    if "questions" in data and "items" not in data:
+        return ["Classic Quizzes format: this script only checks New Quizzes"
+                ], [], {}
+
     # Validate envelope
     e, w = validate_envelope(data)
     errors.extend(e)
@@ -355,6 +362,13 @@ def print_results(path, errors, warnings, stats):
         print(f"\n  ERRORS ({len(errors)}):")
         for err in errors:
             print(f"    [x] {err}")
+
+    notes = [w for w in warnings if w.startswith(NOTE)]
+    warnings = [w for w in warnings if not w.startswith(NOTE)]
+    if notes:
+        print(f"\n  NOTES ({len(notes)}):")
+        for note in notes:
+            print(f"    [-] {note.removeprefix(NOTE)}")
 
     if warnings:
         print(f"\n  WARNINGS ({len(warnings)}):")
